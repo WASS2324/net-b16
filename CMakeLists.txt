@@ -1,0 +1,5 @@
+link_directories(${CMAKE_SOURCE_DIR})
+cmake_minimum_required(VERSION 3.3)
+project(Game_Text)
+add_executable(Game_text game_text.c )
+target_link_libraries(Game_text game)
