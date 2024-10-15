@@ -1,5 +1,13 @@
-link_directories(${CMAKE_SOURCE_DIR})
 cmake_minimum_required(VERSION 3.3)
-project(game_text)
-add_executable(game_text game_text.c )
-target_link_libraries(game_text game)
+project(game_test_anis)
+
+
+link_directories(${CMAKE_SOURCE_DIR})
+
+
+enable_testing()
+
+
+add_executable(game_test_anis game_test_ankasdi.c)
+
+add_test(NAME test_anis_dummy COMMAND ./game_test_anis dummy)
