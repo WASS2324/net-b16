@@ -11,5 +11,7 @@ add_executable(game_text game_text.c)
 target_link_libraries(game_text game)
 
 add_executable(game_test_ankasdi game_test_ankasdi.c)
+add_executable(game_test_whaddadou game_test_whaddadou.c)
 
 add_test(NAME test_ankasdi_dummy COMMAND ./game_test_ankasdi dummy)
+add_test(test_whaddadou_dummy ./game_test_whaddadou dummy)
