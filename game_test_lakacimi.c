@@ -100,6 +100,7 @@ direction *get_random_dir_tab(void) {
     return tab;
 }
 
+
 bool test_game_equal(void) {
     shape *s1 = get_random_shape_tab();
     direction *dr1 = get_random_dir_tab();
@@ -141,6 +142,7 @@ bool test_game_copy() {
     return equal;
 }
 
+
 bool test_game_new() {
     game g = game_new_empty();
     if (g == NULL) return false;
@@ -155,6 +157,7 @@ bool test_game_new() {
     game_delete(g);
     return true;
 }
+
 
 bool test_game_new_empty() {
     game g = game_new_empty();
@@ -196,6 +199,7 @@ void usage(int argc , char *argv[]){
     fprintf(stderr, "Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_set_piece_orientation();
     }
+
     else if(strcmp("test_game_set_piece_shape" , argv[1]) == 0){
     printf( "Test \"%s\" finished : SUCCES\n", argv[1]);
     res= test_game_set_piece_shape();
