@@ -22,9 +22,11 @@ add_test(NAME test_ankasdi_game_is_connected COMMAND ./game_test_ankasdi game_is
 add_test(NAME test_ankasdi_dummy COMMAND ./game_test_ankasdi dummy)
 add_test(NAME test_ankasdi_get_adjacent_square COMMAND ./game_test_ankasdi get_adjacent_square)
 add_test(NAME test_ankasdi_game_is_well_paired COMMAND ./game_test_ankasdi game_is_well_paired)
-add_test(NAME test_ankasdi_game_default COMMAND ./ game_test_ankasdi game_default)
+add_test(NAME test_ankasdi_game_default COMMAND ./game_test_ankasdi game_default)
+
 add_test(NAME test_ankasdi_game_default_solution COMMAND ./game_test_ankasdi game_default_solution)
 add_test(NAME test_ankasdi_test_game_check_edge COMMAND ./game_test_ankasdi game_check_edge)
+add_test(NAME test_ankasdi_test_game_has_half_edge COMMAND ./game_test_ankasdi game_has_half_edge)
 
 add_test(test_whaddadou_dummy ./game_test_whaddadou dummy)
 
