@@ -16,7 +16,7 @@ add_executable(game_test_ankasdi game_test_ankasdi.c)
 target_link_libraries(game_test_ankasdi game)
 add_executable(game_test_whaddadou game_test_whaddadou.c)
 add_executable(game_test_lakacimi game_test_lakacimi.c)
-
+target_link_libraries(game_test_lakacimi game)
 
 add_test(NAME test_ankasdi_game_is_connected COMMAND ./game_test_ankasdi game_is_connected)
 add_test(NAME test_ankasdi_dummy COMMAND ./game_test_ankasdi dummy)
