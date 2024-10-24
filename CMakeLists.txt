@@ -15,6 +15,7 @@ target_link_libraries(game_text game)
 add_executable(game_test_ankasdi game_test_ankasdi.c)
 target_link_libraries(game_test_ankasdi game)
 add_executable(game_test_whaddadou game_test_whaddadou.c)
+target_link_libraries(game_test_whaddadou game)
 add_executable(game_test_lakacimi game_test_lakacimi.c)
 target_link_libraries(game_test_lakacimi game)
 
