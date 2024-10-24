@@ -4,6 +4,59 @@
 #include <stdlib.h>
 #include <string.h>
 
+bool default_check(game g) {
+
+  return game_get_piece_shape(g, 0, 0) == 3 &&
+         game_get_piece_orientation(g, 0, 0) == WEST &&
+         game_get_piece_shape(g, 0, 1) == 1 &&
+         game_get_piece_orientation(g, 0, 1) == NORTH &&
+         game_get_piece_shape(g, 0, 2) == 1 &&
+         game_get_piece_orientation(g, 0, 2) == WEST &&
+         game_get_piece_shape(g, 0, 3) == 3 &&
+         game_get_piece_orientation(g, 0, 3) == NORTH &&
+         game_get_piece_shape(g, 0, 4) == 1 &&
+         game_get_piece_orientation(g, 0, 4) == SOUTH &&
+         game_get_piece_shape(g, 1, 0) == 4 &&
+         game_get_piece_orientation(g, 1, 0) == SOUTH &&
+         game_get_piece_shape(g, 1, 1) == 4 &&
+         game_get_piece_orientation(g, 1, 1) == WEST &&
+         game_get_piece_shape(g, 1, 2) == 4 &&
+         game_get_piece_orientation(g, 1, 2) == NORTH &&
+         game_get_piece_shape(g, 1, 3) == 4 &&
+         game_get_piece_orientation(g, 1, 3) == EAST &&
+         game_get_piece_shape(g, 1, 4) == 4 &&
+         game_get_piece_orientation(g, 1, 4) == EAST &&
+         game_get_piece_shape(g, 2, 0) == 1 &&
+         game_get_piece_orientation(g, 2, 0) == EAST &&
+         game_get_piece_shape(g, 2, 1) == 1 &&
+         game_get_piece_orientation(g, 2, 1) == NORTH &&
+         game_get_piece_shape(g, 2, 2) == 4 &&
+         game_get_piece_orientation(g, 2, 2) == WEST &&
+         game_get_piece_shape(g, 2, 3) == 1 &&
+         game_get_piece_orientation(g, 2, 3) == WEST &&
+         game_get_piece_shape(g, 2, 4) == 2 &&
+         game_get_piece_orientation(g, 2, 4) == EAST &&
+         game_get_piece_shape(g, 3, 0) == 1 &&
+         game_get_piece_orientation(g, 3, 0) == SOUTH &&
+         game_get_piece_shape(g, 3, 1) == 4 &&
+         game_get_piece_orientation(g, 3, 1) == SOUTH &&
+         game_get_piece_shape(g, 3, 2) == 4 &&
+         game_get_piece_orientation(g, 3, 2) == NORTH &&
+         game_get_piece_shape(g, 3, 3) == 3 &&
+         game_get_piece_orientation(g, 3, 3) == WEST &&
+         game_get_piece_shape(g, 3, 4) == 2 &&
+         game_get_piece_orientation(g, 3, 4) == NORTH &&
+         game_get_piece_shape(g, 4, 0) == 1 &&
+         game_get_piece_orientation(g, 4, 0) == EAST &&
+         game_get_piece_shape(g, 4, 1) == 4 &&
+         game_get_piece_orientation(g, 4, 1) == WEST &&
+         game_get_piece_shape(g, 4, 2) == 1 &&
+         game_get_piece_orientation(g, 4, 2) == SOUTH &&
+         game_get_piece_shape(g, 4, 3) == 1 &&
+         game_get_piece_orientation(g, 4, 3) == EAST &&
+         game_get_piece_shape(g, 4, 4) == 1 &&
+         game_get_piece_orientation(g, 4, 4) == SOUTH;
+}
 bool game_test_out_of_range(cgame g, int i, int j) {
   if (i < 0 || i >= DEFAULT_SIZE || j < 0 || j >= DEFAULT_SIZE) {
     return true;
@@ -73,6 +126,9 @@ int test_game_default() {
   int result = EXIT_SUCCESS;
 
   game g = game_default();
+  if (!default_check(g)) {
+    result = EXIT_FAILURE;
+  }
   if (g == NULL) {
     fprintf(stderr, "Erreur : La fonction retourne une variable game vide.\n");
     result = EXIT_FAILURE;
