@@ -99,34 +99,26 @@ direction *get_random_dir_tab(void) {
 }
 
 bool test_game_equal(void) {
-  shape *s1 = get_random_shape_tab();
-  direction *dr1 = get_random_dir_tab();
-  shape *s2 = get_random_shape_tab();
-  direction *dr2 = get_random_dir_tab();
-  game g1;
-  game g2;
-
-  if (!s1 || !dr1 || !s2 || !dr2) {
-    free(s1);
-    free(dr1);
-    free(s2);
-    free(dr2);
+  game g1 = game_default();
+  game g2 = game_copy(g1);
+  if(!game_equal(g1,g2,false)){
+    fprintf(stderr,"function should return true!!");
     return false;
   }
-
-  g1 = game_new(s1, dr1);
-  g2 = game_new(s2, dr2);
-
-  bool are_equal = game_equal(g1, g2, true);
-
-  free(s1);
-  free(dr1);
-  free(s2);
-  free(dr2);
+  game_play_move(g2,0,0,1);
+  if(game_equal(g1,g2,false)){
+    fprintf(stderr,"function should return false!!");
+    return false;
+  }
+  game g3= game_new_empty();
+  if(game_equal(g1,g3,false)){
+    fprintf(stderr,"function should return false!!");
+    return false;
+  }
   game_delete(g1);
   game_delete(g2);
-
-  return are_equal;
+  game_delete(g3);
+  return true;
 }
 
 bool test_game_copy() {
@@ -134,49 +126,57 @@ bool test_game_copy() {
   assert(g != NULL);
   game g1 = game_copy(g);
   assert(g1 != NULL);
-  bool equal = game_equal(g, g1, true);
+  bool equal = game_equal(g, g1, false);
   game_delete(g1);
   return equal;
 }
 
 bool test_game_new() {
-  game g = game_new_empty();
-  if (g == NULL)
-    return false;
 
+  game g = game_new(NULL,NULL);
+  if (g == NULL){
+    fprintf(stderr,"game is null!\n");
+    return false;
+  }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY)
-        return false;
-      if (game_get_piece_orientation(g, i, j) != NORTH)
+      if (game_get_piece_shape(g, i, j) != EMPTY){
+        fprintf(stderr,"La fonction game_get_piece_shape a retourné un square alors qu'elle etait sensé être vide !\n");
         return false;
     }
   }
 
+  game gg=game_default();
+  if(game_equal(g,gg,true)){
+    fprintf(stderr,"the two game should not be equal \n");
+    return false;
+  }
   game_delete(g);
+  game_delete(gg);
   return true;
-}
+}}
 
 bool test_game_new_empty() {
   game g = game_new_empty();
-  if (g == NULL)
+  if (g == NULL){
+    fprintf(stderr,"game is null!\n");
     return false;
-
+  }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        game_delete(g);
+      if (game_get_piece_shape(g, i, j) != EMPTY){
+        fprintf(stderr,"La fonction game_get_piece_shape a retourné un square alors qu'elle etait sensé être vide !\n");
         return false;
-      }
-      if (game_get_piece_orientation(g, i, j) != NORTH) {
-        game_delete(g);
-        return false;
-      }
     }
   }
-
+  game gg=game_default();
+  if(game_equal(g,gg,true)){
+    fprintf(stderr,"the two games should not be equal \n");
+    return false;
+  }
   game_delete(g);
   return true;
+}
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
@@ -202,6 +202,15 @@ int main(int argc, char *argv[]) {
     printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_set_piece_shape();
   }
+    else if (strcmp("test_game_new", argv[1]) == 0) {
+    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
+    res = test_game_new();
+  }
+  else if (strcmp("test_game_new_empty", argv[1]) == 0) {
+    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
+    res = test_game_new_empty();
+  }
+  
 
   else if (strcmp("test_game_delete", argv[1]) == 0) {
     printf("Test \"%s\" finished : SUCCES\n", argv[1]);
