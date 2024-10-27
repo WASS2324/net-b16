@@ -74,7 +74,22 @@ int test_game_is_connected(game game_with_solution,
                     "est indiqué comme non connecté.\n");
     resultat = EXIT_FAILURE;
   }
-
+  game pp = game_default_solution();
+  game_set_piece_shape(pp, 3, 4, ENDPOINT);
+  game_set_piece_orientation(pp, 3, 4, NORTH);
+  game_set_piece_shape(pp, 4, 4, ENDPOINT);
+  game_set_piece_orientation(pp, 4, 4, WEST);
+  game_set_piece_shape(pp, 4, 3, ENDPOINT);
+  game_set_piece_orientation(pp, 4, 3, EAST);
+  game_set_piece_shape(pp, 3, 3, ENDPOINT);
+  game_set_piece_orientation(pp, 3, 3, WEST);
+  if (game_is_connected(pp)) {
+    fprintf(stderr,
+            "Erreur le jeu n'est pas supposé être connecté, la fonction "
+            "game_is_connected ne fait pas bien son travail\n");
+    resultat = EXIT_FAILURE;
+  }
+  game_delete(pp);
   // Vérification d'un jeu supposé déconnecté
   if (game_is_connected(game_without_solution)) {
     fprintf(stderr, "Erreur : le jeu supposé déconnecté "
@@ -85,7 +100,9 @@ int test_game_is_connected(game game_with_solution,
   if (game_is_connected(p)) {
     fprintf(stderr, "Erreur : le jeu indique que le jeu est connecté alors "
                     "qu'il est vide.\n");
-    resultat = EXIT_FAILURE;
+    resultat = EXIT_FAILURE
+
+        ;
   }
   game_delete(p);
 
