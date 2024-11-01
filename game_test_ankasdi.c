@@ -366,7 +366,7 @@ int main(int argc, char *argv[]) {
   }
 
   if (strcmp(argv[1], "game_is_connected") == 0) {
-    bool res = test_game_is_connected();
+    bool res = test_is_connected();
     if (res) {
       printf("La fonction game is connected fait parfaitement son travail\n");
     } else {
