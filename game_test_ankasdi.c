@@ -396,8 +396,8 @@ int test_get_adjacent_square() {
   game_delete(g);
   return res;
 }
-
 int main(int argc, char *argv[]) {
+  // Vérifie que l'utilisateur a bien passé un argument
   if (argc != 2) {
     fprintf(
         stderr,
@@ -405,73 +405,38 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  if (strcmp(argv[1], "game_is_connected") == 0) {
-    int res = test_is_connected();
-    if (res == EXIT_SUCCESS) {
-      printf("La fonction `game_is_connected` a passé tous les tests avec "
-             "succès !\n");
-    } else {
-      printf("La fonction `game_is_connected` a échoué lors des tests.\n");
-    }
-  } else if (strcmp(argv[1], "game_is_well_paired") == 0) {
-    int test0 = test_game_is_well_paired();
-    if (test0 == EXIT_FAILURE) {
-      printf("Test de la fonction `game_is_well_paired` indique que la "
-             "fonction ne fait pas bien son travail !\n");
-    } else {
-      printf("La fonction `game_is_well_paired` fonctionne correctement !\n");
-    }
-  } else if (strcmp(argv[1], "game_check_edge") == 0) {
-    int test6 = test_game_check_edge();
-    if (test6 == EXIT_FAILURE) {
-      printf("Test de la fonction `game_check_edge` indique que la fonction ne "
-             "fait pas bien son travail !\n");
-    } else {
-      printf("La fonction `game_check_edge` fonctionne correctement !\n");
-    }
-  } else if (strcmp(argv[1], "get_adjacent_square") == 0) {
-    int test0 = test_get_adjacent_square();
-    if (test0 == EXIT_FAILURE) {
-      printf("Test de la fonction `get_adjacent_square` indique que la "
-             "fonction ne fait pas bien son travail !\n");
-    } else {
-      printf("La fonction `get_adjacent_square` fonctionne correctement !\n");
-    }
-  } else if (strcmp(argv[1], "game_default") == 0) {
-    int test1 = test_game_default();
-    if (test1 == EXIT_FAILURE) {
-      printf("Test de la fonction 'Game_default' indique que la fonction ne "
-             "fait pas bien son travail.\n");
-    } else {
-      printf("La fonction 'Game_default' fonctionne correctement !\n");
-    }
-  } else if (strcmp(argv[1], "game_default_solution") == 0) {
-    int test2 = test_game_default_solution();
-    if (test2 == EXIT_FAILURE) {
-      printf("Test de la fonction 'Game_default_solution' indique que la "
-             "fonction ne fait pas bien son travail.\n");
-    } else {
-      printf("La fonction `game_default_solution` fonctionne correctement !\n");
-    }
-  } else if (strcmp(argv[1], "dummy") == 0) {
-    int b = test_dummy();
-    if (b == EXIT_SUCCESS) {
-      printf("Le test `dummy` a été effectué avec succès.\n");
-    } else {
-      printf("Le test `dummy` a échoué.\n");
-    }
-  } else if (strcmp(argv[1], "game_has_half_edge") == 0) {
-    int test99 = test_game_has_half_edge();
-    if (test99 == EXIT_FAILURE) {
-      printf("Test de la fonction 'Game_has_half_edge' indique que la fonction "
-             "ne fait pas bien son travail.\n");
-    } else {
-      printf("La fonction `game_has_half_edge` fonctionne correctement !\n");
-    }
+  // Début du test
+  fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
+  bool ok = false;
+
+  // Exécution du test correspondant à l'argument
+  if (strcmp("dummy", argv[1]) == 0) {
+    return test_dummy(); // Test dummy avec retour direct
+  } else if (strcmp("game_is_connected", argv[1]) == 0) {
+    ok = test_game_is_connected() == EXIT_SUCCESS;
+  } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
+    ok = test_game_is_well_paired() == EXIT_SUCCESS;
+  } else if (strcmp("game_check_edge", argv[1]) == 0) {
+    ok = test_game_check_edge() == EXIT_SUCCESS;
+  } else if (strcmp("get_adjacent_square", argv[1]) == 0) {
+    ok = test_get_adjacent_square() == EXIT_SUCCESS;
+  } else if (strcmp("game_default", argv[1]) == 0) {
+    ok = test_game_default() == EXIT_SUCCESS;
+  } else if (strcmp("game_default_solution", argv[1]) == 0) {
+    ok = test_game_default_solution() == EXIT_SUCCESS;
+  } else if (strcmp("game_has_half_edge", argv[1]) == 0) {
+    ok = test_game_has_half_edge() == EXIT_SUCCESS;
   } else {
-    fprintf(stderr, "Erreur : test inconnu '%s'.\n", argv[1]);
-    return EXIT_FAILURE;
+    fprintf(stderr, "Erreur : test \"%s\" non trouvé !\n", argv[1]);
+    exit(EXIT_FAILURE);
   }
 
-  return EXIT_SUCCESS;
+  // Affiche le résultat du test
+  if (ok) {
+    fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
+    return EXIT_SUCCESS;
+  } else {
+    fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argv[1]);
+    return EXIT_FAILURE;
+  }
 }
