@@ -39,7 +39,9 @@ add_test(test_whaddadou_dummy ./game_test_whaddadou dummy)
 #add_test(NAME test_game_copy COMMAND ./game_test_lakacimi test_game_copy)
 #add_test(NAME test_game_new_empty COMMAND ./game_test_lakacimi test_game_new_empty)
 #add_test(NAME test_game_new COMMAND ./game_test_lakacimi test_game_new)
-#add_test(test_whaddadou_game_orientation  ./game_test_whaddadou game_shuffle_orientation)
+
+add_test(test_whaddadou_game_orientation  ./game_test_whaddadou game_shuffle_orientation)
+#Ci-dessous le bug numéro 1
 add_test(test_whaddadou_game_print  ./game_test_whaddadou game_print)
 #Ci-dessous bug numéro 3
 add_test(test_whaddadou_game_won  ./game_test_whaddadou game_won)
