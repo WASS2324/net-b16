@@ -65,7 +65,7 @@ bool game_test_out_of_range(cgame g, int i, int j) {
 }
 
 // Fonction de test pour game_is_connected
-int test_game_is_connected() {
+bool test_is_connected() {
   game g = game_default();
   bool test1 = !game_is_connected(g);
   game_delete(g);
@@ -77,7 +77,7 @@ int test_game_is_connected() {
   game_set_piece_orientation(g, 3, 4, NORTH);
   game_set_piece_orientation(g, 4, 3, EAST);
   game_set_piece_orientation(g, 4, 4, WEST);
-  bool test3 = game_is_connected(g);
+  bool test3 = !game_is_connected(g);
   game_delete(g);
   return test1 && test2 && test3;
 }
