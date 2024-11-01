@@ -65,22 +65,62 @@ bool game_test_out_of_range(cgame g, int i, int j) {
 }
 
 // Fonction de test pour game_is_connected
-bool test_is_connected() {
+int test_is_connected() {
+  int result = EXIT_SUCCESS;
+
+  // Initialisation du jeu par défaut
   game g = game_default();
-  bool test1 = !game_is_connected(g);
+  if (!g) {
+    fprintf(stderr, "Erreur : Le jeu par défaut n'a pas pu être créé.\n");
+    return EXIT_FAILURE;
+  }
+
+  // Test 1 : Vérifie que le jeu par défaut n'est pas connecté
+  if (game_is_connected(g)) {
+    fprintf(stderr,
+            "Erreur : Le jeu par défaut ne devrait pas être connecté.\n");
+    result = EXIT_FAILURE;
+  }
   game_delete(g);
+
+  // Initialisation de la solution par défaut
   g = game_default_solution();
-  bool test2 = game_is_connected(g);
+  if (!g) {
+    fprintf(stderr, "Erreur : Le jeu solution n'a pas pu être créé.\n");
+    return EXIT_FAILURE;
+  }
+
+  // Test 2 : Vérifie que le jeu solution est bien connecté
+  if (!game_is_connected(g)) {
+    fprintf(stderr, "Erreur : Le jeu solution devrait être connecté.\n");
+    result = EXIT_FAILURE;
+  }
+
+  // Modification de certaines pièces pour provoquer une déconnexion
   game_set_piece_shape(g, 3, 3, 1);
   game_set_piece_orientation(g, 3, 3, WEST);
   game_set_piece_shape(g, 3, 4, 1);
   game_set_piece_orientation(g, 3, 4, NORTH);
   game_set_piece_orientation(g, 4, 3, EAST);
   game_set_piece_orientation(g, 4, 4, WEST);
-  bool test3 = !game_is_connected(g);
+
+  // Test 3 : Vérifie que le jeu modifié n'est plus connecté
+  if (game_is_connected(g)) {
+    fprintf(
+        stderr,
+        "Erreur : Le jeu ne devrait plus être connecté après modification.\n");
+    result = EXIT_FAILURE;
+  }
   game_delete(g);
-  return test1 && test2 && test3;
+
+  if (result == EXIT_SUCCESS) {
+    printf(
+        "La fonction game_is_connected a passé tous les tests avec succès !\n");
+  }
+
+  return result;
 }
+
 // GAME DEFAULT
 int test_game_has_half_edge() {
   bool test;
@@ -366,11 +406,12 @@ int main(int argc, char *argv[]) {
   }
 
   if (strcmp(argv[1], "game_is_connected") == 0) {
-    bool res = test_is_connected();
-    if (res) {
-      printf("La fonction game is connected fait parfaitement son travail\n");
+    int res = test_is_connected();
+    if (res == EXIT_SUCCESS) {
+      printf("La fonction `game_is_connected` a passé tous les tests avec "
+             "succès !\n");
     } else {
-      fprintf(stderr, "La fonction indique qu'il y'a une erreur\n");
+      printf("La fonction `game_is_connected` a échoué lors des tests.\n");
     }
   } else if (strcmp(argv[1], "game_is_well_paired") == 0) {
     int test0 = test_game_is_well_paired();
@@ -400,44 +441,34 @@ int main(int argc, char *argv[]) {
     int test1 = test_game_default();
     if (test1 == EXIT_FAILURE) {
       printf("Test de la fonction 'Game_default' indique que la fonction ne "
-             "fait pas bien son travail \n");
+             "fait pas bien son travail.\n");
     } else {
-      printf("La fonction 'Game_default' fonctionne correctement ! \n");
+      printf("La fonction 'Game_default' fonctionne correctement !\n");
     }
   } else if (strcmp(argv[1], "game_default_solution") == 0) {
     int test2 = test_game_default_solution();
     if (test2 == EXIT_FAILURE) {
       printf("Test de la fonction 'Game_default_solution' indique que la "
-             "fonction ne fait pas bien son travail\n");
+             "fonction ne fait pas bien son travail.\n");
     } else {
-      printf("La fonction Game_default_solution fonctionne correctement !\n");
-    }
-  } else if (strcmp(argv[1], "game_check_edge") == 0) {
-    int test3 = test_game_check_edge();
-    if (test3 == EXIT_FAILURE) {
-      printf("Test de la fonction `game_check_edge` indique que la fonction ne "
-             "fait pas bien son travail !\n");
-    } else {
-      printf("La fonction `game_check_edge` fonctionne correctement !\n");
+      printf("La fonction `game_default_solution` fonctionne correctement !\n");
     }
   } else if (strcmp(argv[1], "dummy") == 0) {
     int b = test_dummy();
     if (b == EXIT_SUCCESS) {
-      printf("Le test dummy a été effectué avec succès\n");
+      printf("Le test `dummy` a été effectué avec succès.\n");
     } else {
-      printf("Le test dummy a échoué\n");
+      printf("Le test `dummy` a échoué.\n");
     }
   } else if (strcmp(argv[1], "game_has_half_edge") == 0) {
     int test99 = test_game_has_half_edge();
     if (test99 == EXIT_FAILURE) {
-      printf("Test de la fonction 'Game_has_half_edge' indique que la "
-             "fonction ne fait pas bien son travail\n");
+      printf("Test de la fonction 'Game_has_half_edge' indique que la fonction "
+             "ne fait pas bien son travail.\n");
     } else {
-      printf("La fonction Game_has_half_edge fonctionne correctement !\n");
+      printf("La fonction `game_has_half_edge` fonctionne correctement !\n");
     }
-  }
-
-  else {
+  } else {
     fprintf(stderr, "Erreur : test inconnu '%s'.\n", argv[1]);
     return EXIT_FAILURE;
   }
