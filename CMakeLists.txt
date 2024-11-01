@@ -43,6 +43,10 @@ add_test(test_whaddadou_dummy ./game_test_whaddadou dummy)
 #add_test(test_whaddadou_game_print  ./game_test_whaddadou game_print)
 #add_test(test_whaddadou_game_won  ./game_test_whaddadou game_won)
 #add_test(test_whaddadou_game_reset_orientation  ./game_test_whaddadou game_reset_orientation)
+
 #add_test(test_whaddadou_game_get_piece_orientation  ./game_test_whaddadou game_get_piece_orientation)
-#add_test(test_whaddadou_game_get_piece_shape  ./game_test_whaddadou game_get_piece_shape)
+
+add_test(test_whaddadou_game_get_piece_shape  ./game_test_whaddadou game_get_piece_shape)
+
+#Ci-dessous le bug numéro 2
 add_test(test_whaddadou_game_play_move  ./game_test_whaddadou game_play_move)
