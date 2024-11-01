@@ -65,7 +65,7 @@ bool game_test_out_of_range(cgame g, int i, int j) {
 }
 
 // Fonction de test pour game_is_connected
-int test_is_connected() {
+int test_game_is_connected() {
   int result = EXIT_SUCCESS;
 
   // Initialisation du jeu par défaut
