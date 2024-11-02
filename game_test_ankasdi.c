@@ -265,136 +265,27 @@ int test_game_is_well_paired() {
   return resultat;
 }
 int test_game_check_edge() {
-  int result = EXIT_SUCCESS;
-
-  game g = game_default();
-  if (g == NULL) {
-    fprintf(stderr, "Erreur : La fonction retourne une variable game vide.\n");
-    return EXIT_FAILURE;
-  }
-
-  // Boucler sur toutes les cases de la grille
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      // Boucler sur toutes les directions
-      for (direction d = 0; d < NB_DIRS; d++) {
-        // Vérifier chaque arête
-        edge_status status = game_check_edge(g, i, j, d);
-
-        // Vérification des cas valides et invalides
-        switch (d) {
-        case NORTH:
-          if (i == 0 && status != NOEDGE) {
-            fprintf(stderr,
-                    "Erreur : La case (%d, %d) ne devrait pas avoir d'arête "
-                    "vers le nord.\n",
-                    i, j);
-            result = EXIT_FAILURE;
-          }
-          break;
-        case SOUTH:
-          if (i == DEFAULT_SIZE - 1 && status != NOEDGE) {
-            fprintf(stderr,
-                    "Erreur : La case (%d, %d) ne devrait pas avoir d'arête "
-                    "vers le sud.\n",
-                    i, j);
-            result = EXIT_FAILURE;
-          }
-          break;
-        case EAST:
-          if (j == DEFAULT_SIZE - 1 && status != NOEDGE) {
-            fprintf(stderr,
-                    "Erreur : La case (%d, %d) ne devrait pas avoir d'arête "
-                    "vers l'est.\n",
-                    i, j);
-            result = EXIT_FAILURE;
-          }
-          break;
-        case WEST:
-          if (j == 0 && status != NOEDGE) {
-            fprintf(stderr,
-                    "Erreur : La case (%d, %d) ne devrait pas avoir d'arête "
-                    "vers l'ouest.\n",
-                    i, j);
-            result = EXIT_FAILURE;
-          }
-          break;
-        default:
-          break;
-        }
-      }
-    }
-  }
-
+  game g = game_default_solution();
+  edge_status x = game_check_edge(g, 0, 0, EAST);
+  edge_status y = game_check_edge(g, 0, 0, SOUTH);
+  bool test1 = (x != MISMATCH) && (y != MISMATCH);
+  game_play_move(g, 0, 0, 1);
+  x = game_check_edge(g, 0, 0, EAST);
+  y = game_check_edge(g, 0, 0, SOUTH);
+  bool test2 = (x == MISMATCH) || (y == MISMATCH);
   game_delete(g);
-
-  if (result == EXIT_SUCCESS) {
-    printf(
-        "La fonction game_check_edge() a passé tous les tests avec succès !\n");
-  }
-
-  return result;
+  return (test1 && test2) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 int test_get_adjacent_square() {
-  int res = EXIT_SUCCESS;
   game g = game_default();
-  int i = 0;
-  int j = 0;
-
-  // Test des cases adjacentes au nord
-  while (i < DEFAULT_SIZE) {
-    if (!game_get_ajacent_square(g, 0, 0, NORTH, &i, &j)) {
-      fprintf(stderr, "Erreur : le code indique qu'il y a un carreau au nord "
-                      "alors qu'il n'y en a pas\n");
-      res = EXIT_FAILURE;
-    }
-    i++;
-  }
-
-  // Test des cases adjacentes à l'ouest
-  i = 0;
-  j = 0;
-  while (j < DEFAULT_SIZE) {
-    if (!game_get_ajacent_square(g, 0, 0, WEST, &i, &j)) {
-      fprintf(stderr, "Erreur : le code indique qu'il y a un carreau à l'ouest "
-                      "alors qu'il n'y en a pas\n");
-      res = EXIT_FAILURE;
-    }
-    j++;
-  }
-
-  // Test des cases adjacentes au sud
-  i = DEFAULT_SIZE;
-  j = 0;
-  while (i > 0) {
-    if (!game_get_ajacent_square(g, 0, 0, SOUTH, &i, &j)) {
-      fprintf(stderr, "Erreur : le code indique qu'il y a un carreau au sud "
-                      "alors qu'il n'y en a pas\n");
-      res = EXIT_FAILURE;
-    }
-    i--;
-  }
-
-  // Test des cases adjacentes à l'est
-  i = 0;
-  j = DEFAULT_SIZE;
-  while (j > 0) {
-    if (!game_get_ajacent_square(g, 0, 0, EAST, &i, &j)) {
-      fprintf(stderr, "Erreur : le code indique qu'il y a un carreau à l'est "
-                      "alors qu'il n'y en a pas\n");
-      res = EXIT_FAILURE;
-    }
-    j--;
-  }
-
-  if (res == EXIT_SUCCESS) {
-    printf("La fonction `game_get_adjacent_square` a retourné un résultat "
-           "correct !\n");
-  }
-
+  uint pi_next, pj_next;
+  bool test1 = game_get_ajacent_square(g, 0, 0, EAST, &pi_next, &pj_next);
+  bool test2 = game_get_ajacent_square(g, 0, 0, SOUTH, &pi_next, &pj_next);
+  bool test3 = !game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
+  bool test4 = !game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(g);
-  return res;
+  return (test1 && test2 && test3 && test4) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 int main(int argc, char *argv[]) {
   // Vérifie que l'utilisateur a bien passé un argument
