@@ -155,44 +155,47 @@ bool test_game_new() {
   game_delete(gg);
   return true;
 }}
-
 bool test_game_new_empty() {
-  // Création d'un nouveau jeu vide
+  
   game g = game_new_empty();
   
-  // Test 1: Vérifier si le jeu est créé correctement
   if (g == NULL) {
     fprintf(stderr, "Erreur: game_new_empty() a retourné NULL\n");
     return false;
   }
 
+  
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      
       if (game_get_piece_shape(g, i, j) != EMPTY) {
-        fprintf(stderr, "Erreur: La case (%d,%d) n'est pas vide\n", i, j);
+        fprintf(stderr, "Erreur: La case (%d,%d) n'est pas EMPTY\n", i, j);
         game_delete(g);
         return false;
       }
+      
+      
       if (game_get_piece_orientation(g, i, j) != NORTH) {
-        fprintf(stderr, "Erreur: L'orientation de la case (%d,%d) n'est pas NORTH\n", i, j);
+        fprintf(stderr, "Erreur: L'orientation en (%d,%d) n'est pas NORTH\n", i, j);
         game_delete(g);
         return false;
       }
     }
   }
 
-  game gg = game_default();
-  if (game_equal(g, gg, true)) {
-    fprintf(stderr, "Erreur: Le jeu vide est égal au jeu par défaut\n");
+  
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  if (game_get_piece_shape(g, 0, 0) != SEGMENT) {
+    fprintf(stderr, "Erreur: Impossible de modifier la forme d'une pièce\n");
     game_delete(g);
-    game_delete(gg);
     return false;
   }
 
+  
   game_delete(g);
-  game_delete(gg);
   return true;
 }
+
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
