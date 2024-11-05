@@ -155,43 +155,24 @@ bool test_game_new() {
   game_delete(gg);
   return true;
 }}
+
 bool test_game_new_empty() {
   
   game g = game_new_empty();
   
-  if (g == NULL) {
-    fprintf(stderr, "Erreur: game_new_empty() a retourné NULL\n");
-    return false;
-  }
-
+  assert(g != NULL); 
   
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        fprintf(stderr, "Erreur: La case (%d,%d) n'est pas EMPTY\n", i, j);
-        game_delete(g);
-        return false;
-      }
-      
-      
-      if (game_get_piece_orientation(g, i, j) != NORTH) {
-        fprintf(stderr, "Erreur: L'orientation en (%d,%d) n'est pas NORTH\n", i, j);
-        game_delete(g);
-        return false;
-      }
+      assert(game_get_piece_shape(g, i, j) == EMPTY);
+      assert(game_get_piece_orientation(g, i, j) == NORTH);
     }
   }
 
   
   game_set_piece_shape(g, 0, 0, SEGMENT);
-  if (game_get_piece_shape(g, 0, 0) != SEGMENT) {
-    fprintf(stderr, "Erreur: Impossible de modifier la forme d'une pièce\n");
-    game_delete(g);
-    return false;
-  }
+  assert(game_get_piece_shape(g, 0, 0) == SEGMENT);
 
-  
   game_delete(g);
   return true;
 }
@@ -207,6 +188,7 @@ int main(int argc, char *argv[]) {
     usage(argc, argv);
 
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
+
 
   if (strcmp("dummy", argv[1]) == 0) {
     printf("Test \"%s\" finished : SUCCES\n", argv[1]);
