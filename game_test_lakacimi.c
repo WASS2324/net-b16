@@ -172,7 +172,7 @@ bool test_game_new_empty() {
               {
                 return false;
               }
-              else if (game_get_piece_orientation(g, i, j) != NORTH)
+              if (game_get_piece_orientation(g, i, j) != NORTH)
               {
                 return false;
               }
