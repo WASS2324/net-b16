@@ -159,22 +159,15 @@ bool test_game_new() {
 bool test_game_new_empty() {
     game g = game_new_empty();
 
-    if (g == NULL) 
-    {
-      return false;
-    }
+    assert(g);
     
       for (uint i = 0; i < DEFAULT_SIZE; i++) 
       {
           for (uint j = 0; j < DEFAULT_SIZE; j++) 
           {
-             if (game_get_piece_shape(g, i, j) != EMPTY)
+             if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH )
               {
-                return false;
-              }
-              if (game_get_piece_orientation(g, i, j) != NORTH)
-              {
-                return false;
+               return false ;
               }
           }
       }
