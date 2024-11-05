@@ -157,24 +157,38 @@ bool test_game_new() {
 }}
 
 bool test_game_new_empty() {
+  // Création d'un nouveau jeu vide
   game g = game_new_empty();
-  if (g == NULL){
-    fprintf(stderr,"game is null!\n");
+  
+  // Test 1: Vérifier si le jeu est créé correctement
+  if (g == NULL) {
+    fprintf(stderr, "Erreur: game_new_empty() a retourné NULL\n");
     return false;
   }
+
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY){
-        fprintf(stderr,"La fonction game_get_piece_shape a retourné un square alors qu'elle etait sensé être vide !\n");
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        fprintf(stderr, "Erreur: La case (%d,%d) n'est pas vide\n", i, j);
+        game_delete(g);
+        return false;
+      }
+      if (game_get_piece_orientation(g, i, j) != NORTH) {
+        fprintf(stderr, "Erreur: L'orientation de la case (%d,%d) n'est pas NORTH\n", i, j);
+        game_delete(g);
         return false;
       }
     }
   }
+
   game gg = game_default();
-  if(game_equal(g,gg,true)){
-    fprintf(stderr,"the two games should not be equal \n");
+  if (game_equal(g, gg, true)) {
+    fprintf(stderr, "Erreur: Le jeu vide est égal au jeu par défaut\n");
+    game_delete(g);
+    game_delete(gg);
     return false;
   }
+
   game_delete(g);
   game_delete(gg);
   return true;
