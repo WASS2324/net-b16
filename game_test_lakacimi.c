@@ -165,7 +165,9 @@ bool test_game_new_empty() {
       {
           for (uint j = 0; j < DEFAULT_SIZE; j++) 
           {
-             if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH )
+            direction d = game_get_piece_orientation(g, i, j);
+            shape s = game_get_piece_shape(g, i, j);
+             if (s != EMPTY || d != NORTH )
               {
                return false ;
               }
