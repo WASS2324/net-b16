@@ -164,25 +164,20 @@ bool test_game_new_empty() {
       return false;
     }
     
-    else 
-
       for (uint i = 0; i < DEFAULT_SIZE; i++) 
       {
           for (uint j = 0; j < DEFAULT_SIZE; j++) 
           {
              if (game_get_piece_shape(g, i, j) != EMPTY)
               {
-                game_delete(g);
                 return false;
               }
-              if (game_get_piece_orientation(g, i, j) != NORTH)
+              else if (game_get_piece_orientation(g, i, j) != NORTH)
               {
-                game_delete(g);
                 return false;
               }
           }
       }
-
     game_delete(g);
     return true;
 }
