@@ -167,16 +167,17 @@ bool test_game_new_empty() {
       if (game_get_piece_shape(g, i, j) != EMPTY){
         fprintf(stderr,"La fonction game_get_piece_shape a retourné un square alors qu'elle etait sensé être vide !\n");
         return false;
+      }
     }
   }
-  game gg=game_default();
+  game gg = game_default();
   if(game_equal(g,gg,true)){
     fprintf(stderr,"the two games should not be equal \n");
     return false;
   }
   game_delete(g);
+  game_delete(gg);
   return true;
-}
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
