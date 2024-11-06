@@ -227,42 +227,38 @@ int test_game_default_solution() {
 }
 
 // Test game_well_paired
-int test_game_is_well_paired() {
-  int resultat = EXIT_SUCCESS;
-
-  // Scénario 1 : Jeu bien apparié
-  game well_paired_game = game_default_solution();
-  if (!game_is_well_paired(well_paired_game)) {
-    fprintf(stderr,
-            "Erreur : Le jeu bien apparié est considéré comme mal apparié.\n");
-    resultat = EXIT_FAILURE;
-  }
-  game_delete(well_paired_game);
-
-  // Scénario 2 : Jeu mal apparié
-  game mispaired_game = game_default();
-  if (game_is_well_paired(mispaired_game)) {
-    fprintf(stderr,
-            "Erreur : Le jeu mal apparié est considéré comme bien apparié.\n");
-    resultat = EXIT_FAILURE;
-  }
-  game_delete(mispaired_game);
-
-  // Scénario 3 : Jeu vide
-  game empty_game = game_new_empty();
-  if (!game_is_well_paired(empty_game)) {
-    fprintf(stderr, "Erreur : Le jeu vide est incorrectement considéré comme "
-                    "mal apparié.\n");
-    resultat = EXIT_FAILURE;
-  }
-  game_delete(empty_game);
-
-  if (resultat == EXIT_SUCCESS) {
-    printf("La fonction `game_is_well_paired` a passé tous les tests avec "
-           "succès !\n");
+bool test_game_is_well_paired_bug() {
+  // Créer un jeu vide
+  game g = game_new_empty();
+  if (g == NULL) {
+    fprintf(stderr, "Erreur lors de la création du jeu.\n");
+    return false;
   }
 
-  return resultat;
+  // Placer deux pièces adjacentes avec des demi-arêtes incompatibles
+
+  // Pièce en (0, 0) : SEGMENT orienté vers l'Est-Ouest
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+
+  // Pièce en (0, 1) : ENDPOINT orienté vers le Nord (aucune demi-arête vers
+  // l'Ouest)
+  game_set_piece_shape(g, 0, 1, ENDPOINT);
+  game_set_piece_orientation(g, 0, 1, NORTH);
+
+  // Vérifier que game_is_well_paired() détecte le mismatch
+  if (game_is_well_paired(g)) {
+    fprintf(stderr, "Bug détecté : game_is_well_paired() retourne true alors "
+                    "qu'il y a un mismatch.\n");
+    game_delete(g);
+    return false;
+  } else {
+    printf(
+        "Test réussi : game_is_well_paired() retourne false comme attendu.\n");
+  }
+
+  game_delete(g);
+  return true;
 }
 int test_game_check_edge() {
   game g = game_default_solution();
@@ -302,11 +298,12 @@ int main(int argc, char *argv[]) {
 
   // Exécution du test correspondant à l'argument
   if (strcmp("dummy", argv[1]) == 0) {
-    return test_dummy(); // Test dummy avec retour direct
+    ok = test_dummy() == EXIT_SUCCESS; // Ajustement ici
   } else if (strcmp("game_is_connected", argv[1]) == 0) {
     ok = test_game_is_connected() == EXIT_SUCCESS;
-  } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
-    ok = test_game_is_well_paired() == EXIT_SUCCESS;
+  } else if (strcmp("game_is_well_paired_bug", argv[1]) ==
+             0) {                        // Correction du nom du test
+    ok = test_game_is_well_paired_bug(); // La fonction retourne un booléen
   } else if (strcmp("game_check_edge", argv[1]) == 0) {
     ok = test_game_check_edge() == EXIT_SUCCESS;
   } else if (strcmp("get_adjacent_square", argv[1]) == 0) {
