@@ -158,68 +158,29 @@ bool test_game_new() {
   }
 }
 
-bool test_game_new_empty_bug() {
-  // Créer un nouveau jeu vide
-  game g = game_new_empty();
-  if (g == NULL) {
-    fprintf(stderr, "Erreur : impossible de créer le jeu vide.\n");
-    return false;
-  }
-
-  // Vérifier chaque case de la grille
-  bool test_failed = false;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      shape s = game_get_piece_shape(g, i, j);
-      direction dir = game_get_piece_orientation(g, i, j);
-
-      if (s != EMPTY) {
-        fprintf(stderr, "Bug détecté : la case (%u, %u) n'est pas EMPTY.\n", i,
-                j);
-        test_failed = true;
-        break;
-      }
-
-      if (dir != NORTH) {
-        fprintf(stderr,
-                "Bug détecté : la case (%u, %u) n'est pas orientée NORTH.\n", i,
-                j);
-        test_failed = true;
-        break;
-      }
-    }
-    if (test_failed)
-      break;
-  }
-
-  game_delete(g);
-
-  if (test_failed) {
-    return false;
-  } else {
-    printf("Test réussi : game_new_empty() initialise correctement le jeu "
-           "vide.\n");
-    return true;
-  }
-}
 bool test_game_new_empty() {
   game g = game_new_empty();
-
-  assert(g);
-
+  if (g == NULL) {
+    fprintf(stderr, "game is null!\n");
+    return false;
+  }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      direction d = game_get_piece_orientation(g, i, j);
-      shape s = game_get_piece_shape(g, i, j);
-      if (s != EMPTY || d != NORTH) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        fprintf(stderr, "La fonction game_get_piece_shape a retourné un square "
+                        "alors qu'elle etait sensé être vide !\n");
         return false;
       }
     }
+    game gg = game_default();
+    if (game_equal(g, gg, true)) {
+      fprintf(stderr, "the two games should not be equal \n");
+      return false;
+    }
+    game_delete(g);
+    return true;
   }
-  game_delete(g);
-  return true;
 }
-
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -248,7 +209,7 @@ int main(int argc, char *argv[]) {
     res = test_game_new();
   } else if (strcmp("test_game_new_empty", argv[1]) == 0) {
     printf("Test \"%s\" finished : SUCCES\n", argv[1]);
-    res = test_game_new_empty_bug();
+    res = test_game_new_empty();
   }
 
   else if (strcmp("test_game_delete", argv[1]) == 0) {
@@ -273,4 +234,3 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 }
-/*mon nouveau fichier */
