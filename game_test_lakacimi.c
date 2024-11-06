@@ -202,6 +202,24 @@ bool test_game_new_empty_bug() {
     return true;
   }
 }
+bool test_game_new_empty() {
+  game g = game_new_empty();
+
+  assert(g);
+
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      direction d = game_get_piece_orientation(g, i, j);
+      shape s = game_get_piece_shape(g, i, j);
+      if (s != EMPTY || d != NORTH) {
+        return false;
+      }
+    }
+  }
+  game_delete(g);
+  return true;
+}
+
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
