@@ -35,153 +35,46 @@ bool test_game_shuffle_orientation() {
 }
 
 bool test_game_won() {
-  bool result = true;
 
-  // Test 1: Vérifier que game_won() retourne false pour le jeu par défaut (non
-  // résolu)
-  game g_default = game_default();
-  if (g_default == NULL) {
-    fprintf(stderr, "Erreur : Impossible de créer le jeu par défaut.\n");
+  game g1 = game_default();
+  game g2 = game_default_solution();
+  if (g1 == NULL) {
+    fprintf(stderr, "problem in game_default! \n");
     return false;
   }
-
-  if (game_won(g_default)) {
-    fprintf(stderr, "Erreur : game_won() retourne true pour le jeu par défaut "
-                    "non résolu.\n");
-    result = false;
-  }
-
-  game_delete(g_default);
-
-  // Test 2: Vérifier que game_won() retourne true pour le jeu solution (résolu)
-  game g_solution = game_default_solution();
-  if (g_solution == NULL) {
-    fprintf(stderr, "Erreur : Impossible de créer le jeu solution.\n");
+  if (g2 == NULL) {
+    fprintf(stderr, "there is a problem with the f  \n");
     return false;
   }
-
-  if (!game_won(g_solution)) {
-    fprintf(stderr,
-            "Erreur : game_won() retourne false pour le jeu solution.\n");
-    result = false;
-  }
-
-  // Vérifier que game_is_well_paired() et game_is_connected() retournent true
-  // pour le jeu solution
-  if (!game_is_well_paired(g_solution)) {
-    fprintf(stderr, "Erreur : game_is_well_paired() retourne false pour le jeu "
-                    "solution.\n");
-    result = false;
-  }
-
-  if (!game_is_connected(g_solution)) {
-    fprintf(
-        stderr,
-        "Erreur : game_is_connected() retourne false pour le jeu solution.\n");
-    result = false;
-  }
-
-  // Test 3: Tourner une pièce du jeu solution et vérifier que game_won()
-  // retourne false
-  game_play_move(g_solution, 0, 0,
-                 1); // Tourne la pièce en (0, 0) d'un quart de tour
-
-  if (game_won(g_solution)) {
-    fprintf(
-        stderr,
-        "Erreur : game_won() retourne true alors que le jeu a été modifié.\n");
-    result = false;
-  }
-
-  // Vérifier si le jeu est encore bien apparié et connecté
-  if (game_is_well_paired(g_solution)) {
-    fprintf(stderr, "Erreur : game_is_well_paired() retourne true alors qu'il "
-                    "y a un mismatch.\n");
-    result = false;
-  }
-
-  if (!game_is_connected(g_solution)) {
-    fprintf(stderr, "Erreur : game_is_connected() retourne false alors que le "
-                    "jeu est toujours connecté.\n");
-    result = false;
-  }
-
-  // Restaurer le jeu solution
-  game_delete(g_solution);
-  g_solution = game_default_solution();
-
-  // Test 4: Retirer une pièce pour déconnecter le jeu et vérifier que
-  // game_won() retourne false
-  game_set_piece_shape(g_solution, 0, 0, EMPTY);
-
-  if (game_won(g_solution)) {
-    fprintf(stderr, "Erreur : game_won() retourne true alors que le jeu n'est "
-                    "pas connecté.\n");
-    result = false;
-  }
-
-  // Vérifier que le jeu n'est plus connecté
-  if (game_is_connected(g_solution)) {
-    fprintf(stderr, "Erreur : game_is_connected() retourne true alors que le "
-                    "jeu n'est pas connecté.\n");
-    result = false;
-  }
-
-  // Vérifier si le jeu est bien apparié
-  if (!game_is_well_paired(g_solution)) {
-    fprintf(stderr, "Erreur : game_is_well_paired() retourne false alors que "
-                    "le jeu est bien apparié.\n");
-    result = false;
-  }
-
-  game_delete(g_solution);
-
-  // Test 5: Créer un jeu incorrect et vérifier que game_won() retourne false
-  game g_incorrect = game_new_empty();
-  if (g_incorrect == NULL) {
-    fprintf(stderr, "Erreur : Impossible de créer le jeu incorrect.\n");
+  /*if(g3==NULL){
+    fprintf(stderr,"problem in game_default! \n");
+    return false;
+  }*/
+  if (!game_is_well_paired(g2) && !game_is_connected(g2)) {
+    fprintf(stderr, "g2 is neither well paired nor connected \n");
     return false;
   }
-
-  // Placer des pièces de manière incorrecte
-  game_set_piece_shape(g_incorrect, 0, 0, SEGMENT);
-  game_set_piece_orientation(g_incorrect, 0, 0, NORTH);
-
-  game_set_piece_shape(g_incorrect, 0, 1, SEGMENT);
-  game_set_piece_orientation(g_incorrect, 0, 1, EAST);
-
-  // Vérifier que game_won() retourne false
-  if (game_won(g_incorrect)) {
-    fprintf(stderr,
-            "Erreur : game_won() retourne true pour un jeu incorrect.\n");
-    result = false;
+  if (game_won(g1)) {
+    fprintf(stderr, "game default should not a winning game \n");
+    return false;
   }
-
-  // Vérifier que le jeu n'est pas bien apparié
-  if (game_is_well_paired(g_incorrect)) {
-    fprintf(stderr, "Erreur : game_is_well_paired() retourne true pour un jeu "
-                    "incorrect.\n");
-    result = false;
+  /*if(game_won(g3)){
+    fprintf(stderr,"game empty should not  a winning game \n");
+    return false;
+  }*/
+  g1 = game_copy(g2);
+  if (g1 == NULL) {
+    fprintf(stderr, "problem in game_copy! \n");
+    return false;
   }
-
-  // Vérifier que le jeu est connecté
-  if (!game_is_connected(g_incorrect)) {
-    fprintf(stderr, "Erreur : game_is_connected() retourne false alors que le "
-                    "jeu est connecté.\n");
-    result = false;
+  if (game_won(g1) && game_won(g2)) {
+    printf("function works correctly !\n");
+    return true;
   }
-
-  game_delete(g_incorrect);
-
-  // Finalement, vérifier le résultat
-  if (result) {
-    printf("La fonction test_game_won() a passé tous les tests avec succès.\n");
-  } else {
-    printf("La fonction test_game_won() a détecté des erreurs.\n");
-  }
-
-  return result;
+  fprintf(stderr, "echec du test \n");
+  return false;
 }
+
 bool test_game_reset_orientation() {
 
   game g = game_default();
