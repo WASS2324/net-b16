@@ -160,20 +160,24 @@ bool test_game_new() {
 
 bool test_game_new_empty(void) {
     
+    // Création d'un jeu vide
     game g = game_new_empty();
-    
-    bool result = true;
+
+    // Boucle de vérification des cases du jeu
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            // Vérifie si chaque case est vide avec orientation au nord
             if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH) {
-                result = false;
-                break;
+                // Si une case ne respecte pas la condition, on libère la mémoire et on retourne false
+                game_delete(g);
+                return false;
             }
         }
     }
-    
+
+    // Libère la mémoire et retourne true si toutes les cases sont correctes
     game_delete(g);
-    return result;
+    return true;
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
