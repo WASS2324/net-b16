@@ -158,28 +158,22 @@ bool test_game_new() {
   }
 }
 
-bool test_game_new_empty() {
-  game g = game_new_empty();
-  if (g == NULL) {
-    fprintf(stderr, "game is null!\n");
-    return false;
-  }
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        fprintf(stderr, "La fonction game_get_piece_shape a retourné un square "
-                        "alors qu'elle etait sensé être vide !\n");
-        return false;
-      }
+bool test_game_new_empty(void) {
+    
+    game g = game_new_empty();
+    
+    bool result = true;
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH) {
+                result = false;
+                break;
+            }
+        }
     }
-    game gg = game_default();
-    if (game_equal(g, gg, true)) {
-      fprintf(stderr, "the two games should not be equal \n");
-      return false;
-    }
+    
     game_delete(g);
-    return true;
-  }
+    return result;
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
