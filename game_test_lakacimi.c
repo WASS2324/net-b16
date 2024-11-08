@@ -201,7 +201,7 @@ int main(int argc, char *argv[]) {
   } else if (strcmp("test_game_new", argv[1]) == 0) {
     printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_new();
-  } else if (strcmp("test_game_new_empty", argv[1]) == 0) {
+  } lse if (strcmp("test_game_new_empty", argv[1]) == 0) {
     printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_new_empty();
   }
