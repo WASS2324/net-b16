@@ -62,17 +62,36 @@ bool test_game_won() {
     fprintf(stderr,"game empty should not  a winning game \n");
     return false;
   }*/
-  g1 = game_copy(g2);
-  if (g1 == NULL) {
-    fprintf(stderr, "problem in game_copy! \n");
+  game_delete(g1);
+  g1=game_copy(g2);
+  if(g1==NULL){
+    fprintf(stderr,"problem in game_copy! \n");
     return false;
   }
-  if (game_won(g1) && game_won(g2)) {
-    printf("function works correctly !\n");
+  if (!game_won(g1) || !game_won(g2)) {
+        fprintf(stderr, "Erreur : game_won() devrait renvoyer true pour un jeu solution !\n");
+        game_delete(g1);
+        game_delete(g2);
+        return false;
+    }
+
+    
+    game_play_move(g1, 0, 0, 1); 
+    if (game_won(g1)) {
+        fprintf(stderr, "Erreur : game_won() ne devrait pas renvoyer true pour un jeu modifié !\n");
+        game_delete(g1);
+        game_delete(g2);
+        return false;
+    }
+
+
+
+    printf("Tous les tests pour game_won() ont réussi !\n");
+
+
+    game_delete(g1);
+    game_delete(g2);
     return true;
-  }
-  fprintf(stderr, "echec du test \n");
-  return false;
 }
 
 bool test_game_reset_orientation() {
