@@ -37,8 +37,8 @@ add_test(NAME test_game_set_piece_shape COMMAND ./game_test_lakacimi test_game_s
 add_test(NAME test_game_delete COMMAND ./game_test_lakacimi test_game_delete)
 add_test(NAME test_game_equal COMMAND ./game_test_lakacimi test_game_equal)
 add_test(NAME test_game_copy COMMAND ./game_test_lakacimi test_game_copy)
-add_test(NAME test_game_new_empty COMMAND ./game_test_lakacimi test_game_new_empty)
 add_test(NAME test_game_new COMMAND ./game_test_lakacimi test_game_new)
+add_test(NAME test_game_new_empty COMMAND ./game_test_lakacimi test_game_new_empty)
 #ci-dessous bug numéro 5
 add_test(test_whaddadou_game_orientation  ./game_test_whaddadou game_shuffle_orientation)
 #Ci-dessous le bug numéro 1
