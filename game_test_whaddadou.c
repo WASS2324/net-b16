@@ -33,62 +33,71 @@ bool test_game_shuffle_orientation() {
   game_delete(g2);
   return true;
 }
-
 bool test_game_won() {
-
-  game g1 = game_default();
-  game g2 = game_default_solution();
-  if (g1 == NULL) {
-    fprintf(stderr, "problem in game_default! \n");
-    return false;
-  }
-  if (g2 == NULL) {
-    fprintf(stderr, "there is a problem with the f  \n");
-    return false;
-  }
-  /*if(g3==NULL){
-    fprintf(stderr,"problem in game_default! \n");
-    return false;
-  }*/
-  if (game_won(g1)) {
-    fprintf(stderr, "game default should not a winning game \n");
-    return false;
-  }
-  /*if(game_won(g3)){
-    fprintf(stderr,"game empty should not  a winning game \n");
-    return false;
-  }*/
-  game_delete(g1);
-  g1=game_copy(g2);
-  if(g1==NULL){
-    fprintf(stderr,"problem in game_copy! \n");
-    return false;
-  }
-  if (!game_won(g2) ) {
-        fprintf(stderr, "Erreur : game_won() devrait renvoyer true pour un jeu solution !\n");
+    // Test 1 : Grille vide
+    game g1 = game_new_empty();
+    if (game_won(g1) != false) {
+        fprintf(stderr, "Test 1 failed: Empty game should not be won\n");
         game_delete(g1);
-        game_delete(g2);
         return false;
     }
-
-    
-    game_play_move(g1, 0, 0, 1); 
-    if (game_won(g1)) {
-        fprintf(stderr, "Erreur : game_won() ne devrait pas renvoyer true pour un jeu modifié !\n");
-        game_delete(g1);
-        game_delete(g2);
-        return false;
-    }
-
-
-
-    printf("Tous les tests pour game_won() ont réussi !\n");
-
-
     game_delete(g1);
+
+    // Test 2 : Grille avec une seule pièce non connectée
+    game g2 = game_new_empty();
+    game_set_piece_shape(g2, 0, 0, ENDPOINT);
+    if (game_won(g2) != false) {
+        fprintf(stderr, "Test 2 failed: Single endpoint piece should not be a winning configuration\n");
+        game_delete(g2);
+        return false;
+    }
     game_delete(g2);
+
+    // Test 3 : Grille 2x2 avec deux segments connectés horizontalement
+    shape shapes3[4] = { SEGMENT, SEGMENT, EMPTY, EMPTY };
+    direction orientations3[4] = { EAST, WEST, NORTH, NORTH };
+    game g3 = game_new(shapes3, orientations3);
+    if (game_won(g3) != false) {
+        fprintf(stderr, "Test 3 failed: Two connected segments should not form a winning path\n");
+        game_delete(g3);
+        return false;
+    }
+    game_delete(g3);
+
+    // Test 4 : Grille 2x2 avec un chemin fermé de coins
+    shape shapes4[4] = { CORNER, CORNER, CORNER, CORNER };
+    direction orientations4[4] = { SOUTH, WEST, NORTH, EAST };
+    game g4 = game_new(shapes4, orientations4);
+    if (game_won(g4) != true) {
+        fprintf(stderr, "Test 4 failed: Closed loop of corners should be a winning configuration\n");
+        game_delete(g4);
+        return false;
+    }
+    game_delete(g4);
+
+    // Test 5 : Test de la configuration par défaut non résolue
+    game g5 = game_default();
+    if (game_won(g5) != false) {
+        fprintf(stderr, "Test 5 failed: Default game configuration should not be won initially\n");
+        game_delete(g5);
+        return false;
+    }
+    game_delete(g5);
+
+    // Test 6 : Test de la solution par défaut (gagnée)
+    game g6 = game_default_solution();
+    if (game_won(g6) != true) {
+        fprintf(stderr, "Test 6 failed: Default solution configuration should be won\n");
+        game_delete(g6);
+        return false;
+    }
+    game_delete(g6);
+
+    // Tous les tests ont réussi
+    printf("All game_won tests passed successfully.\n");
     return true;
 }
+
 
 bool test_game_reset_orientation() {
 
