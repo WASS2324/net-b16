@@ -147,10 +147,9 @@ bool test_game_new() {
 
 bool test_game_new_empty(void) {
 
-  // Créer un nouveau jeu vide
   game g = game_new_empty();
-  // Vérifier que toutes les cases sont vides et orientées vers le nord
   bool result = true;
+
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY ||
@@ -160,61 +159,47 @@ bool test_game_new_empty(void) {
       }
     }
   }
-  // Supprimer le jeu pour libérer la mémoire
+
   game_delete(g);
   return result;
 }
-
 void usage(int argc, char *argv[]) {
-  fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
+  fprintf(stderr, "Usage : %s <testname>\n", argv[0]);
   exit(EXIT_FAILURE);
 }
 int main(int argc, char *argv[]) {
+  if (argc == 1)
+    usage(argc, argv); // Passez argc et argv ici
 
   bool res = false;
-  if (argc == 1)
-    usage(argc, argv);
-
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
 
   if (strcmp("dummy", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_dummy();
   } else if (strcmp("test_game_set_piece_orientation", argv[1]) == 0) {
-    fprintf(stderr, "Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_set_piece_orientation();
-  }
-
-  else if (strcmp("test_game_set_piece_shape", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
+  } else if (strcmp("test_game_set_piece_shape", argv[1]) == 0) {
     res = test_game_set_piece_shape();
   } else if (strcmp("test_game_new", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_new();
   } else if (strcmp("test_game_new_empty", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_new_empty();
-  }
-
-  else if (strcmp("test_game_delete", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
+  } else if (strcmp("test_game_delete", argv[1]) == 0) {
     res = test_game_delete();
   } else if (strcmp("test_game_equal", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_equal();
   } else if (strcmp("test_game_copy", argv[1]) == 0) {
-    printf("Test \"%s\" finished : SUCCES\n", argv[1]);
     res = test_game_copy();
-  }
-
-  else {
-    fprintf(stderr, "Error :test \"%s\" not found!\n", argv[1]);
+  } else {
+    fprintf(stderr, "Erreur: test \"%s\" non trouvé!\n", argv[1]);
     return EXIT_FAILURE;
   }
 
   if (res) {
+    printf("Test \"%s\" terminé : SUCCES\n", argv[1]);
     return EXIT_SUCCESS;
   } else {
+    fprintf(stderr, "Test \"%s\" terminé : ECHEC\n", argv[1]);
     return EXIT_FAILURE;
   }
 }

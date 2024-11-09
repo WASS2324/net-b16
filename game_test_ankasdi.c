@@ -355,10 +355,9 @@ int main(int argc, char *argv[]) {
     return test_dummy(); // Test dummy avec retour direct
   } else if (strcmp("game_is_connected", argv[1]) == 0) {
     ok = test_game_is_connected() == EXIT_SUCCESS;
-  } // else if (strcmp("game_is_well_paired", argv[1]) == 0) {
-    // ok = test_game_is_well_paired();
-  //}
-  else if (strcmp("game_check_edge", argv[1]) == 0) {
+  } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
+    ok = test_game_is_well_paired();
+  } else if (strcmp("game_check_edge", argv[1]) == 0) {
     ok = test_game_check_edge() == EXIT_SUCCESS;
   } else if (strcmp("get_adjacent_square", argv[1]) == 0) {
     ok = test_get_adjacent_square() == EXIT_SUCCESS;
