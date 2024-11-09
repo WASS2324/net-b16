@@ -228,41 +228,91 @@ int test_game_default_solution() {
 
 // Test game_well_paired
 int test_game_is_well_paired() {
-  int resultat = EXIT_SUCCESS;
+  game g = game_default_solution();
+  game g1 = game_new_empty();
+  game g2 = game_default();
 
-  // Scénario 1 : Jeu bien apparié
-  game well_paired_game = game_default_solution();
-  if (!game_is_well_paired(well_paired_game)) {
-    fprintf(stderr,
-            "Erreur : Le jeu bien apparié est considéré comme mal apparié.\n");
-    resultat = EXIT_FAILURE;
-  }
-  game_delete(well_paired_game);
+  // verifier que la fonction renvoie vrai pour la sollution
 
-  // Scénario 2 : Jeu mal apparié
-  game mispaired_game = game_default();
-  if (game_is_well_paired(mispaired_game)) {
-    fprintf(stderr,
-            "Erreur : Le jeu mal apparié est considéré comme bien apparié.\n");
-    resultat = EXIT_FAILURE;
-  }
-  game_delete(mispaired_game);
-
-  // Scénario 3 : Jeu vide
-  game empty_game = game_new_empty();
-  if (!game_is_well_paired(empty_game)) {
-    fprintf(stderr, "Erreur : Le jeu vide est incorrectement considéré comme "
-                    "mal apparié.\n");
-    resultat = EXIT_FAILURE;
-  }
-  game_delete(empty_game);
-
-  if (resultat == EXIT_SUCCESS) {
-    printf("La fonction game_is_well_paired a passé tous les tests avec "
-           "succès !\n");
+  if (!game_is_well_paired(g)) {
+    fprintf(stderr, "test échoué pour default solution");
+    return false;
   }
 
-  return resultat;
+  // verifier que la fonction renvoie vrai pour un jeu vide
+
+  if (!game_is_well_paired(g1)) {
+    fprintf(stderr, "test échoué pour empty");
+    return false;
+  }
+
+  // verifier que la fonction renvoie faux pour game_default
+
+  if (game_is_well_paired(g2)) {
+    fprintf(stderr, "test échoué pour default");
+    return false;
+  }
+
+  for (int i = 0; i < NB_DIRS; i++) {
+    for (int j = 0; j < NB_DIRS; j++) {
+      shape actual_shape = game_get_piece_shape(g, i, j);
+      game_set_piece_shape(g, i, j, EMPTY);
+      if (game_is_well_paired(g)) {
+        fprintf(stderr, "ERREUR avec EMPTY");
+        game_delete(g);
+        game_delete(g1);
+        game_delete(g2);
+
+        return false;
+      }
+      if (actual_shape == SEGMENT) {
+        game_set_piece_shape(g, i, j, TEE);
+        if (game_is_well_paired(g)) {
+          fprintf(stderr, "ERREUR avec TEE");
+          game_delete(g);
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
+      }
+      if (actual_shape == TEE) {
+        game_set_piece_shape(g, i, j, SEGMENT);
+        if (game_is_well_paired(g)) {
+          fprintf(stderr, "ERREUR avec SEGMENT");
+          game_delete(g);
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
+      }
+      if (actual_shape == ENDPOINT) {
+        game_set_piece_shape(g, i, j, SEGMENT);
+        if (game_is_connected(g)) {
+          fprintf(stderr, "ERREUR avec SEGMENT pour ENDPOINT");
+          game_delete(g);
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
+      }
+      if (actual_shape == CORNER) {
+        game_set_piece_shape(g, i, j, SEGMENT);
+        if (game_is_well_paired(g)) {
+          fprintf(stderr, "ERREUR avec SEGMENT pour CORNER");
+          game_delete(g);
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
+      }
+      game_set_piece_shape(g, i, j, actual_shape);
+    }
+  }
+
+  game_delete(g);
+  game_delete(g1);
+  game_delete(g2);
+  return true;
 }
 int test_game_check_edge() {
   game g = game_default_solution();
@@ -306,7 +356,7 @@ int main(int argc, char *argv[]) {
   } else if (strcmp("game_is_connected", argv[1]) == 0) {
     ok = test_game_is_connected() == EXIT_SUCCESS;
   } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
-    ok = test_game_is_well_paired() == EXIT_SUCCESS;
+    ok = test_game_is_well_paired();
   } else if (strcmp("game_check_edge", argv[1]) == 0) {
     ok = test_game_check_edge() == EXIT_SUCCESS;
   } else if (strcmp("get_adjacent_square", argv[1]) == 0) {

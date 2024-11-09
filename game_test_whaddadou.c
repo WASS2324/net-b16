@@ -35,31 +35,32 @@ bool test_game_shuffle_orientation() {
 }
 bool test_game_won() {
 
-    // Test 5 : Test de la configuration par défaut non résolue
-    game g5 = game_default();
-game_print(g5);
-    if (game_won(g5) != false) {
-        fprintf(stderr, "Test 5 failed: Default game configuration should not be won initially\n");
-        game_delete(g5);
-        return false;
-    }
+  // Test 5 : Test de la configuration par défaut non résolue
+  game g5 = game_default();
+  game_print(g5);
+  if (game_won(g5) != false) {
+    fprintf(stderr, "Test 5 failed: Default game configuration should not be "
+                    "won initially\n");
     game_delete(g5);
+    return false;
+  }
+  game_delete(g5);
 
-    // Test 6 : Test de la solution par défaut (gagnée)
-    game g6 = game_default_solution();
-game_print(g6);
-    if (game_won(g6) != true) {
-        fprintf(stderr, "Test 6 failed: Default solution configuration should be won\n");
-        game_delete(g6);
-        return false;
-    }
+  // Test 6 : Test de la solution par défaut (gagnée)
+  game g6 = game_default_solution();
+  game_print(g6);
+  if (game_won(g6) != true) {
+    fprintf(stderr,
+            "Test 6 failed: Default solution configuration should be won\n");
     game_delete(g6);
+    return false;
+  }
+  game_delete(g6);
 
-    // Tous les tests ont réussi
-    printf("All game_won tests passed successfully.\n");
-    return true;
+  // Tous les tests ont réussi
+  printf("All game_won tests passed successfully.\n");
+  return true;
 }
-
 
 bool test_game_reset_orientation() {
 

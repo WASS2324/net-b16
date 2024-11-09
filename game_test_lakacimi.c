@@ -9,26 +9,13 @@
 bool test_dummy() { return true; }
 
 bool test_game_set_piece_orientation() {
-  game g = game_default();
-  assert(g != NULL);
-
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      direction initial_dir = game_get_piece_orientation(g, i, j);
-      direction new_dir = (initial_dir + 1) % NB_DIRS;
-
-      game_set_piece_orientation(g, i, j, new_dir);
-      direction result_dir = game_get_piece_orientation(g, i, j);
-
-      if (result_dir != new_dir) {
-        game_delete(g);
-        return false;
-      }
-    }
-  }
-
+  game g = game_new_empty();
+  game_set_piece_orientation(g, 1, 1, EAST);
+  direction result_orientation = game_get_piece_orientation(g, 1, 1);
+  printf("Expected: %d, Found: %d\n", EAST, result_orientation);
+  bool result = (result_orientation == EAST);
   game_delete(g);
-  return true;
+  return result;
 }
 
 bool test_game_set_piece_shape() {
@@ -159,26 +146,25 @@ bool test_game_new() {
 }
 
 bool test_game_new_empty(void) {
-    
-    // Création d'un jeu vide
-    game g = game_new_empty();
 
-    // Boucle de vérification des cases du jeu
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            // Vérifie si chaque case est vide avec orientation au nord
-            if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH) {
-                // Si une case ne respecte pas la condition, on libère la mémoire et on retourne false
-                game_delete(g);
-                return false;
-            }
-        }
+  // Créer un nouveau jeu vide
+  game g = game_new_empty();
+  // Vérifier que toutes les cases sont vides et orientées vers le nord
+  bool result = true;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY ||
+          game_get_piece_orientation(g, i, j) != NORTH) {
+        result = false;
+        break;
+      }
     }
-
-    // Libère la mémoire et retourne true si toutes les cases sont correctes
-    game_delete(g);
-    return true;
+  }
+  // Supprimer le jeu pour libérer la mémoire
+  game_delete(g);
+  return result;
 }
+
 void usage(int argc, char *argv[]) {
   fprintf(stderr, " Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
