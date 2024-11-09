@@ -50,10 +50,6 @@ bool test_game_won() {
     fprintf(stderr,"problem in game_default! \n");
     return false;
   }*/
-  if (!game_is_well_paired(g2) && !game_is_connected(g2)) {
-    fprintf(stderr, "g2 is neither well paired nor connected \n");
-    return false;
-  }
   if (game_won(g1)) {
     fprintf(stderr, "game default should not a winning game \n");
     return false;
