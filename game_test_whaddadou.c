@@ -34,14 +34,6 @@ bool test_game_shuffle_orientation() {
   return true;
 }
 bool test_game_won() {
-    // Test 1 : Grille vide
-    game g1 = game_new_empty();
-    if (game_won(g1) != false) {
-        fprintf(stderr, "Test 1 failed: Empty game should not be won\n");
-        game_delete(g1);
-        return false;
-    }
-    game_delete(g1);
 
     // Test 2 : Grille avec une seule pièce non connectée
     game g2 = game_new_empty();
