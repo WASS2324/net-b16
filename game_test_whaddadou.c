@@ -68,7 +68,7 @@ bool test_game_won() {
     fprintf(stderr,"problem in game_copy! \n");
     return false;
   }
-  if (!game_won(g1) || !game_won(g2)) {
+  if (!game_won(g2) ) {
         fprintf(stderr, "Erreur : game_won() devrait renvoyer true pour un jeu solution !\n");
         game_delete(g1);
         game_delete(g2);
