@@ -144,16 +144,14 @@ bool test_game_new() {
     return true;
   }
 }
-
 bool test_game_new_empty() {
     // Appelle la fonction game_new_empty pour créer un jeu vide
     game g = game_new_empty();
     if (g == NULL) {
-        fprintf(stderr, "Erreur : game_new_empty a retourné NULL (échec d'allocation de mémoire).\n");
+        fprintf(stderr, "Erreur critique : game_new_empty a retourné NULL, impossible d'initialiser un jeu.\n");
         return false;
     }
 
-    
     bool success = true;
 
     
@@ -162,20 +160,26 @@ bool test_game_new_empty() {
             shape s = game_get_piece_shape(g, i, j);
             direction d = game_get_piece_orientation(g, i, j);
 
-            
+            printf("Vérification de la case (%u, %u): Forme = %d, Orientation = %d\n", i, j, s, d);
+
             if (s != EMPTY) {
-                fprintf(stderr, "Erreur : la case (%u, %u) a une forme incorrecte (%d au lieu de %d).\n", i, j, s, EMPTY);
+                fprintf(stderr, "Erreur : La case (%u, %u) devrait être EMPTY mais a la forme %d.\n", i, j, s);
                 success = false;
             }
             if (d != NORTH) {
-                fprintf(stderr, "Erreur : la case (%u, %u) a une orientation incorrecte (%d au lieu de %d).\n", i, j, d, NORTH);
+                fprintf(stderr, "Erreur : La case (%u, %u) devrait être orientée NORTH mais a l'orientation %d.\n", i, j, d);
                 success = false;
             }
         }
     }
 
     game_delete(g);
-    
+
+    if (success) {
+        printf("Succès : Toutes les cases sont correctement initialisées avec EMPTY et NORTH.\n");
+    } else {
+        printf("Échec : Certaines cases n'ont pas été correctement initialisées.\n");
+    }
     return success;
 }
 void usage(int argc, char *argv[]) {
