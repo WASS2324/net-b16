@@ -145,34 +145,45 @@ bool test_game_new() {
   }
 }
 bool test_game_new_empty() {
-    // Appelle la fonction game_new_empty pour créer un jeu vide
+    printf("Début du test : création d'un nouveau jeu vide...\n");
+    
+    // Crée un nouveau jeu vide
     game g = game_new_empty();
+    
+    // Vérifie si le jeu est correctement alloué
     if (g == NULL) {
-        fprintf(stderr, "Erreur critique : game_new_empty a retourné NULL, impossible d'initialiser un jeu.\n");
+        fprintf(stderr, "Erreur critique : game_new_empty a retourné NULL, échec d'allocation.\n");
         return false;
+    } else {
+        printf("Allocation réussie : adresse du jeu %p\n", (void*)g);
     }
 
-    bool success = true;
+    bool success = true;  // Indicateur de succès pour le test
 
-    
+    // Vérifie chaque case du jeu pour la forme et l'orientation
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             shape s = game_get_piece_shape(g, i, j);
             direction d = game_get_piece_orientation(g, i, j);
 
-            printf("Vérification de la case (%u, %u): Forme = %d, Orientation = %d\n", i, j, s, d);
+            // Affiche les détails de la case pour le débogage
+            printf("Case (%u, %u): Forme = %d, Orientation = %d\n", i, j, s, d);
 
+            // Vérifie si la case a la forme et l'orientation attendues
             if (s != EMPTY) {
                 fprintf(stderr, "Erreur : La case (%u, %u) devrait être EMPTY mais a la forme %d.\n", i, j, s);
                 success = false;
+                goto end_test;  // Arrête dès qu'une erreur est trouvée
             }
             if (d != NORTH) {
                 fprintf(stderr, "Erreur : La case (%u, %u) devrait être orientée NORTH mais a l'orientation %d.\n", i, j, d);
                 success = false;
+                goto end_test;  // Arrête dès qu'une erreur est trouvée
             }
         }
     }
 
+    end_test:
     game_delete(g);
 
     if (success) {
@@ -180,6 +191,7 @@ bool test_game_new_empty() {
     } else {
         printf("Échec : Certaines cases n'ont pas été correctement initialisées.\n");
     }
+    
     return success;
 }
 void usage(int argc, char *argv[]) {
