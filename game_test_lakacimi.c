@@ -145,54 +145,90 @@ bool test_game_new() {
   }
 }
 bool test_game_new_empty() {
-    printf("Début du test : création d'un nouveau jeu vide...\n");
-    
-    // Crée un nouveau jeu vide
-    game g = game_new_empty();
-    
-    // Vérifie si le jeu est correctement alloué
-    if (g == NULL) {
-        fprintf(stderr, "Erreur critique : game_new_empty a retourné NULL, échec d'allocation.\n");
+    // Test 1 : Création basique
+    game g1 = game_new_empty();
+    if (g1 == NULL) {
+        fprintf(stderr, "ERROR: game_new_empty() returned NULL\n");
         return false;
-    } else {
-        printf("Allocation réussie : adresse du jeu %p\n", (void*)g);
     }
 
-    bool success = true;  // Indicateur de succès pour le test
+    // Test 2 : Vérification de la copie
+    game g2 = game_copy(g1);
+    if (g2 == NULL) {
+        fprintf(stderr, "ERROR: Cannot copy empty game\n");
+        game_delete(g1);
+        return false;
+    }
 
-    // Vérifie chaque case du jeu pour la forme et l'orientation
+    // Test 3 : Vérification de l'égalité
+    if (!game_equal(g1, g2, false)) {
+        fprintf(stderr, "ERROR: Copy of empty game is not equal to original\n");
+        game_delete(g1);
+        game_delete(g2);
+        return false;
+    }
+
+    // Test 4 : Vérification détaillée du contenu
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            shape s = game_get_piece_shape(g, i, j);
-            direction d = game_get_piece_orientation(g, i, j);
-
-            // Affiche les détails de la case pour le débogage
-            printf("Case (%u, %u): Forme = %d, Orientation = %d\n", i, j, s, d);
-
-            // Vérifie si la case a la forme et l'orientation attendues
-            if (s != EMPTY) {
-                fprintf(stderr, "Erreur : La case (%u, %u) devrait être EMPTY mais a la forme %d.\n", i, j, s);
-                success = false;
-                goto end_test;  // Arrête dès qu'une erreur est trouvée
+            // Test 4.1 : Vérification des formes
+            if (game_get_piece_shape(g1, i, j) != EMPTY) {
+                fprintf(stderr, "ERROR: Square (%d,%d) is not EMPTY\n", i, j);
+                game_delete(g1);
+                game_delete(g2);
+                return false;
             }
-            if (d != NORTH) {
-                fprintf(stderr, "Erreur : La case (%u, %u) devrait être orientée NORTH mais a l'orientation %d.\n", i, j, d);
-                success = false;
-                goto end_test;  // Arrête dès qu'une erreur est trouvée
+
+            // Test 4.2 : Vérification des orientations
+            if (game_get_piece_orientation(g1, i, j) != NORTH) {
+                fprintf(stderr, "ERROR: Square (%d,%d) is not oriented NORTH\n", i, j);
+                game_delete(g1);
+                game_delete(g2);
+                return false;
+            }
+
+            // Test 4.3 : Test de modification
+            game_set_piece_shape(g1, i, j, SEGMENT);
+            if (game_get_piece_shape(g1, i, j) != SEGMENT) {
+                fprintf(stderr, "ERROR: Cannot modify piece shape at (%d,%d)\n", i, j);
+                game_delete(g1);
+                game_delete(g2);
+                return false;
             }
         }
     }
 
-    end_test:
-    game_delete(g);
-
-    if (success) {
-        printf("Succès : Toutes les cases sont correctement initialisées avec EMPTY et NORTH.\n");
-    } else {
-        printf("Échec : Certaines cases n'ont pas été correctement initialisées.\n");
+    // Test 5 : Vérification que g2 n'a pas été modifié
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_shape(g2, i, j) != EMPTY) {
+                fprintf(stderr, "ERROR: Copy was modified when original changed\n");
+                game_delete(g1);
+                game_delete(g2);
+                return false;
+            }
+        }
     }
+
+    // Test 6 : Test de reset
+    game_reset_orientation(g1);
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_orientation(g1, i, j) != NORTH) {
+                fprintf(stderr, "ERROR: Reset orientation failed at (%d,%d)\n", i, j);
+                game_delete(g1);
+                game_delete(g2);
+                return false;
+            }
+        }
+    }
+
+    // Nettoyage
+    game_delete(g1);
+    game_delete(g2);
     
-    return success;
+    fprintf(stdout, "SUCCESS: All tests passed for game_new_empty\n");
+    return true;
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage : %s <testname>\n", argv[0]);
