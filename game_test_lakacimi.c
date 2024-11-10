@@ -145,23 +145,40 @@ bool test_game_new() {
   }
 }
 
-bool test_game_new_empty(void) {
-
-  game g = game_new_empty();
-  bool result = true;
-
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY ||
-          game_get_piece_orientation(g, i, j) != NORTH) {
-        result = false;
-        break;
-      }
+bool test_game_new_empty() {
+    // Appelle la fonction game_new_empty pour créer un jeu vide
+    game g = game_new_empty();
+    if (g == NULL) {
+        fprintf(stderr, "Erreur : game_new_empty a retourné NULL (échec d'allocation de mémoire).\n");
+        return false;
     }
-  }
 
-  game_delete(g);
-  return result;
+    
+    bool success = true;
+
+    
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            shape s = game_get_piece_shape(g, i, j);
+            direction d = game_get_piece_orientation(g, i, j);
+
+            
+            if (s != EMPTY) {
+                fprintf(stderr, "Erreur : la case (%u, %u) a une forme incorrecte (%d au lieu de %d).\n", i, j, s, EMPTY);
+                success = false;
+            }
+            if (d != NORTH) {
+                fprintf(stderr, "Erreur : la case (%u, %u) a une orientation incorrecte (%d au lieu de %d).\n", i, j, d, NORTH);
+                success = false;
+            }
+        }
+    }
+
+    
+    game_delete(g);
+
+    
+    return success;
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage : %s <testname>\n", argv[0]);
