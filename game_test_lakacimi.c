@@ -174,9 +174,7 @@ bool test_game_new_empty() {
         }
     }
 
-    
     game_delete(g);
-
     
     return success;
 }
