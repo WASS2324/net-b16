@@ -1,6 +1,6 @@
 #include "game.h"
 #include "game_aux.h"
-
+#include "game_struct.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
