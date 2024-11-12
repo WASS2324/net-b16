@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 bool test_dummy() { return true; }
 
 bool test_game_set_piece_orientation() {
