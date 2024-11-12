@@ -1,5 +1,25 @@
 # net-b16
 
+# Game Project
+
+This project is a basic game framework developed as a collaborative project.
+
+## Authors
+- laeticia kacimi 
+- anis kasdi 
+- wassim haddadou
+
+## Description
+The project includes basic game logic and utility functions in game.c and game_aux.c. 
+
+## Usage
+To compile the project:
+sh
+mkdir build
+cd build
+cmake ..
+make
+
 
 
 ## Getting started
