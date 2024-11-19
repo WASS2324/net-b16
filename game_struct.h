@@ -6,11 +6,9 @@
 #include "game_aux.h"
 
 
-typedef struct game_struct
-{
+struct game_s {
     direction **d;
     shape **s;
-} game_struct;
-
+};
  
 #endif 
