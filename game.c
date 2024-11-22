@@ -144,12 +144,27 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
     g->d[i][j] = o;
 }
 
-shape game_get_piece_shape(cgame g, uint i, uint j) {
-    return 0;  // Exemple, à modifier
-}
-
-direction game_get_piece_orientation(cgame g, uint i, uint j) {
-    return 0;  // Exemple, à modifier
+shape game_get_piece_shape(cgame g, uint i, uint j){
+   if(g==NULL){
+        fprintf(stderr,"game does not exist");
+        exit(EXIT_FAILURE);
+    }
+    if(i>DEFAULT_SIZE || j>DEFAULT_SIZE){
+        fprintf(stderr,"i or j is greater than default size");
+        exit(EXIT_FAILURE);
+    }
+    return g-> s[i][j];
+} 
+direction game_get_piece_orientation(cgame g, uint i, uint j){
+    if(g==NULL){
+        fprintf(stderr,"game does not exist");
+        exit(EXIT_FAILURE);
+    }
+    if(i>DEFAULT_SIZE || j>DEFAULT_SIZE){
+        fprintf(stderr,"i or j is greater than default size");
+        exit(EXIT_FAILURE);
+    }
+    return g-> d[i][j];
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
@@ -168,6 +183,19 @@ void game_shuffle_orientation(game g) {
     // À compléter
 }
 
+void game_print(cgame g){
+    if(g==NULL){
+        fprintf(stderr,"game does not exist");
+        exit(EXIT_FAILURE);
+    }
+    for(int i=0;i<DEFAULT_SIZE;i++){
+        for(int j=0;j<DEFAULT_SIZE;j++){
+            printf("g[i][j]");
+    }
+    printf("\n");
+    
+}
+}
 
 
    
