@@ -153,7 +153,27 @@ direction game_get_piece_orientation(cgame g, uint i, uint j){
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-    // À compléter
+    check_game_exists(g);
+    check_indices(i, j);
+
+    
+    int normalized_turns = (nb_quarter_turns % 4 + 4) % 4;
+
+    
+    switch (normalized_turns) {
+        case 1:
+            g->d[i][j] = (g->d[i][j] + 1) % 4;  
+                break;
+        case 2:
+            g->d[i][j] = (g->d[i][j] + 2) % 4;  
+            break;
+        case 3:
+            g->d[i][j] = (g->d[i][j] + 3) % 4;  
+            break;
+        default:
+            
+            break;
+    }
 }
 
 bool game_won(cgame g) {
