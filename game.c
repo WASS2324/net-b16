@@ -5,6 +5,18 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+void check_game_exists(cgame g) {
+    if (g == NULL) {
+        fprintf(stderr, "Error: game does not exist\n");
+        exit(EXIT_FAILURE);
+    }
+}
+void check_indices(uint i, uint j) {
+    if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+        fprintf(stderr, "Error: i (%u) or j (%u) is out of bounds (DEFAULT_SIZE = %u)\n", i, j, DEFAULT_SIZE);
+        exit(EXIT_FAILURE);
+    }
+}
 
 game game_new(shape* shapes, direction* orientations) {
     
@@ -130,25 +142,13 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 
 
 shape game_get_piece_shape(cgame g, uint i, uint j){
-   if(g==NULL){
-        fprintf(stderr,"game does not exist");
-        exit(EXIT_FAILURE);
-    }
-    if(i>DEFAULT_SIZE || j>DEFAULT_SIZE){
-        fprintf(stderr,"i or j is greater than default size");
-        exit(EXIT_FAILURE);
-    }
+    check_game_exists(g);
+    check_indices(i,j);
     return g-> s[i][j];
 } 
 direction game_get_piece_orientation(cgame g, uint i, uint j){
-    if(g==NULL){
-        fprintf(stderr,"game does not exist");
-        exit(EXIT_FAILURE);
-    }
-    if(i>DEFAULT_SIZE || j>DEFAULT_SIZE){
-        fprintf(stderr,"i or j is greater than default size");
-        exit(EXIT_FAILURE);
-    }
+    check_game_exists(g);
+    check_indices(i,j);
     return g-> d[i][j];
 }
 
@@ -160,25 +160,38 @@ bool game_won(cgame g) {
     return false;  // À compléter
 }
 
-void game_reset_orientation(game g) {
-    // À compléter
+void game_reset_orientation(game g){
+    check_game_exists(g);
+
+    for(int i=0;i<DEFAULT_SIZE;i++){
+        for(int j=0;j<DEFAULT_SIZE;j++){
+            g->d[i][j]=NORTH;
+        }
+    }
+
+}
+void game_shuffle_orientation(game g){
+    check_game_exists(g);
+    for(int i=0;i<DEFAULT_SIZE;i++){
+        for(int j=0;j<DEFAULT_SIZE;j++){
+            int random=rand()%4;
+            switch (random) {
+                case 0:
+                    g->d[i][j] = NORTH;
+                    break;
+                case 1:
+                    g->d[i][j] = EAST;
+                    break;
+                case 2:
+                    g->d[i][j] = SOUTH;
+                    break;
+                case 3:
+                    g->d[i][j] = WEST;
+                    break;
+            }
+        }
+    }
 }
 
-void game_shuffle_orientation(game g) {
-    // À compléter
-}
 
 
-//void game_print(cgame g){
-    //if(g==NULL){
-        //fprintf(stderr,"game does not exist");
-        //exit(EXIT_FAILURE);
-    //}
-    //for(int i=0;i<DEFAULT_SIZE;i++){
-      //  for(int j=0;j<DEFAULT_SIZE;j++){
-        //    printf("g[i][j]");
-    //}
-    //printf("\n");
-    
-//}
-   
