@@ -152,32 +152,50 @@ direction game_get_piece_orientation(cgame g, uint i, uint j){
     return g-> d[i][j];
 }
 
+// anis 
+
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-    check_game_exists(g);
-    check_indices(i, j);
-
-    
-    int normalized_turns = (nb_quarter_turns % 4 + 4) % 4;
-
-    
-    switch (normalized_turns) {
-        case 1:
-            g->d[i][j] = (g->d[i][j] + 1) % 4;  
-                break;
-        case 2:
-            g->d[i][j] = (g->d[i][j] + 2) % 4;  
-            break;
-        case 3:
-            g->d[i][j] = (g->d[i][j] + 3) % 4;  
-            break;
-        default:
-            
-            break;
+    if (g == NULL) {
+        fprintf(stderr, "Le jeu n'existe pas\n");
+        exit(EXIT_FAILURE);
     }
-}
+    if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+        fprintf(stderr, "i ou j est supérieur à la taille par défaut\n");
+        exit(EXIT_FAILURE);
+    }
 
+    direction current = g->d[i][j];
+    int new_orientation = (current + nb_quarter_turns) % 4;
+    
+    
+    if (new_orientation < 0) {
+        new_orientation += 4; 
+    }
+    
+    g->d[i][j] = (direction)new_orientation;
+}
+// function made by anis
 bool game_won(cgame g) {
-    return false;  // À compléter
+    if (g == NULL) {
+        fprintf(stderr, "game does not exist");
+        exit(EXIT_FAILURE);
+    }
+
+    // Vérifie si toutes les pièces sont bien connectées
+    if (!game_is_connected(g)) {
+        return false;
+    }
+
+    // Vérifie si toutes les pièces sont bien appariées
+    if (!game_is_well_paired(g)) {
+        return false;
+}
+    game gg=game_default_solution();
+
+    if (gg != g){
+           return false;
+      }
+    return true;
 }
 
 void game_reset_orientation(game g){
