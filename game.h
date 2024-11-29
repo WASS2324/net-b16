@@ -4,6 +4,7 @@
  * @details See @ref index for further details.
  * @copyright University of Bordeaux. All rights reserved, 2024.
  **/
+ 
 
 #ifndef __GAME_H__
 #define __GAME_H__
