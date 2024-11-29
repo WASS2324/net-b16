@@ -10,6 +10,7 @@ void game_print(cgame g) {
     printf("  0 1 2 3 4\n");
     printf("  -----------\n");
 
+
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         printf("%d|", i); // Afficher l'index de la ligne
         for (int j = 0; j < DEFAULT_SIZE; j++) {
