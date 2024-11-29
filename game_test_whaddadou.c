@@ -1,10 +1,11 @@
-#include "game.h"
-#include "game_aux.h"
-#include "game_struct.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "game.h"
+#include "game_aux.h"
+#include "game_struct.h"
 
 int test_dummy() { return EXIT_SUCCESS; }
 bool test_game_print() {
@@ -17,8 +18,9 @@ bool test_game_shuffle_orientation() {
   game g2 = game_copy(g1);
 
   if (g1 == NULL || g2 == NULL) {
-    fprintf(stderr, "error, either game_default() or game_copy() failed to "
-                    "create a game ! \n");
+    fprintf(stderr,
+            "error, either game_default() or game_copy() failed to "
+            "create a game ! \n");
     return false;
   }
   game_shuffle_orientation(g1);
@@ -35,13 +37,13 @@ bool test_game_shuffle_orientation() {
   return true;
 }
 bool test_game_won() {
-
   // Test 5 : Test de la configuration par défaut non résolue
   game g5 = game_default();
   game_print(g5);
   if (game_won(g5) != false) {
-    fprintf(stderr, "Test 5 failed: Default game configuration should not be "
-                    "won initially\n");
+    fprintf(stderr,
+            "Test 5 failed: Default game configuration should not be "
+            "won initially\n");
     game_delete(g5);
     return false;
   }
@@ -64,7 +66,6 @@ bool test_game_won() {
 }
 
 bool test_game_reset_orientation() {
-
   game g = game_default();
   if (g == NULL) {
     fprintf(stderr, "function game_default does not set a game default!!");
@@ -92,15 +93,15 @@ bool test_game_reset_orientation() {
 }
 
 bool test_game_get_piece_orientation() {
-
   game g = game_default();
 
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_orientation(g, i, j, NORTH);
       if (game_get_piece_orientation(g, i, j) != NORTH) {
-        fprintf(stderr, "this piece orientation is supposed to be oriented to "
-                        "the NORTH \n");
+        fprintf(stderr,
+                "this piece orientation is supposed to be oriented to "
+                "the NORTH \n");
         return false;
       }
     }
@@ -120,8 +121,9 @@ bool test_game_get_piece_orientation() {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_orientation(g, i, j, SOUTH);
       if (game_get_piece_orientation(g, i, j) != SOUTH) {
-        fprintf(stderr, "this piece orientation is supposed to be oriented to "
-                        "the SOUTH \n");
+        fprintf(stderr,
+                "this piece orientation is supposed to be oriented to "
+                "the SOUTH \n");
         return false;
       }
     }
@@ -195,7 +197,6 @@ bool test_game_get_piece_shape() {
   return true;
 }
 bool test_game_play_move() {
-
   game g = game_default();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
