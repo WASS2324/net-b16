@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+
 void game_print(cgame g) {
     printf("  0 1 2 3 4\n");
     printf("  -----------\n");
