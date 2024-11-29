@@ -1,12 +1,12 @@
-#include "game.h"
-#include "game_aux.h"
-#include "game_struct.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-bool default_check(game g) {
+#include "game.h"
+#include "game_aux.h"
+#include "game_struct.h"
 
+bool default_check(game g) {
   return game_get_piece_shape(g, 0, 0) == 3 &&
          game_get_piece_orientation(g, 0, 0) == WEST &&
          game_get_piece_shape(g, 0, 1) == 1 &&
@@ -188,8 +188,9 @@ int test_game_default_solution() {
   int resultat = EXIT_SUCCESS;
   game test = game_default_solution();
   if (test == NULL) {
-    fprintf(stderr, "La fonction 'Game_default_solution' retourne une variable "
-                    "Game de valeur NULL\n");
+    fprintf(stderr,
+            "La fonction 'Game_default_solution' retourne une variable "
+            "Game de valeur NULL\n");
     resultat = EXIT_FAILURE;
   }
   if (!game_won(test)) {
@@ -214,15 +215,17 @@ int test_game_default_solution() {
   game var = game_default();
   game solution = game_default_solution();
   if (var == solution) {
-    fprintf(stderr, "La fonction game_default_solution a la même valeur que "
-                    "game_default\n");
+    fprintf(stderr,
+            "La fonction game_default_solution a la même valeur que "
+            "game_default\n");
     resultat = EXIT_FAILURE;
   }
   game_delete(var);
   game_delete(solution);
   if (resultat == EXIT_SUCCESS) {
-    printf("La fonction 'Game_default_solution' a passé tous les tests avec "
-           "succès !\n");
+    printf(
+        "La fonction 'Game_default_solution' a passé tous les tests avec "
+        "succès !\n");
   }
   return resultat;
 }
@@ -353,7 +356,7 @@ int main(int argc, char *argv[]) {
 
   // Exécution du test correspondant à l'argument
   if (strcmp("dummy", argv[1]) == 0) {
-    return test_dummy(); // Test dummy avec retour direct
+    return test_dummy();  // Test dummy avec retour direct
   } else if (strcmp("game_is_connected", argv[1]) == 0) {
     ok = test_game_is_connected() == EXIT_SUCCESS;
   } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
