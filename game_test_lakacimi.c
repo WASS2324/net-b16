@@ -1,11 +1,11 @@
-#include "game.h"
-#include "game_aux.h"
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "game.h"
+#include "game_aux.h"
 
 bool test_dummy() { return true; }
 
@@ -120,7 +120,6 @@ bool test_game_copy() {
 }
 
 bool test_game_new() {
-
   game g = game_new(NULL, NULL);
   if (g == NULL) {
     fprintf(stderr, "game is null!\n");
@@ -129,8 +128,9 @@ bool test_game_new() {
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
-        fprintf(stderr, "La fonction game_get_piece_shape a retourné un square "
-                        "alors qu'elle etait sensé être vide !\n");
+        fprintf(stderr,
+                "La fonction game_get_piece_shape a retourné un square "
+                "alors qu'elle etait sensé être vide !\n");
         return false;
       }
     }
@@ -145,50 +145,48 @@ bool test_game_new() {
     return true;
   }
 }
-bool test_game_new_empty(void)
-{
-    // Création du jeu vide
-    game g = game_new_empty();
-    if (g == NULL) {
-        fprintf(stderr, "ERROR: game_new_empty() returned NULL\n");
-        return false;
+bool test_game_new_empty(void) {
+  // Création du jeu vide
+  game g = game_new_empty();
+  if (g == NULL) {
+    fprintf(stderr, "ERROR: game_new_empty() returned NULL\n");
+    return false;
+  }
+
+  // Test 1: Vérification que toutes les cases sont vides
+  bool test1 = true;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        test1 = false;
+        break;
+      }
     }
+  }
 
-    // Test 1: Vérification que toutes les cases sont vides
-    bool test1 = true;
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_shape(g, i, j) != EMPTY) {
-                test1 = false;
-                break;
-            }
-        }
+  // Test 2: Vérification que toutes les orientations sont NORTH
+  bool test2 = true;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_orientation(g, i, j) != NORTH) {
+        test2 = false;
+        break;
+      }
     }
+  }
 
-    // Test 2: Vérification que toutes les orientations sont NORTH
-    bool test2 = true;
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_orientation(g, i, j) != NORTH) {
-                test2 = false;
-                break;
-            }
-        }
-    }
+  // Nettoyage
+  game_delete(g);
 
-    // Nettoyage
-    game_delete(g);
-
-    // Retourne le résultat combiné des tests
-    return test1 && test2;
+  // Retourne le résultat combiné des tests
+  return test1 && test2;
 }
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage : %s <testname>\n", argv[0]);
   exit(EXIT_FAILURE);
 }
 int main(int argc, char *argv[]) {
-  if (argc == 1)
-    usage(argc, argv); // Passez argc et argv ici
+  if (argc == 1) usage(argc, argv);  // Passez argc et argv ici
 
   bool res = false;
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
