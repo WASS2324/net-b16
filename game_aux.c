@@ -68,37 +68,57 @@ game game_default(void) {
 
 
 game game_default_solution(void) {
-    // Créer un jeu vide
-    game g = game_new_empty();
-    if (g == NULL) {
-        fprintf(stderr, "Erreur lors de la création du jeu vide.\n");
-        exit(EXIT_FAILURE);
-    }
-
-    // Définir les formes et orientations pour chaque pièce pour une solution connectée
-    shape solution_shapes[DEFAULT_SIZE][DEFAULT_SIZE] = {
-        {3, 1, 1, 3, 1}, // Ligne 0
-        {4, 4, 4, 4, 4}, // Ligne 1
-        {1, 1, 4, 1, 2}, // Ligne 2
-        {1, 4, 4, 3, 2}, // Ligne 3
-        {1, 4, 1, 1, 1}  // Ligne 4
-    };
-
-    direction solution_orientations[DEFAULT_SIZE][DEFAULT_SIZE] = {
-        {WEST, NORTH, WEST, NORTH, SOUTH}, // Ligne 0
-        {SOUTH, WEST, NORTH, EAST, EAST},  // Ligne 1
-        {EAST, NORTH, WEST, WEST, EAST},   // Ligne 2
-        {SOUTH, SOUTH, NORTH, WEST, NORTH}, // Ligne 3
-        {EAST, WEST, SOUTH, EAST, SOUTH}    // Ligne 4
-    };
-
-    // Remplir le jeu avec ces valeurs
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-        for (int j = 0; j < DEFAULT_SIZE; j++) {
-            game_set_piece_shape(g, i, j, solution_shapes[i][j]);
-            game_set_piece_orientation(g, i, j, solution_orientations[i][j]);
-        }
-    }
+ game g = game_new_empty();
+    game_set_piece_shape(g, 0, 0, CORNER);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, ENDPOINT);
+    game_set_piece_orientation(g, 0, 1, WEST);
+    game_set_piece_shape(g, 0, 2, ENDPOINT);
+    game_set_piece_orientation(g, 0, 2, EAST);
+    game_set_piece_shape(g, 0, 3, CORNER);
+    game_set_piece_orientation(g, 0, 3, SOUTH);
+    game_set_piece_shape(g, 0, 4, ENDPOINT);
+    game_set_piece_orientation(g, 0, 4, SOUTH);
+    game_set_piece_shape(g, 1, 0, TEE);
+    game_set_piece_orientation(g, 1, 0, EAST);
+    game_set_piece_shape(g, 1, 1, TEE);
+    game_set_piece_orientation(g, 1, 1, SOUTH);
+    game_set_piece_shape(g, 1, 2, TEE);
+    game_set_piece_orientation(g, 1, 2, SOUTH);
+    game_set_piece_shape(g, 1, 3, TEE);
+    game_set_piece_orientation(g, 1, 3, NORTH);
+    game_set_piece_shape(g, 1, 4, TEE);
+    game_set_piece_orientation(g, 1, 4, WEST);
+    game_set_piece_shape(g, 2, 0, ENDPOINT);
+    game_set_piece_orientation(g, 2, 0, NORTH);
+    game_set_piece_shape(g, 2, 1, ENDPOINT);
+    game_set_piece_orientation(g, 2, 1, NORTH);
+    game_set_piece_shape(g, 2, 2, TEE);
+    game_set_piece_orientation(g, 2, 2, EAST);
+    game_set_piece_shape(g, 2, 3, ENDPOINT);
+    game_set_piece_orientation(g, 2, 3, WEST);
+    game_set_piece_shape(g, 2, 4, SEGMENT);
+    game_set_piece_orientation(g, 2, 4, NORTH);
+    game_set_piece_shape(g, 3, 0, ENDPOINT);
+    game_set_piece_orientation(g, 3, 0, EAST);
+    game_set_piece_shape(g, 3, 1, TEE);
+    game_set_piece_orientation(g, 3, 1, SOUTH);
+    game_set_piece_shape(g, 3, 2, TEE);
+    game_set_piece_orientation(g, 3, 2, NORTH);
+    game_set_piece_shape(g, 3, 3, CORNER);
+    game_set_piece_orientation(g, 3, 3, SOUTH);
+    game_set_piece_shape(g, 3, 4, SEGMENT);
+    game_set_piece_orientation(g, 3, 4, NORTH);
+    game_set_piece_shape(g, 4, 0, ENDPOINT);
+    game_set_piece_orientation(g, 4, 0, EAST);
+    game_set_piece_shape(g, 4, 1, TEE);
+    game_set_piece_orientation(g, 4, 1, NORTH);
+    game_set_piece_shape(g, 4, 2, ENDPOINT);
+    game_set_piece_orientation(g, 4, 2, WEST);
+    game_set_piece_shape(g, 4, 3, ENDPOINT);
+    game_set_piece_orientation(g, 4, 3, NORTH);
+    game_set_piece_shape(g, 4, 4, ENDPOINT);
+    game_set_piece_orientation(g, 4, 4, NORTH);
 
     return g;
 }
