@@ -214,6 +214,7 @@ int main(int argc, char *argv[]) {
 
   if (res) {
     printf("Test \"%s\" terminé : SUCCES\n", argv[1]);
+    
     return EXIT_SUCCESS;
   } else {
     fprintf(stderr, "Test \"%s\" terminé : ECHEC\n", argv[1]);
