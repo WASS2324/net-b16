@@ -1,4 +1,5 @@
 #include "game.h"
+#include <assert.h>
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -78,22 +79,14 @@ game game_copy(cgame g) {
   game new_game = game_new(NULL, NULL);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
-      new_game->s[i][j] = g->s[i][j];  // Copier la forme
-      new_game->d[i][j] = g->d[i][j];  // Copier l'orientation
+      new_game->s[i][j] = g->s[i][j];  
+      new_game->d[i][j] = g->d[i][j];  
     }
   }
 
   return new_game;
 }
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      if ((g1->s[i][j] != g2->s[i][j]) && (g1->d[i][j] != g2->d[i][j]))
-        return false;
-    }
-  }
-  return true;
-}
+
 
 void game_delete(game g) {
   if (g == NULL) {
@@ -227,3 +220,76 @@ void game_shuffle_orientation(game g) {
     }
   }
 }
+
+
+bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
+    // Vérification des pointeurs
+    if (game1 == NULL || game2 == NULL) {
+        fprintf(stderr, "ERROR: INVALID POINTER\n");
+        return false;
+    }
+
+    // Comparaison des tailles (toujours DEFAULT_SIZE dans ce cas)
+    if (DEFAULT_SIZE != DEFAULT_SIZE) {  // Les deux jeux doivent être de même taille
+        return false;
+    }
+
+    // Comparaison des pièces dans chaque case
+    for (uint row = 0; row < DEFAULT_SIZE; row++) {
+        for (uint col = 0; col < DEFAULT_SIZE; col++) {
+            shape shape_game1 = game_get_piece_shape(game1, row, col);
+            shape shape_game2 = game_get_piece_shape(game2, row, col);
+
+            // Comparer les formes
+            if (shape_game1 != shape_game2) {
+                return false;
+            }
+
+            // Comparer les orientations si elles ne sont pas ignorées
+            if (!ignore_orientation) {
+                direction orientation_game1 = game_get_piece_orientation(game1, row, col);
+                direction orientation_game2 = game_get_piece_orientation(game2, row, col);
+
+                if (orientation_game1 != orientation_game2) {
+                    return false;
+                }
+            }
+        }
+    }
+
+    // Tous les éléments sont égaux
+    return true;
+}
+
+
+
+static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i, uint j) {
+    // Marque la case actuelle comme visitée
+    visited[i][j] = true;
+
+    // Parcourt toutes les directions
+    for (direction d = 0; d < NB_DIRS; d++) {
+        // Vérifie si une demi-arête existe dans cette direction
+        if (game_has_half_edge(g, i, j, d)) {
+            // Calcul des coordonnées de la case adjacente
+            uint i_next = i, j_next = j;
+            switch (d) {
+                case NORTH: i_next = i - 1; break;
+                case EAST:  j_next = j + 1; break;
+                case SOUTH: i_next = i + 1; break;
+                case WEST:  j_next = j - 1; break;
+                default:
+                    fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+                    exit(EXIT_FAILURE);
+            }
+
+            // Vérifie si la case adjacente est valide et non encore visitée
+            if (i_next < DEFAULT_SIZE && j_next < DEFAULT_SIZE &&
+                !visited[i_next][j_next] &&
+                game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS)) {
+                dfs(g, visited, i_next, j_next);
+            }
+        }
+    }
+}
+
