@@ -180,11 +180,8 @@ bool game_won(cgame g) {
   if (!game_is_well_paired(g)) {
     return false;
   }
-  game gg = game_default_solution();
 
-  if (gg != g) {
-    return false;
-  }
+
   return true;
 }
 

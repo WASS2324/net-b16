@@ -231,7 +231,7 @@ int test_game_default_solution() {
 }
 
 // Test game_well_paired
-int test_game_is_well_paired() {
+bool test_game_is_well_paired() {
   game g = game_default_solution();
   game g1 = game_new_empty();
   game g2 = game_default();
@@ -291,7 +291,7 @@ int test_game_is_well_paired() {
       }
       if (actual_shape == ENDPOINT) {
         game_set_piece_shape(g, i, j, SEGMENT);
-        if (game_is_connected(g)) {
+        if (!game_is_connected(g)) {
           fprintf(stderr, "ERREUR avec SEGMENT pour ENDPOINT");
           game_delete(g);
           game_delete(g1);
@@ -316,7 +316,7 @@ int test_game_is_well_paired() {
   game_delete(g);
   game_delete(g1);
   game_delete(g2);
-  return true;
+return true;
 }
 int test_game_check_edge() {
   game g = game_default_solution();
