@@ -308,7 +308,12 @@ bool game_is_connected(cgame g) {
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
-    exit(EXIT_FAILURE);
+    return false;
+  }
+  if (!game_is_connected(g)){
+       fprintf(stderr, "ERROR: INVALID POINTER\n");
+    return false;
+
   }
   uint pi_next;
   uint pj_next;
