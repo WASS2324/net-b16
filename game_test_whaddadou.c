@@ -90,7 +90,7 @@ bool test_game_won() {
   }
 
   game_delete(g);
-return true;
+  return true;
 }
 
 bool test_game_reset_orientation() {

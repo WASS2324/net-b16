@@ -2,13 +2,13 @@
 #define __MODULE_H__
 
 #include <stdbool.h>
+
 #include "game.h"
 #include "game_aux.h"
 
-
 struct game_s {
-    direction **d;
-    shape **s;
+  direction **d;
+  shape **s;
 };
- 
-#endif 
+
+#endif

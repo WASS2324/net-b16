@@ -181,7 +181,6 @@ bool game_won(cgame g) {
     return false;
   }
 
-
   return true;
 }
 

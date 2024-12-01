@@ -316,7 +316,7 @@ bool test_game_is_well_paired() {
   game_delete(g);
   game_delete(g1);
   game_delete(g2);
-return true;
+  return true;
 }
 int test_game_check_edge() {
   game g = game_default_solution();
