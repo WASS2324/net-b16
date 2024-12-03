@@ -9,6 +9,22 @@
 #include "game.h"
 #include "game_struct.h"
 
+bool get_adjacent_coordinates(uint row, uint col, direction dir, uint* adj_row, uint* adj_col) {
+    // Vérifie si le déplacement reste dans les limites
+    if ((dir == NORTH && row == 0) || 
+        (dir == SOUTH && row == DEFAULT_SIZE - 1) || 
+        (dir == WEST && col == 0) || 
+        (dir == EAST && col == DEFAULT_SIZE - 1)) {
+        return false; // Coordonnées invalides
+    }
+
+    // Calcule les nouvelles coordonnées
+    *adj_row = row + (dir == SOUTH) - (dir == NORTH);
+    *adj_col = col + (dir == EAST) - (dir == WEST);
+    return true; // Coordonnées valides
+}
+
+
 void game_print(cgame g) {
   printf("  0 1 2 3 4\n");
   printf("  -----------\n");
@@ -202,51 +218,38 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
 }
 
 edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
-  if (game == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    exit(EXIT_FAILURE);
-  }
-  if (row >= DEFAULT_SIZE || col >= DEFAULT_SIZE) {
-    fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
-    exit(EXIT_FAILURE);
-  }
+    if (game == NULL) {
+        fprintf(stderr, "ERROR: INVALID POINTER\n");
+        exit(EXIT_FAILURE); // Comportement inchangé
+    }
+    if (row >= DEFAULT_SIZE || col >= DEFAULT_SIZE) {
+        fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
+        exit(EXIT_FAILURE); // Comportement inchangé
+    }
 
-  uint adjacent_row = row, adjacent_col = col;
-  direction opposite_dir = (dir + 2) % NB_DIRS;
+    // Calcul des coordonnées adjacentes
+    uint adjacent_row = row, adjacent_col = col;
+    if (!get_adjacent_coordinates(row, col, dir, &adjacent_row, &adjacent_col)) {
+        return NOEDGE; // Hors des limites, donc pas d'arête
+    }
 
-  switch (dir) {
-    case NORTH:
-      adjacent_row -= 1;
-      break;
-    case EAST:
-      adjacent_col += 1;
-      break;
-    case SOUTH:
-      adjacent_row += 1;
-      break;
-    case WEST:
-      adjacent_col -= 1;
-      break;
-    default:
-      fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-      exit(EXIT_FAILURE);
-  }
+    // Direction opposée
+    direction opposite_dir = (dir + 2) % NB_DIRS;
 
-  if (adjacent_row >= DEFAULT_SIZE || adjacent_col >= DEFAULT_SIZE)
-    return NOEDGE;
+    // Vérifie les demi-arêtes pour la pièce actuelle et la pièce adjacente
+    bool has_edge_current = game_has_half_edge(game, row, col, dir);
+    bool has_edge_adjacent = game_has_half_edge(game, adjacent_row, adjacent_col, opposite_dir);
 
-  bool has_edge_current = game_has_half_edge(game, row, col, dir);
-  bool has_edge_adjacent =
-      game_has_half_edge(game, adjacent_row, adjacent_col, opposite_dir);
-
-  if (has_edge_current && has_edge_adjacent) {
-    return MATCH;
-  } else if (has_edge_current || has_edge_adjacent) {
-    return MISMATCH;
-  } else {
-    return NOEDGE;
-  }
+    // Détermine le statut de l'arête
+    if (has_edge_current && has_edge_adjacent) {
+        return MATCH;
+    } else if (has_edge_current || has_edge_adjacent) {
+        return MISMATCH;
+    } else {
+        return NOEDGE;
+    }
 }
+
 
 static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
                 uint j) {
