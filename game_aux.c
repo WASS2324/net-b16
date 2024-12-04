@@ -217,36 +217,43 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
   }
 }
 
-edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
-    if (game == NULL) {
-        fprintf(stderr, "ERROR: INVALID POINTER\n");
-        exit(EXIT_FAILURE); // Comportement inchangé
-    }
-    if (row >= DEFAULT_SIZE || col >= DEFAULT_SIZE) {
-        fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
-        exit(EXIT_FAILURE); // Comportement inchangé
-    }
 
-    // Calcul des coordonnées adjacentes
-    uint adjacent_row = row, adjacent_col = col;
-    if (!get_adjacent_coordinates(row, col, dir, &adjacent_row, &adjacent_col)) {
-        return NOEDGE; // Hors des limites, donc pas d'arête
-    }
 
-    // Direction opposée
-    direction opposite_dir = (dir + 2) % NB_DIRS;
-
-    // Vérifie les demi-arêtes pour la pièce actuelle et la pièce adjacente
-    bool has_edge_current = game_has_half_edge(game, row, col, dir);
-    bool has_edge_adjacent = game_has_half_edge(game, adjacent_row, adjacent_col, opposite_dir);
-
-    // Détermine le statut de l'arête
-    if (has_edge_current && has_edge_adjacent) {
-        return MATCH;
-    } else if (has_edge_current || has_edge_adjacent) {
-        return MISMATCH;
-    } else {
+// Définition corrigée de la fonction game_check_edge
+edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+    // Vérification des préconditions
+    if (g == NULL) {
+        fprintf(stderr, "ERROR: Invalid game pointer (NULL).\n");
         return NOEDGE;
+    }
+
+    // Vérifie que les indices sont dans les limites
+    if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+        fprintf(stderr, "ERROR: Index out of range (i: %u, j: %u).\n", i, j);
+        return NOEDGE;
+    }
+
+    // Calcul des coordonnées de la case adjacente
+    uint adjacent_row = i, adjacent_col = j;
+    if (!get_adjacent_coordinates(i, j, d, &adjacent_row, &adjacent_col)) {
+        // Pas de case adjacente valide
+        return NOEDGE;
+    }
+
+    // Calcul de la direction opposée
+    direction opposite_dir = (d + 2) % NB_DIRS;
+
+    // Vérification des demi-arêtes
+    bool has_edge_current = game_has_half_edge(g, i, j, d);
+    bool has_edge_adjacent = game_has_half_edge(g, adjacent_row, adjacent_col, opposite_dir);
+
+    // Déterminer et retourner le statut de l'arête
+    if (has_edge_current && has_edge_adjacent) {
+        return MATCH; // Les deux demi-arêtes correspondent
+    } else if (has_edge_current || has_edge_adjacent) {
+        return MISMATCH; // Une seule demi-arête existe
+    } else {
+        return NOEDGE; // Aucune demi-arête
     }
 }
 
