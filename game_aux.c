@@ -330,28 +330,82 @@ bool game_is_connected(cgame g) {
   }
   return true;  // Toutes les pièces sont connectées
 }
-
 bool game_is_well_paired(cgame g) {
+
   if (g == NULL) {
+
     fprintf(stderr, "ERROR: INVALID POINTER\n");
-    return false;
+
+    exit(EXIT_FAILURE);
+
   }
-  if (!game_is_connected(g)) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    return false;
-  }
-  uint pi_next;
-  uint pj_next;
+
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
+
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
+
       for (int d = 0; d < NB_DIRS; d++) {
-        if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-          if (game_check_edge(g, i, j, d) == MISMATCH) {
-            return false;
+
+        if (game_has_half_edge(g, i, j, d)) {
+
+          uint iNext = i, jNext = j;
+
+          switch (d) {
+
+            case NORTH:
+
+              iNext = i - 1;
+
+              break;
+
+            case EAST:
+
+              jNext = j + 1;
+
+              break;
+
+            case SOUTH:
+
+              iNext = i + 1;
+
+              break;
+
+            case WEST:
+
+              jNext = j - 1;
+
+              break;
+
+            default:
+
+              fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+
+              exit(EXIT_FAILURE);
+
           }
+
+          if (iNext >= DEFAULT_SIZE || jNext >= DEFAULT_SIZE) {
+
+            return false;
+
+          }
+
+          direction dOppose = (d + 2) % NB_DIRS;
+
+          if (!game_has_half_edge(g, iNext, jNext, dOppose)) {
+
+            return false;
+
+          }
+
         }
+
       }
+
     }
+
   }
+
   return true;
+
 }
