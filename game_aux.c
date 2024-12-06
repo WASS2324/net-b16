@@ -210,8 +210,6 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
-  if (adjacent_row >= DEFAULT_SIZE || adjacent_col >= DEFAULT_SIZE)
-    return NOEDGE;
   if (row == 0 && dir == NORTH) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
@@ -352,7 +350,7 @@ bool game_is_well_paired(cgame g) {
   uint var1 = 0;
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) == EMPTY) var1++
+      if (game_get_piece_shape(g, i, j) == EMPTY) var1++;
     }
   }
   if (var1 == 25) return true;
