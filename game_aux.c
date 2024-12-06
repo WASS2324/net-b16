@@ -210,6 +210,24 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
+  if (adjacent_row >= DEFAULT_SIZE || adjacent_col >= DEFAULT_SIZE)
+    return NOEDGE;
+  if (row == 0 && dir == NORTH) {
+    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
+    return NOEDGE;
+  }
+  if (row == DEFAULT_SIZE - 1 && dir == SOUTH) {
+    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
+    return NOEDGE;
+  }
+  if (col == 0 && dir == WEST) {
+    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
+    return NOEDGE;
+  }
+  if (col == DEFAULT_SIZE - 1 && dir == EAST) {
+    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
+    return NOEDGE;
+  }
 
   uint adjacent_row = row, adjacent_col = col;
   direction opposite_dir = (dir + 2) % NB_DIRS;
@@ -230,25 +248,6 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     default:
       fprintf(stderr, "ERROR: INVALID DIRECTION\n");
       exit(EXIT_FAILURE);
-  }
-
-  if (adjacent_row >= DEFAULT_SIZE || adjacent_col >= DEFAULT_SIZE)
-    return NOEDGE;
-  if (row == 0 && dir == NORTH) {
-    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
-    return NOEDGE;
-  }
-  if (row == DEFAULT_SIZE - 1 && dir == SOUTH) {
-    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
-    return NOEDGE;
-  }
-  if (col == 0 && dir == WEST) {
-    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
-    return NOEDGE;
-  }
-  if (col == DEFAULT_SIZE - 1 && dir == EAST) {
-    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
-    return NOEDGE;
   }
 
   bool has_edge_current = game_has_half_edge(game, row, col, dir);
@@ -350,19 +349,18 @@ bool game_is_well_paired(cgame g) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     return false;
   }
-  if (!game_is_connected(g)) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    return false;
+  uint var1 = 0;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) == EMPTY) var1++
+    }
   }
-  uint pi_next;
-  uint pj_next;
+  if (var1 == 25) return true;
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       for (int d = 0; d < NB_DIRS; d++) {
-        if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-          if (game_check_edge(g, i, j, d) == MISMATCH) {
-            return false;
-          }
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
+          return false;
         }
       }
     }
