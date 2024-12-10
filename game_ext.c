@@ -18,14 +18,24 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping)
 
 uint game_nb_rows(cgame g)
 {
-        // a completer ;
-        return 1;
+    int i=0;
+        while(i){
+            if (game_get_piece_shape(g,i,0)==EMPTY){
+                return i+1;
+            }
+            i++;
+        }
     }
 
 uint game_nb_cols(cgame g)
 {
-        // a completer ;
-        return 1; 
+    int j=0;
+        while(j){
+            if (game_get_piece_shape(g,0,j)==EMPTY){
+                return j+1;
+            }
+            j++;
+        }
     }
 
 bool game_is_wrapping(cgame g)
@@ -34,7 +44,10 @@ bool game_is_wrapping(cgame g)
         return true; 
     }
 
-void game_undo(game g);
+void game_undo(game g){
+    game * Tab_of_game=(game *)malloc(sizeof(game)*100);
+    
+}
 
 void game_redo(game g);
 
