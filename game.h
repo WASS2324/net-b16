@@ -29,6 +29,7 @@ typedef enum {
   SEGMENT,   /**< segment shape '|' */
   CORNER,    /**< corner shape '└' */
   TEE,       /**< tee shape '┴' */
+  CROSS,     /**< cross shape '┼' */
   NB_SHAPES  /**< nb of shapes */
 } shape;
 
