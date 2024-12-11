@@ -7,7 +7,6 @@
 
 #include "game_aux.h"
 #include "game_struct.h"
-#include "game_ext.h"
 
 void check_game_exists(cgame g) {
   if (g == NULL) {
@@ -16,10 +15,10 @@ void check_game_exists(cgame g) {
   }
 }
 void check_indices(uint i, uint j) {
-  if (i >= nb_rows|| j >= nb_cols) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr,
-            "Error: i (%u) or  j (%u) is out of bounds (nb_rows = %u ,nb_cols = %u  )\n", i,
-            j,nb_rows, nb_cols);
+            "Error: i (%u) or j (%u) is out of bounds (DEFAULT_SIZE = %u)\n", i,
+            j, DEFAULT_SIZE);
     exit(EXIT_FAILURE);
   }
 }
@@ -94,7 +93,7 @@ void game_delete(game g) {
     return;
   }
 
-  for (int i = 0; i < nb_rows; i++) {
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
     free(g->s[i]);
     free(g->d[i]);
   }
@@ -108,7 +107,7 @@ void game_set_piece_shape(game g, uint i, uint j, shape s) {
     fprintf(stderr, "Error: NULL game pointer\n");
     return;
   }
-  if (i >= nb_rows || j >= nb_cols) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
     return;
   }
@@ -121,7 +120,7 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
     fprintf(stderr, "Error: NULL game pointer\n");
     return;
   }
-  if (i >= nb_rows|| j >= nb_cols) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
     return;
   }
@@ -151,7 +150,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "Le jeu n'existe pas\n");
     exit(EXIT_FAILURE);
   }
-  if (i >= nb_rows || j >= nb_cols) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "i ou j est supérieur à la taille par défaut\n");
     exit(EXIT_FAILURE);
   }
@@ -188,16 +187,16 @@ bool game_won(cgame g) {
 void game_reset_orientation(game g) {
   check_game_exists(g);
 
-  for (int i = 0; i < nb_rows; i++) {
-    for (int j = 0; j < nb_cols; j++) {
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
       g->d[i][j] = NORTH;
     }
   }
 }
 void game_shuffle_orientation(game g) {
   check_game_exists(g);
-  for (int i = 0; i < nb_rows; i++) {
-    for (int j = 0; j < nb_cols; j++) {
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
       int random = rand() % 4;
       switch (random) {
         case 0:
@@ -225,13 +224,14 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   }
 
   // Comparaison des tailles (toujours DEFAULT_SIZE dans ce cas)
-  if (nb_rows !=nb_rows && nb_cols !=nb_cols) {  // Les deux jeux doivent être de même taille
+  if (DEFAULT_SIZE !=
+      DEFAULT_SIZE) {  // Les deux jeux doivent être de même taille
     return false;
   }
 
   // Comparaison des pièces dans chaque case
-  for (uint row = 0; row < nb_rows; row++) {
-    for (uint col = 0; col < nb_cols; col++) {
+  for (uint row = 0; row < DEFAULT_SIZE; row++) {
+    for (uint col = 0; col < DEFAULT_SIZE; col++) {
       shape shape_game1 = game_get_piece_shape(game1, row, col);
       shape shape_game2 = game_get_piece_shape(game2, row, col);
 
@@ -258,7 +258,7 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   return true;
 }
 
-static void dfs(cgame g, bool visited[nb_rows][nb_cols], uint i,
+static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
                 uint j) {
   // Marque la case actuelle comme visitée
   visited[i][j] = true;
