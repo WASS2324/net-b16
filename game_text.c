@@ -1,8 +1,9 @@
+#include "game_struct.h"
+#include "game.h"
+#include "game_aux.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "game.h"
-#include "game_aux.h"
 
 int main(void) {
   game g = game_default();
