@@ -5,8 +5,8 @@ project(game_project)
 # Définir les répertoires d'inclusion
 include_directories(${CMAKE_SOURCE_DIR})
 
-# Créer la bibliothèque statique libg à partir des fichiers source game.c et game_aux.c
-add_library(game game.c game_aux.c)
+# Créer la bibliothèque statique libg à partir des fichiers source game.c et game_aux.c , arnighd game_ext
+add_library(game game.c game_aux.c game_ext.c)
 
 # Créer les exécutables et lier la bibliothèque libg
 add_executable(game_text game_text.c)
