@@ -39,8 +39,8 @@ game game_new(shape *shapes, direction *orientations) {
     g->nb_cols = nb_cols;
 
     // Allouer les matrices
-    g->d = (direction **)malloc(nb_rows * sizeof(direction *));
-    g->s = (shape **)malloc(nb_rows * sizeof(shape *));
+    g->d = (direction **)malloc(g ->nb_rows * sizeof(direction *));
+    g->s = (shape **)malloc(g->nb_rows * sizeof(shape *));
     if (g->d == NULL || g->s == NULL) {
         fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
         free(g); // Libérer la structure principale
@@ -48,8 +48,8 @@ game game_new(shape *shapes, direction *orientations) {
     }
 
     for (uint i = 0; i < nb_rows; i++) {
-        g->d[i] = (direction *)malloc(nb_cols * sizeof(direction));
-        g->s[i] = (shape *)malloc(nb_cols * sizeof(shape));
+        g->d[i] = (direction *)malloc(g->nb_cols * sizeof(direction));
+        g->s[i] = (shape *)malloc(g->nb_cols * sizeof(shape));
         if (g->d[i] == NULL || g->s[i] == NULL) {
             fprintf(stderr, "Error: Cannot allocate memory for row %u of the matrices\n", i);
 
@@ -67,8 +67,8 @@ game game_new(shape *shapes, direction *orientations) {
 
     // Initialiser les matrices avec les données fournies ou des valeurs par défaut
     for (uint i = 0; i < nb_rows; i++) {
-        for (uint j = 0; j < nb_cols; j++) {
-            uint index = i * nb_cols + j;
+        for (uint j = 0; j < g-> nb_cols; j++) {
+            uint index = i * g-> nb_cols + j;
 
             g->s[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
             g->d[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
