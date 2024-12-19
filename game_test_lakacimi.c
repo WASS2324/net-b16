@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "game_struct.h"
 #include "game.h"
 #include "game_aux.h"
 
@@ -23,8 +23,8 @@ bool test_game_set_piece_shape() {
   game g = game_default();
   assert(g != NULL);
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g -> nb_rows ; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       shape initial_shape = game_get_piece_shape(g, i, j);
       shape new_shape = (initial_shape + 1) % NB_SHAPES;
 
@@ -61,12 +61,13 @@ bool test_game_delete() {
 }
 
 shape *get_random_shape_tab(void) {
-  shape *tab = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
+  game g ;
+  shape *tab = malloc(g->nb_rows* g->nb_cols* sizeof(shape));
   if (tab == NULL) {
     return NULL;
   }
 
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+  for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
     tab[i] = rand() % NB_SHAPES;
   }
 
@@ -74,12 +75,13 @@ shape *get_random_shape_tab(void) {
 }
 
 direction *get_random_dir_tab(void) {
-  direction *tab = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
+  game g;
+  direction *tab = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
   if (tab == NULL) {
     return NULL;
   }
 
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+  for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
     tab[i] = rand() % NB_DIRS;
   }
 
@@ -120,31 +122,42 @@ bool test_game_copy() {
 }
 
 bool test_game_new() {
-  game g = game_new(NULL, NULL);
-  if (g == NULL) {
-    fprintf(stderr, "game is null!\n");
-    return false;
-  }
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        fprintf(stderr,
-                "La fonction game_get_piece_shape a retourné un square "
-                "alors qu'elle etait sensé être vide !\n");
+    // Créer un jeu vide
+    game g = game_new(NULL, NULL);
+    if (g == NULL) {
+        fprintf(stderr, "game is null!\n");
         return false;
-      }
     }
 
+    // Vérifier que toutes les cases sont vides
+    for (uint i = 0; i < g->nb_rows; i++) {
+        for (uint j = 0; j < g->nb_cols; j++) {
+            if (game_get_piece_shape(g, i, j) != EMPTY) {
+                fprintf(stderr,
+                        "La fonction game_get_piece_shape a retourné un square "
+                        "alors qu'elle était censée être vide !\n");
+                game_delete(g);
+                return false;
+            }
+        }
+    }
     game gg = game_default();
+    if (gg == NULL) {
+        fprintf(stderr, "game_default a échoué!\n");
+        game_delete(g);
+        return false;
+    }
     if (game_equal(g, gg, true)) {
-      fprintf(stderr, "the two game should not be equal \n");
-      return false;
+        fprintf(stderr, "Les deux jeux ne devraient pas être égaux\n");
+        game_delete(g);
+        game_delete(gg);
+        return false;
     }
     game_delete(g);
     game_delete(gg);
     return true;
-  }
 }
+
 bool test_game_new_empty(void) {
   // Création du jeu vide
   game g = game_new_empty();
@@ -155,8 +168,8 @@ bool test_game_new_empty(void) {
 
   // Test 1: Vérification que toutes les cases sont vides
   bool test1 = true;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         test1 = false;
         break;
@@ -166,8 +179,8 @@ bool test_game_new_empty(void) {
 
   // Test 2: Vérification que toutes les orientations sont NORTH
   bool test2 = true;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_orientation(g, i, j) != NORTH) {
         test2 = false;
         break;
