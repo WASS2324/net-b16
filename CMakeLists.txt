@@ -21,8 +21,20 @@ target_link_libraries(game_test_whaddadou game )
 add_executable(game_test_lakacimi game_test_lakacimi.c)
 target_link_libraries(game_test_lakacimi game )
 
-add_executable(game_test_ext game_test_lakacimi.c)
+add_executable(game_test_ext game_test_ext.c)
 target_link_libraries(game_test_ext game )
+
+add_executable(game_test_empty_ext game_test_ext.c)
+target_link_libraries(game_test_empty_ext game)
+
+add_executable(game_test_nb_cols game_test_ext.c)
+target_link_libraries(game_test_nb_cols game)
+
+add_executable(game_test_nb_rows game_test_ext.c)
+target_link_libraries(game_test_nb_rows game)
+
+add_executable(game_test_is_wrapping game_test_ext.c)
+target_link_libraries(game_test_is_wrapping game)
 
 # Ajouter les tests
 enable_testing()
@@ -60,5 +72,9 @@ add_test(NAME test_whaddadou_game_play_move COMMAND game_test_whaddadou game_pla
 
 add_test(NAME test_game_new_ext COMMAND game_test_ext game_new_ext)
 add_test(NAME test_game_new_empty_ext COMMAND game_test_empty_ext game_new_empty_ext)
+add_test(NAME test_game_nb_cols COMMAND game_test_nb_cols game_nb_cols)
+add_test(NAME test_game_nb_rows COMMAND game_test_nb_rows game_nb_rows)
+add_test(NAME test_game_is_wrapping COMMAND game_test_is_wrapping game_is_wrapping)
+
 
 
