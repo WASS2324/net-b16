@@ -15,70 +15,79 @@ void check_game_exists(cgame g) {
   }
 }
 void check_indices(uint i, uint j) {
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  game g;
+  if (i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr,
-            "Error: i (%u) or j (%u) is out of bounds (DEFAULT_SIZE = %u)\n", i,
-            j, DEFAULT_SIZE);
+            "Error: i (%u) or j (%u) is out of bounds (i = %u) (j=%u)\n", i,
+            j, g->nb_rows , g->nb_cols);
     exit(EXIT_FAILURE);
   }
 }
 
 game game_new(shape *shapes, direction *orientations) {
-  game g = (game)malloc(sizeof(struct game_s));
-
-  if (g == NULL) {
-    fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
-    exit(EXIT_FAILURE);
-  }
-
-  g->d = (direction **)malloc(DEFAULT_SIZE * sizeof(direction *));
-  g->s = (shape **)malloc(DEFAULT_SIZE * sizeof(shape *));
-
-  if (g->d == NULL || g->s == NULL) {
-    fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
-    exit(EXIT_FAILURE);
-  }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    g->d[i] = (direction *)malloc(DEFAULT_SIZE * sizeof(direction));
-    g->s[i] = (shape *)malloc(DEFAULT_SIZE * sizeof(shape));
-
-    if (g->d[i] == NULL || g->s[i] == NULL) {
-      fprintf(stderr,
-              "Error: Cannot allocate memory for row %d of the matrices\n", i);
-      exit(EXIT_FAILURE);
+    // Allouer la structure du jeu
+    game g = (game)malloc(sizeof(struct game_s));
+    if (g == NULL) {
+        fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
+        exit(EXIT_FAILURE);
     }
-  }
-  // Calcul de l'index pour accéder à un élément spécifique dans les tableaux 1D
-  // L'index correspond à la position de l'élément dans un tableau 1D qui
-  // représente une matrice de taille DEFAULT_SIZE x DEFAULT_SIZE, en utilisant
-  // un parcours ligne-major. index = i * m + j  , m est le nombre de colonne de
-  // la matrice qu'on veux parcourir
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      int index = i * DEFAULT_SIZE + j;
 
-      if (shapes != NULL) {
-        g->s[i][j] = shapes[index];
-      } else {
-        g->s[i][j] = EMPTY;
-      }
+    // Initialiser les dimensions du jeu
+    uint nb_rows = 5;
+    uint nb_cols = 5;
+    g->nb_rows = nb_rows;
+    g->nb_cols = nb_cols;
 
-      if (orientations != NULL) {
-        g->d[i][j] = orientations[index];
-      } else {
-        g->d[i][j] = NORTH;
-      }
+    // Allouer les matrices
+    g->d = (direction **)malloc(nb_rows * sizeof(direction *));
+    g->s = (shape **)malloc(nb_rows * sizeof(shape *));
+    if (g->d == NULL || g->s == NULL) {
+        fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
+        free(g); // Libérer la structure principale
+        exit(EXIT_FAILURE);
     }
-  }
 
-  return g;
+    for (uint i = 0; i < nb_rows; i++) {
+        g->d[i] = (direction *)malloc(nb_cols * sizeof(direction));
+        g->s[i] = (shape *)malloc(nb_cols * sizeof(shape));
+        if (g->d[i] == NULL || g->s[i] == NULL) {
+            fprintf(stderr, "Error: Cannot allocate memory for row %u of the matrices\n", i);
+
+            // Libérer les ressources déjà allouées
+            for (uint k = 0; k < i; k++) {
+                free(g->d[k]);
+                free(g->s[k]);
+            }
+            free(g->d);
+            free(g->s);
+            free(g);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    // Initialiser les matrices avec les données fournies ou des valeurs par défaut
+    for (uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++) {
+            uint index = i * nb_cols + j;
+
+            g->s[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+            g->d[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+        }
+    }
+
+    return g;
 }
+
 game game_new_empty(void) { game_new(NULL, NULL); }
 
 game game_copy(cgame g) {
   game new_game = game_new(NULL, NULL);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  uint nb_rows = g->nb_rows;
+  uint nb_cols =g->nb_cols ;
+  nb_rows =5 ;
+  nb_cols =5;
+  for (int i = 0; i < nb_rows; i++) {
+    for (int j = 0; j < nb_cols; j++) {
       new_game->s[i][j] = g->s[i][j];
       new_game->d[i][j] = g->d[i][j];
     }
@@ -93,7 +102,7 @@ void game_delete(game g) {
     return;
   }
 
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
+  for (int i = 0; i < g->nb_rows; i++) {
     free(g->s[i]);
     free(g->d[i]);
   }
@@ -107,7 +116,7 @@ void game_set_piece_shape(game g, uint i, uint j, shape s) {
     fprintf(stderr, "Error: NULL game pointer\n");
     return;
   }
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
     return;
   }
@@ -120,7 +129,7 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
     fprintf(stderr, "Error: NULL game pointer\n");
     return;
   }
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (i >= g->nb_rows|| j >= g->nb_cols) {
     fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
     return;
   }
@@ -150,7 +159,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "Le jeu n'existe pas\n");
     exit(EXIT_FAILURE);
   }
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "i ou j est supérieur à la taille par défaut\n");
     exit(EXIT_FAILURE);
   }
@@ -187,16 +196,16 @@ bool game_won(cgame g) {
 void game_reset_orientation(game g) {
   check_game_exists(g);
 
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       g->d[i][j] = NORTH;
     }
   }
 }
 void game_shuffle_orientation(game g) {
   check_game_exists(g);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       int random = rand() % 4;
       switch (random) {
         case 0:
@@ -224,14 +233,14 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   }
 
   // Comparaison des tailles (toujours DEFAULT_SIZE dans ce cas)
-  if (DEFAULT_SIZE !=
-      DEFAULT_SIZE) {  // Les deux jeux doivent être de même taille
+  if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols ) { 
+     // Les deux jeux doivent être de même taille
     return false;
   }
 
   // Comparaison des pièces dans chaque case
-  for (uint row = 0; row < DEFAULT_SIZE; row++) {
-    for (uint col = 0; col < DEFAULT_SIZE; col++) {
+  for (uint row = 0; row < game1->nb_rows; row++) {
+    for (uint col = 0; col < game1->nb_cols; col++) {
       shape shape_game1 = game_get_piece_shape(game1, row, col);
       shape shape_game2 = game_get_piece_shape(game2, row, col);
 
@@ -258,41 +267,3 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   return true;
 }
 
-static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
-                uint j) {
-  // Marque la case actuelle comme visitée
-  visited[i][j] = true;
-
-  // Parcourt toutes les directions
-  for (direction d = 0; d < NB_DIRS; d++) {
-    // Vérifie si une demi-arête existe dans cette direction
-    if (game_has_half_edge(g, i, j, d)) {
-      // Calcul des coordonnées de la case adjacente
-      uint i_next = i, j_next = j;
-      switch (d) {
-        case NORTH:
-          i_next = i - 1;
-          break;
-        case EAST:
-          j_next = j + 1;
-          break;
-        case SOUTH:
-          i_next = i + 1;
-          break;
-        case WEST:
-          j_next = j - 1;
-          break;
-        default:
-          fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-          exit(EXIT_FAILURE);
-      }
-
-      // Vérifie si la case adjacente est valide et non encore visitée
-      if (i_next < DEFAULT_SIZE && j_next < DEFAULT_SIZE &&
-          !visited[i_next][j_next] &&
-          game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS)) {
-        dfs(g, visited, i_next, j_next);
-      }
-    }
-  }
-}

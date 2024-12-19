@@ -42,6 +42,10 @@ void game_print(cgame g) {
 game game_default(void) {
   // Créer un jeu vide
   game g = game_new_empty();
+  uint nb_rows = g->nb_rows;
+  uint nb_cols =g->nb_cols;
+  nb_rows =5;
+  nb_cols =5;
   if (g == NULL) {
     fprintf(stderr, "Erreur lors de la création du jeu vide.\n");
     exit(EXIT_FAILURE);
@@ -49,13 +53,13 @@ game game_default(void) {
 
   // Définir les formes et orientations pour chaque pièce en suivant la grille
   // donnée
-  shape default_shapes[DEFAULT_SIZE][DEFAULT_SIZE] = {{3, 1, 1, 3, 1},
+  shape default_shapes[5][5] = {{3, 1, 1, 3, 1},
                                                       {4, 4, 4, 4, 4},
                                                       {1, 1, 4, 1, 2},
                                                       {1, 4, 4, 3, 2},
                                                       {1, 4, 1, 1, 1}};
 
-  direction default_orientations[DEFAULT_SIZE][DEFAULT_SIZE] = {
+  direction default_orientations[5][5] = {
       {WEST, NORTH, WEST, NORTH, SOUTH},
       {SOUTH, WEST, NORTH, EAST, EAST},
       {EAST, NORTH, WEST, WEST, EAST},
@@ -63,8 +67,8 @@ game game_default(void) {
       {EAST, WEST, SOUTH, EAST, SOUTH}};
 
   // Remplir le jeu avec ces valeurs
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_shape(g, i, j, default_shapes[i][j]);
       game_set_piece_orientation(g, i, j, default_orientations[i][j]);
     }
@@ -159,7 +163,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
   }
 
   // Vérifier si les nouvelles coordonnées sont dans les limites
-  if (new_i >= DEFAULT_SIZE || new_j >= DEFAULT_SIZE) {
+  if (new_i >= g->nb_rows || new_j >= g->nb_cols) {
     return false;  // Pas de case adjacente valide
   }
 
@@ -175,7 +179,7 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
-  if (row >= DEFAULT_SIZE || col >= DEFAULT_SIZE) {
+  if (row >= game->nb_rows || col >= game->nb_cols) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
@@ -209,7 +213,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
-  if (row >= DEFAULT_SIZE || col >= DEFAULT_SIZE) {
+  if (row >= game->nb_rows|| col >= game->nb_rows) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
@@ -217,7 +221,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
   }
-  if (row == DEFAULT_SIZE - 1 && dir == SOUTH) {
+  if (row == game->nb_rows - 1 && dir == SOUTH) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
   }
@@ -225,7 +229,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
   }
-  if (col == DEFAULT_SIZE - 1 && dir == EAST) {
+  if (col == game ->nb_cols- 1 && dir == EAST) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
   }
@@ -265,7 +269,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
   }
 }
 
-static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
+static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i,
                 uint j) {
   // Marque la case actuelle comme visitée
   visited[i][j] = true;
@@ -295,7 +299,7 @@ static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
       }
 
       // Vérifie si la case adjacente est valide et non encore visitée
-      if (i_next < DEFAULT_SIZE && j_next < DEFAULT_SIZE &&
+      if (i_next < g->nb_cols && j_next < g->nb_cols &&
           !visited[i_next][j_next] &&
           game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS)) {
         dfs(g, visited, i_next, j_next);
@@ -310,14 +314,14 @@ bool game_is_connected(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  bool visited[DEFAULT_SIZE][DEFAULT_SIZE];
+  bool visited[g->nb_rows][g->nb_cols];
   memset(visited, false, sizeof(visited));  // Initialise tout à false
 
   // Trouve une première pièce non vide pour commencer la recherche
   uint start_i = 0, start_j = 0;
   bool found_start = false;
-  for (uint i = 0; i < DEFAULT_SIZE && !found_start; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE && !found_start; j++) {
+  for (uint i = 0; i < g->nb_rows&& !found_start; i++) {
+    for (uint j = 0; j < g->nb_cols && !found_start; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
@@ -335,8 +339,8 @@ bool game_is_connected(cgame g) {
   dfs(g, visited, start_i, start_j);
 
   // Vérifie que toutes les pièces non vides ont été visitées
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
         return false;  // Une pièce non vide n'est pas connectée
       }
@@ -351,14 +355,14 @@ bool game_is_well_paired(cgame g) {
     return false;
   }
   uint var1 = 0;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) == EMPTY) var1++;
     }
   }
   if (var1 == 25) return true;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       for (int d = 0; d < NB_DIRS; d++) {
         if (game_check_edge(g, i, j, d) == MISMATCH) {
           return false;
