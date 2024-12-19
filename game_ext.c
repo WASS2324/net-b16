@@ -75,9 +75,13 @@ uint game_nb_cols(cgame g) {
 
 bool game_is_wrapping(cgame g)
 {
-        // a completer ;
-        return true; 
+    if (g == NULL) {
+        fprintf(stderr, "Error: NULL pointer passed to game.\n");
+        return false; 
     }
+    return g->wrapping;
+}
+
 
 void game_undo(game g){
     game * Tab_of_game=(game *)malloc(sizeof(game)*100);
