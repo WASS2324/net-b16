@@ -5,26 +5,30 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
-game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,direction* orientations, bool wrapping)
- {
+game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
+    // Allocation de la structure principale
     game g = (game)malloc(sizeof(struct game_s));
     if (g == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
+        fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour la structure de jeu\n");
         exit(EXIT_FAILURE);
     }
+
+    // Allocation des matrices pour les directions et les formes
     g->d = (direction **)malloc(nb_rows * sizeof(direction *));
     g->s = (shape **)malloc(nb_rows * sizeof(shape *));
     if (g->d == NULL || g->s == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
-        free(g);  
+        fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour les matrices de plateau\n");
+        free(g);
         exit(EXIT_FAILURE);
     }
+
+    // Allocation de chaque ligne des matrices
     for (uint i = 0; i < nb_rows; i++) {
         g->d[i] = (direction *)malloc(nb_cols * sizeof(direction));
         g->s[i] = (shape *)malloc(nb_cols * sizeof(shape));
         if (g->d[i] == NULL || g->s[i] == NULL) {
-            fprintf(stderr,
-                    "Error: Cannot allocate memory for row %d of the matrices\n",i);
+            fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour la ligne %d des matrices\n", i);
+            // Libération de la mémoire déjà allouée
             for (uint k = 0; k < i; k++) {
                 free(g->d[k]);
                 free(g->s[k]);
@@ -35,9 +39,11 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,direction* orientati
             exit(EXIT_FAILURE);
         }
     }
+
+    // Initialisation des formes et des orientations sur le plateau
     for (uint i = 0; i < nb_rows; i++) {
         for (uint j = 0; j < nb_cols; j++) {
-            uint index = i * nb_cols + j;  
+            uint index = i * nb_cols + j;
 
             if (shapes != NULL) {
                 g->s[i][j] = shapes[index];
@@ -53,7 +59,8 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,direction* orientati
         }
     }
 
-    g->wrapping = wrapping;  
+    // Indicateur de "wrapping"
+    g->wrapping = wrapping;
     return g;
 }
 

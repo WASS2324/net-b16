@@ -21,6 +21,9 @@ target_link_libraries(game_test_whaddadou game )
 add_executable(game_test_lakacimi game_test_lakacimi.c)
 target_link_libraries(game_test_lakacimi game )
 
+add_executable(game_test_ext game_test_lakacimi.c)
+target_link_libraries(game_test_ext game )
+
 # Ajouter les tests
 enable_testing()
 include(CTest)
@@ -54,3 +57,8 @@ add_test(NAME test_whaddadou_game_reset_orientation COMMAND game_test_whaddadou 
 add_test(NAME test_whaddadou_game_get_piece_orientation COMMAND game_test_whaddadou game_get_piece_orientation)
 add_test(NAME test_whaddadou_game_get_piece_shape COMMAND game_test_whaddadou game_get_piece_shape)
 add_test(NAME test_whaddadou_game_play_move COMMAND game_test_whaddadou game_play_move)
+
+add_test(NAME test_game_new_ext COMMAND game_test_ext game_new_ext)
+add_test(NAME test_game_new_empty_ext COMMAND game_test_empty_ext game_new_empty_ext)
+
+
