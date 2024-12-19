@@ -100,8 +100,8 @@ bool test_game_reset_orientation() {
     return false;
   }
   game_reset_orientation(g);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_orientation(g, i, j) != NORTH) {
         fprintf(stderr,
                 "function does not reset all orientations to the north");
@@ -123,8 +123,8 @@ bool test_game_reset_orientation() {
 bool test_game_get_piece_orientation() {
   game g = game_default();
 
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, NORTH);
       if (game_get_piece_orientation(g, i, j) != NORTH) {
         fprintf(stderr,
@@ -134,8 +134,8 @@ bool test_game_get_piece_orientation() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, EAST);
       if (game_get_piece_orientation(g, i, j) != EAST) {
         fprintf(
@@ -145,8 +145,8 @@ bool test_game_get_piece_orientation() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, SOUTH);
       if (game_get_piece_orientation(g, i, j) != SOUTH) {
         fprintf(stderr,
@@ -156,8 +156,8 @@ bool test_game_get_piece_orientation() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, WEST);
       if (game_get_piece_orientation(g, i, j) != WEST) {
         fprintf(
@@ -172,8 +172,8 @@ bool test_game_get_piece_orientation() {
 bool test_game_get_piece_shape() {
   game g = game_default();
 
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_shape(g, i, j, TEE);
       if (game_get_piece_shape(g, i, j) != TEE) {
         fprintf(stderr, "the piece (%d,%d) is supposed to  BE A TEE  \n", i, j);
@@ -181,8 +181,8 @@ bool test_game_get_piece_shape() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_shape(g, i, j, CORNER);
       if (game_get_piece_shape(g, i, j) != CORNER) {
         fprintf(stderr, "the piece (%d,%d) is supposed to  BE A CORNER  \n", i,
@@ -191,8 +191,8 @@ bool test_game_get_piece_shape() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_shape(g, i, j, SEGMENT);
       if (game_get_piece_shape(g, i, j) != SEGMENT) {
         fprintf(stderr, "the piece (%d,%d) is supposed to  BE A SEGMENT  \n", i,
@@ -201,8 +201,8 @@ bool test_game_get_piece_shape() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_shape(g, i, j, ENDPOINT);
       if (game_get_piece_shape(g, i, j) != ENDPOINT) {
         fprintf(stderr, "the piece (%d,%d) is supposed to  BE A ENDPOINT  \n",
@@ -211,8 +211,8 @@ bool test_game_get_piece_shape() {
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_shape(g, i, j, EMPTY);
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         fprintf(stderr,
@@ -226,8 +226,8 @@ bool test_game_get_piece_shape() {
 }
 bool test_game_play_move() {
   game g = game_default();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_shape(g, i, j, SEGMENT);
       game_set_piece_orientation(g, i, j, NORTH);
       game_play_move(g, i, j, 1);

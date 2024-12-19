@@ -59,7 +59,7 @@ bool default_check(game g) {
          game_get_piece_orientation(g, 4, 4) == SOUTH;
 }
 bool game_test_out_of_range(cgame g, int i, int j) {
-  if (i < 0 || i >= DEFAULT_SIZE || j < 0 || j >= DEFAULT_SIZE) {
+  if (i < 0 || i >= g ->nb_rows || j < 0 || j >= g ->nb_cols) {
     return true;
   }
   return false;
@@ -68,9 +68,12 @@ bool game_test_out_of_range(cgame g, int i, int j) {
 // Fonction de test pour game_is_connected
 int test_game_is_connected() {
   int result = EXIT_SUCCESS;
+  uint nb_rows =5 ;
+  uint nb_cols =5 ;
+  
 
   // Initialisation du jeu par défaut
-  game g = game_default();
+   game g = game_default();
   if (!g) {
     fprintf(stderr, "Erreur : Le jeu par défaut n'a pas pu être créé.\n");
     return EXIT_FAILURE;
@@ -164,8 +167,8 @@ int test_game_default() {
     result = EXIT_FAILURE;
   }
   // Vérification des pièces hors des limites
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g ->nb_rows; i++) {
+    for (int j = 0; j < g ->nb_cols; j++) {
       if (game_test_out_of_range(g, i, j)) {
         fprintf(stderr,
                 "Erreur : Le jeu créé par game_default() a une pièce hors des "
@@ -200,8 +203,8 @@ int test_game_default_solution() {
     resultat = EXIT_FAILURE;
   }
   // Vérification des pièces hors des limites
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < test ->nb_rows; i++) {
+    for (int j = 0; j < test-> nb_cols; j++) {
       if (game_test_out_of_range(test, i, j)) {
         fprintf(stderr,
                 "Erreur : Le jeu créé par game_default() a une pièce hors des "
