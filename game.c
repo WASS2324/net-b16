@@ -84,9 +84,9 @@ game game_new_empty(void) {
     game g = game_new(NULL, NULL);
     if (!g) return NULL;
     
-    // Initialiser les files d'historique
-    g->history = queue_new();
-    g->redo_history = queue_new();
+    queue * q  = queue_new() ;
+    g->history = q;
+    g->redo_history = q;
     
     if (!g->history || !g->redo_history) {
         // En cas d'échec d'allocation
