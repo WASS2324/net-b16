@@ -36,61 +36,68 @@ bool test_game_shuffle_orientation() {
   game_delete(g2);
   return true;
 }
+
 bool test_game_won() {
-  game g = game_new_empty();
-  if (!game_won(g)) {
+    game g = game_new_empty();
+    if (!game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+
+    game def = game_default();
+    game sol = game_default_solution();
+    if (game_won(def) || !game_won(sol)) {
+        game_delete(def);
+        game_delete(sol);
+        game_delete(g);
+        return false;
+    }
+    game_delete(def);
+    game_delete(sol);
+
+    game_set_piece_shape(g, 2, 2, CORNER);
+    if (game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_shape(g, 2, 3, CORNER);
+    game_set_piece_orientation(g, 2, 3, WEST);
+    game_set_piece_shape(g, 1, 2, CORNER);
+    game_set_piece_orientation(g, 1, 2, EAST);
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_orientation(g, 1, 3, SOUTH);
+
+    if (!game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_shape(g, 1, 3, TEE);
+    if (game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_shape(g, 3, 0, SEGMENT);
+    game_set_piece_shape(g, 2, 0, ENDPOINT);
+
+    if (game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_shape(g, 4, 0, ENDPOINT);
+    game_set_piece_orientation(g, 2, 0, SOUTH);
+
+    if (game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+
     game_delete(g);
-    return false;
-  }
-
-  if (game_won(game_default()) || !game_won(game_default_solution())) {
-    game_delete(g);
-    return false;
-  }
-
-  game_set_piece_shape(g, 2, 2, CORNER);
-  if (game_won(g)) {
-    game_delete(g);
-    return false;
-  }
-
-  game_set_piece_shape(g, 2, 3, CORNER);
-  game_set_piece_orientation(g, 2, 3, WEST);
-  game_set_piece_shape(g, 1, 2, CORNER);
-  game_set_piece_orientation(g, 1, 2, EAST);
-  game_set_piece_shape(g, 1, 3, CORNER);
-  game_set_piece_orientation(g, 1, 3, SOUTH);
-
-  if (!game_won(g)) {
-    game_delete(g);
-    return false;
-  }
-
-  game_set_piece_shape(g, 1, 3, TEE);
-  if (game_won(g)) {
-    game_delete(g);
-    return false;
-  }
-
-  game_set_piece_shape(g, 1, 3, CORNER);
-  game_set_piece_shape(g, 3, 0, SEGMENT);
-  game_set_piece_shape(g, 2, 0, ENDPOINT);
-
-  if (game_won(g)) {
-    game_delete(g);
-    return false;
-  }
-
-  game_set_piece_shape(g, 4, 0, ENDPOINT);
-  game_set_piece_orientation(g, 2, 0, SOUTH);
-
-  if (game_won(g)) {
-    game_delete(g);
-    return false;
-  }
-
-  game_delete(g);
-  return true;
+    return true;
 }
 
 bool test_game_reset_orientation() {
