@@ -103,34 +103,63 @@ bool game_is_wrapping(cgame g)
 
 
 
-bool game_get_adjacent_square(cgame g, uint i, uint j, direction d, uint *pi, uint *pj) {
-    if (!g || !pi || !pj) return false;
+bool game_get_adjacent_square(cgame g, uint i, uint j, direction d,
+                              uint* pi_next, uint* pj_next) {
+    // Vérification des préconditions
+    if (!g || i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
+        return false;  // Paramètres invalides
+    }
 
-    *pi = i;
-    *pj = j;
+    // Initialiser les coordonnées adjacentes avec les valeurs actuelles
+    *pi_next = i;
+    *pj_next = j;
 
+    // Calcul des nouvelles coordonnées selon la direction
     switch (d) {
         case NORTH:
-            *pi = (i == 0 && g->wrapping) ? g->nb_rows - 1 : i - 1;
+            if (i > 0) {  // Si on peut monter
+                *pi_next = i - 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller en bas
+                *pi_next = g->nb_rows - 1;
+                return true;
+            }
             break;
-        case SOUTH:
-            *pi = (i == g->nb_rows - 1 && g->wrapping) ? 0 : i + 1;
-            break;
+
         case EAST:
-            *pj = (j == g->nb_cols - 1 && g->wrapping) ? 0 : j + 1;
+            if (j < g->nb_cols - 1) {  // Si on peut aller à droite
+                *pj_next = j + 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller à gauche
+                *pj_next = 0;
+                return true;
+            }
             break;
+
+        case SOUTH:
+            if (i < g->nb_rows - 1) {  // Si on peut descendre
+                *pi_next = i + 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller en haut
+                *pi_next = 0;
+                return true;
+            }
+            break;
+
         case WEST:
-            *pj = (j == 0 && g->wrapping) ? g->nb_cols - 1 : j - 1;
+            if (j > 0) {  // Si on peut aller à gauche
+                *pj_next = j - 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller à droite
+                *pj_next = g->nb_cols - 1;
+                return true;
+            }
             break;
+
         default:
-            return false;
+            return false;  // Direction invalide
     }
 
-    // Si non wrapping, vérifier les limites
-    if (!g->wrapping) {
-        if (*pi >= g->nb_rows || *pj >= g->nb_cols) return false;
-    }
-
-    return true;
+    // Si aucune case adjacente valide n'a été trouvée
+    return false;
 }
-
