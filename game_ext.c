@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+
 // Structure pour stocker un mouvement
 typedef struct {
     uint row;

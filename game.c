@@ -1,5 +1,6 @@
 #include "game.h"
 #include "game_moves.h"
+#include "queue.h"
 
 #include <assert.h>
 #include <stdbool.h>
