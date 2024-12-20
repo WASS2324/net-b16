@@ -172,30 +172,34 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 
 // anis
 
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-    if (!g || i >= g->nb_rows || j >= g->nb_cols) {
-        return;
-    }
-
-    // Sauvegarder l'état avant le mouvement
+void game_play_move(game g, uint i, uint j, int nb_turns) {
+    if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+    
+    // Sauvegarder l'état actuel dans l'historique
     move_t *move = malloc(sizeof(move_t));
     if (!move) return;
     
     move->row = i;
     move->col = j;
     move->old_dir = g->d[i][j];
-    move->nb_turns = nb_quarter_turns;
-
-    // Effectuer le mouvement
-    int new_orientation = (g->d[i][j] + nb_quarter_turns) % 4;
+    move->nb_turns = nb_turns;
+    
+    // Vider l'historique redo car on ne peut plus l'utiliser
+    if (g->redo_history) {
+        queue_clear_full(g->redo_history, free);
+    }
+    
+    // Appliquer le mouvement
+    int new_orientation = (g->d[i][j] + nb_turns) % 4;
     if (new_orientation < 0) new_orientation += 4;
     g->d[i][j] = new_orientation;
-
-    // Ajouter le mouvement à l'historique
-    queue_push_head(g->history, move);
     
-    // Vider l'historique redo car un nouveau coup a été joué
-    queue_clear_full(g->redo_history, free);
+    // Ajouter le mouvement à l'historique
+    if (g->history) {
+        queue_push_head(g->history, move);
+    } else {
+        free(move);
+    }
 }
 // function made by anis
 bool game_won(cgame g) {

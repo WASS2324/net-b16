@@ -9,13 +9,18 @@ include_directories(${CMAKE_SOURCE_DIR})
 add_library(queue STATIC queue.c)
 
 # Créer la bibliothèque game et la lier avec queue
-add_library(game STATIC game.c game_aux.c game_ext.c)
+add_library(game STATIC 
+    game.c 
+    game_aux.c 
+    game_ext.c
+)
 target_link_libraries(game PUBLIC queue)
 
-# Créer les exécutables
+# Exécutables et leurs liens
 add_executable(game_text game_text.c)
 target_link_libraries(game_text game)
 
+# Ajouter l'exécutable game_test_ankasdi
 add_executable(game_test_ankasdi game_test_ankasdi.c)
 target_link_libraries(game_test_ankasdi game)
 
@@ -40,9 +45,8 @@ target_link_libraries(game_test_nb_rows game)
 add_executable(game_test_is_wrapping game_test_ext.c)
 target_link_libraries(game_test_is_wrapping game)
 
-# Ajouter les tests
+# Activer les tests
 enable_testing()
-include(CTest)
 
 # Définir les tests anis
 add_test(NAME test_ankasdi_game_is_connected COMMAND game_test_ankasdi game_is_connected)
