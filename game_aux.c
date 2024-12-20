@@ -69,10 +69,7 @@ game game_default(void) {
   uint nb_cols =g->nb_cols;
   nb_rows =5;
   nb_cols =5;
-  if (nb_rows > 10 || nb_cols > 10) {
-    fprintf(stderr, "Erreur : Le nombre de lignes et de colonnes ne peut pas dépasser 10.\n");
-    exit(EXIT_FAILURE);
-  }
+  
   if (g == NULL) {
     fprintf(stderr, "Erreur lors de la création du jeu vide.\n");
     exit(EXIT_FAILURE);
