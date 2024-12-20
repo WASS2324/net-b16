@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.3)
+cmake_minimum_required(VERSION 3.5)
 
 project(game_project)
 
@@ -30,18 +30,6 @@ add_game_test(game_test_ankasdi game_test_ankasdi.c)
 add_game_test(game_test_whaddadou game_test_whaddadou.c)
 add_game_test(game_test_lakacimi game_test_lakacimi.c)
 add_game_test(game_test_ext game_test_ext.c)
-
-# Si USEV2 est activé, ajouter game_test
-if(USEV2)
-    add_executable(game_test
-        game_test.c
-        game_examples.c
-        game_test_v0.c
-        game_test_v1.c
-        game_test_v2.c
-    )
-    target_link_libraries(game_test PRIVATE game queue)
-endif()
 
 # Activer les tests
 enable_testing()
