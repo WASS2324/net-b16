@@ -6,7 +6,7 @@ project(game_project)
 include_directories(${CMAKE_SOURCE_DIR})
 
 # Ajouter la bibliothèque queue en premier
-add_library(queue STATIC queue.c)
+add_library(queue STATIC queue.h queue.c)
 
 # Créer la bibliothèque game et la lier avec queue
 add_library(game STATIC 
