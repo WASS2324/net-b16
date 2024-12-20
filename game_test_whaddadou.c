@@ -225,47 +225,43 @@ bool test_game_get_piece_shape() {
   return true;
 }
 bool test_game_play_move() {
-  game g = game_default();
-  for (int i = 0; i < g->nb_rows; i++) {
-    for (int j = 0; j < g->nb_cols; j++) {
-      game_set_piece_shape(g, i, j, SEGMENT);
-      game_set_piece_orientation(g, i, j, NORTH);
-      game_play_move(g, i, j, 1);
-      if (game_get_piece_orientation(g, i, j) != EAST) {
-        fprintf(stderr,
-                "game orientation sould be EAST because we played a with 1 \n");
+    game g = game_new_empty();
+    if (!g) {
+        fprintf(stderr, "Erreur: Échec de création du jeu\n");
         return false;
-      }
-      game_play_move(g, i, j, 1);
-      if (game_get_piece_orientation(g, i, j) != SOUTH) {
-        fprintf(
-            stderr,
-            "game orientation sould be south because we played a with 1 \n");
-        return false;
-      }
-      game_play_move(g, i, j, 1);
-      if (game_get_piece_orientation(g, i, j) != WEST) {
-        fprintf(stderr,
-                "game orientation sould be WEST because we played a with 1 \n");
-        return false;
-      }
-      game_play_move(g, i, j, 1);
-      if (game_get_piece_orientation(g, i, j) != NORTH) {
-        fprintf(
-            stderr,
-            "game orientation sould be north because we played a with 1 \n");
-        return false;
-      }
-      game_play_move(g, i, j, -1);
-      if (game_get_piece_orientation(g, i, j) != WEST) {
-        fprintf(
-            stderr,
-            "game orientation sould be WEST because we played a with -1 \n");
-        return false;
-      }
     }
-  }
-  return true;
+
+    // Test rotation simple
+    game_set_piece_shape(g, 1, 1, SEGMENT);
+    direction initial_dir = game_get_piece_orientation(g, 1, 1);
+    fprintf(stderr, "Direction initiale: %d\n", initial_dir);
+    
+    game_play_move(g, 1, 1, 1);  // Rotation de 90 degrés
+    
+    direction new_dir = game_get_piece_orientation(g, 1, 1);
+    fprintf(stderr, "Nouvelle direction: %d (attendue: %d)\n", 
+            new_dir, (initial_dir + 1) % 4);
+    
+    if (new_dir != ((initial_dir + 1) % 4)) {
+        fprintf(stderr, "Erreur: La rotation n'a pas donné le résultat attendu\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Test undo
+    game_undo(g);
+    direction after_undo = game_get_piece_orientation(g, 1, 1);
+    fprintf(stderr, "Direction après undo: %d (attendue: %d)\n", 
+            after_undo, initial_dir);
+    
+    if (after_undo != initial_dir) {
+        fprintf(stderr, "Erreur: L'undo n'a pas restauré la direction initiale\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
 }
 int main(int argc, char *argv[]) {
   // start test

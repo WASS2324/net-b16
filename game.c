@@ -1,4 +1,5 @@
 #include "game.h"
+#include "game_moves.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -78,7 +79,24 @@ game game_new(shape *shapes, direction *orientations) {
     return g;
 }
 
-game game_new_empty(void) { game_new(NULL, NULL); }
+game game_new_empty(void) {
+    game g = game_new(NULL, NULL);
+    if (!g) return NULL;
+    
+    // Initialiser les files d'historique
+    g->history = queue_new();
+    g->redo_history = queue_new();
+    
+    if (!g->history || !g->redo_history) {
+        // En cas d'échec d'allocation
+        if (g->history) queue_free(g->history);
+        if (g->redo_history) queue_free(g->redo_history);
+        game_delete(g);
+        return NULL;
+    }
+    
+    return g;
+}
 
 game game_copy(cgame g) {
   game new_game = game_new(NULL, NULL);
@@ -155,23 +173,29 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 // anis
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (g == NULL) {
-    fprintf(stderr, "Le jeu n'existe pas\n");
-    exit(EXIT_FAILURE);
-  }
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "i ou j est supérieur à la taille par défaut\n");
-    exit(EXIT_FAILURE);
-  }
+    if (!g || i >= g->nb_rows || j >= g->nb_cols) {
+        return;
+    }
 
-  direction current = g->d[i][j];
-  int new_orientation = (current + nb_quarter_turns) % 4;
+    // Sauvegarder l'état avant le mouvement
+    move_t *move = malloc(sizeof(move_t));
+    if (!move) return;
+    
+    move->row = i;
+    move->col = j;
+    move->old_dir = g->d[i][j];
+    move->nb_turns = nb_quarter_turns;
 
-  if (new_orientation < 0) {
-    new_orientation += 4;
-  }
+    // Effectuer le mouvement
+    int new_orientation = (g->d[i][j] + nb_quarter_turns) % 4;
+    if (new_orientation < 0) new_orientation += 4;
+    g->d[i][j] = new_orientation;
 
-  g->d[i][j] = (direction)new_orientation;
+    // Ajouter le mouvement à l'historique
+    queue_push_head(g->history, move);
+    
+    // Vider l'historique redo car un nouveau coup a été joué
+    queue_clear_full(g->redo_history, free);
 }
 // function made by anis
 bool game_won(cgame g) {
@@ -226,44 +250,92 @@ void game_shuffle_orientation(game g) {
 }
 
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
-  // Vérification des pointeurs
-  if (game1 == NULL || game2 == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    return false;
-  }
-
-  // Comparaison des tailles (toujours DEFAULT_SIZE dans ce cas)
-  if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols ) { 
-     // Les deux jeux doivent être de même taille
-    return false;
-  }
-
-  // Comparaison des pièces dans chaque case
-  for (uint row = 0; row < game1->nb_rows; row++) {
-    for (uint col = 0; col < game1->nb_cols; col++) {
-      shape shape_game1 = game_get_piece_shape(game1, row, col);
-      shape shape_game2 = game_get_piece_shape(game2, row, col);
-
-      // Comparer les formes
-      if (shape_game1 != shape_game2) {
+    if (!game1 || !game2) return false;
+    
+    // Vérifier les dimensions
+    if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols) {
         return false;
-      }
-
-      // Comparer les orientations si elles ne sont pas ignorées
-      if (!ignore_orientation) {
-        direction orientation_game1 =
-            game_get_piece_orientation(game1, row, col);
-        direction orientation_game2 =
-            game_get_piece_orientation(game2, row, col);
-
-        if (orientation_game1 != orientation_game2) {
-          return false;
-        }
-      }
     }
-  }
 
-  // Tous les éléments sont égaux
-  return true;
+    // Comparer chaque case
+    for (uint i = 0; i < game1->nb_rows; i++) {
+        for (uint j = 0; j < game1->nb_cols; j++) {
+            // Vérifier les formes
+            if (game1->s[i][j] != game2->s[i][j]) {
+                return false;
+            }
+            
+            // Vérifier les orientations si nécessaire
+            if (!ignore_orientation && game1->d[i][j] != game2->d[i][j]) {
+                return false;
+            }
+        }
+    }
+    
+    return true;
+}
+
+void game_undo(game g) {
+    if (!g || !g->history || queue_is_empty(g->history)) return;
+    
+    move_t *move = queue_pop_head(g->history);
+    if (!move) return;
+    
+    // Sauvegarder l'état actuel pour le redo
+    move_t *redo_move = malloc(sizeof(move_t));
+    if (!redo_move) {
+        free(move);
+        return;
+    }
+    
+    redo_move->row = move->row;
+    redo_move->col = move->col;
+    redo_move->old_dir = g->d[move->row][move->col];
+    redo_move->nb_turns = move->nb_turns;
+    
+    // Restaurer l'ancienne direction
+    g->d[move->row][move->col] = move->old_dir;
+    
+    // Sauvegarder le mouvement dans l'historique redo
+    if (g->redo_history) {
+        queue_push_head(g->redo_history, redo_move);
+    } else {
+        free(redo_move);
+    }
+    
+    free(move);
+}
+
+void game_redo(game g) {
+    if (!g || !g->redo_history || queue_is_empty(g->redo_history)) return;
+    
+    move_t *move = queue_pop_head(g->redo_history);
+    if (!move) return;
+    
+    // Sauvegarder l'état actuel pour l'undo
+    move_t *undo_move = malloc(sizeof(move_t));
+    if (!undo_move) {
+        free(move);
+        return;
+    }
+    
+    undo_move->row = move->row;
+    undo_move->col = move->col;
+    undo_move->old_dir = g->d[move->row][move->col];
+    undo_move->nb_turns = -move->nb_turns;
+    
+    // Appliquer le mouvement
+    int new_orientation = (g->d[move->row][move->col] + move->nb_turns) % 4;
+    if (new_orientation < 0) new_orientation += 4;
+    g->d[move->row][move->col] = new_orientation;
+    
+    // Sauvegarder le mouvement dans l'historique
+    if (g->history) {
+        queue_push_head(g->history, undo_move);
+    } else {
+        free(undo_move);
+    }
+    
+    free(move);
 }
 

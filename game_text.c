@@ -12,7 +12,7 @@ int main(void) {
     char v = '\0';
     printf(
         "Entrez un caractère : h (aide), r (recommencer), q (quitter), c "
-        "(horaire), a (anti-horaire) : ");
+        "(horaire), a (anti-horaire), z (undo), y (redo) : ");
     scanf(" %c", &v);
 
     if (v == 'h') {
@@ -37,9 +37,13 @@ int main(void) {
         game_print(g);
       }
 
-    }
-
-    else if (v == 'q') {
+    } else if (v == 'z') {
+      game_undo(g);
+      game_print(g);
+    } else if (v == 'y') {
+      game_redo(g);
+      game_print(g);
+    } else if (v == 'q') {
       printf("shame\n");
       game_delete(g);
       return EXIT_SUCCESS;
@@ -52,3 +56,4 @@ int main(void) {
 
   return EXIT_SUCCESS;
 }
+

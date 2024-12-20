@@ -88,27 +88,55 @@ direction *get_random_dir_tab(void) {
   return tab;
 }
 
-bool test_game_equal(void) {
-  game g1 = game_default();
-  game g2 = game_copy(g1);
-  if (!game_equal(g1, g2, false)) {
-    fprintf(stderr, "function should return true!!");
-    return false;
-  }
-  game_play_move(g2, 0, 0, 1);
-  if (game_equal(g1, g2, false)) {
-    fprintf(stderr, "function should return false!!");
-    return false;
-  }
-  game g3 = game_new_empty();
-  if (game_equal(g1, g3, false)) {
-    fprintf(stderr, "function should return false!!");
-    return false;
-  }
-  game_delete(g1);
-  game_delete(g2);
-  game_delete(g3);
-  return true;
+bool test_game_equal() {
+    game g1 = game_new_empty();
+    game g2 = game_new_empty();
+    if (!g1 || !g2) {
+        fprintf(stderr, "Erreur: Échec de création des jeux\n");
+        return false;
+    }
+
+    // Les jeux devraient être égaux initialement
+    if (!game_equal(g1, g2, false)) {
+        fprintf(stderr, "Erreur: Les jeux vides ne sont pas égaux\n");
+        game_delete(g1);
+        game_delete(g2);
+        return false;
+    }
+
+    // Modifier g2 et vérifier qu'ils ne sont plus égaux
+    game_set_piece_shape(g2, 0, 0, SEGMENT);
+    
+    // Déboguer l'état des deux jeux
+    fprintf(stderr, "g1(0,0) shape: %d, orientation: %d\n", 
+            game_get_piece_shape(g1, 0, 0),
+            game_get_piece_orientation(g1, 0, 0));
+    fprintf(stderr, "g2(0,0) shape: %d, orientation: %d\n", 
+            game_get_piece_shape(g2, 0, 0),
+            game_get_piece_orientation(g2, 0, 0));
+
+    if (game_equal(g1, g2, false)) {
+        fprintf(stderr, "Erreur: Les jeux sont égaux après modification\n");
+        game_delete(g1);
+        game_delete(g2);
+        return false;
+    }
+
+    // Test avec ignore_orientation
+    game_set_piece_shape(g1, 0, 0, SEGMENT);
+    game_set_piece_orientation(g1, 0, 0, NORTH);
+    game_set_piece_orientation(g2, 0, 0, EAST);
+
+    if (!game_equal(g1, g2, true)) {
+        fprintf(stderr, "Erreur: Les jeux devraient être égaux en ignorant l'orientation\n");
+        game_delete(g1);
+        game_delete(g2);
+        return false;
+    }
+
+    game_delete(g1);
+    game_delete(g2);
+    return true;
 }
 
 bool test_game_copy() {

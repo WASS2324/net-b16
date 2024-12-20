@@ -5,6 +5,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "queue.h"
 
 struct game_s {
   direction **d;
@@ -12,6 +13,8 @@ struct game_s {
   bool wrapping ; 
   uint nb_rows;
   uint nb_cols;
+  queue *history;
+  queue *redo_history;
 };
 
 #endif

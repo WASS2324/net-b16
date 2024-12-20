@@ -131,6 +131,111 @@ bool test_game_is_wrapping() {
     return true;
 }
 
+bool test_wrapping() {
+    game g = game_new_empty_ext(3, 3, true);
+    uint next_i, next_j;
+    
+    // Test wrapping horizontal
+       game_get_ajacent_square(g, 0, 2, EAST, &next_i, &next_j);  // Corriger l'orthographe
+
+    if (next_j != 0) return false;
+    
+    // Test wrapping vertical
+        game_get_ajacent_square(g, 0, 2, EAST, &next_i, &next_j);  // Corriger l'orthographe
+
+    if (next_i != 0) return false;
+    
+    game_delete(g);
+    return true;
+}
+
+bool test_cross_piece() {
+    game g = game_new_empty_ext(3, 3, false);
+    game_set_piece_shape(g, 1, 1, CROSS);
+    
+    // Une pièce CROSS doit avoir des connexions dans toutes les directions
+    if (!game_has_half_edge(g, 1, 1, NORTH)) return false;
+    if (!game_has_half_edge(g, 1, 1, SOUTH)) return false;
+    if (!game_has_half_edge(g, 1, 1, EAST)) return false;
+    if (!game_has_half_edge(g, 1, 1, WEST)) return false;
+    
+    game_delete(g);
+    return true;
+}
+
+bool test_undo_redo() {
+    game g = game_new_empty_ext(3, 3, false);
+    game_set_piece_shape(g, 1, 1, SEGMENT);
+    
+    // Jouer un coup
+    game_play_move(g, 1, 1, 1);
+    direction dir1 = game_get_piece_orientation(g, 1, 1);
+    
+    // Annuler
+    game_undo(g);
+    direction dir2 = game_get_piece_orientation(g, 1, 1);
+    if (dir1 == dir2) return false;
+    
+    // Refaire
+    game_redo(g);
+    direction dir3 = game_get_piece_orientation(g, 1, 1);
+    if (dir3 != dir1) return false;
+    
+    game_delete(g);
+    return true;
+}
+
+bool test_rectangular_grid() {
+    uint rows = 3;
+    uint cols = 4;
+    game g = game_new_empty_ext(rows, cols, false);
+    
+    if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) {
+        game_delete(g);
+        return false;
+    }
+    
+    // Tester les limites de la grille
+    for (uint i = 0; i < rows; i++) {
+        for (uint j = 0; j < cols; j++) {
+            game_set_piece_shape(g, i, j, CROSS);
+            if (game_get_piece_shape(g, i, j) != CROSS) {
+                game_delete(g);
+                return false;
+            }
+        }
+    }
+    
+    game_delete(g);
+    return true;
+}
+
+bool test_history_clear() {
+    game g = game_new_empty_ext(3, 3, false);
+    
+    // Faire quelques mouvements
+    game_play_move(g, 0, 0, 1);
+    game_play_move(g, 1, 1, 1);
+    
+    // Annuler un mouvement
+    game_undo(g);
+    
+    // Faire un nouveau mouvement (doit vider l'historique redo)
+    game_play_move(g, 2, 2, 1);
+    
+    // Tenter un redo (ne devrait rien faire)
+    direction before = game_get_piece_orientation(g, 1, 1);
+    game_redo(g);
+    direction after = game_get_piece_orientation(g, 1, 1);
+    
+    if (before != after) {
+        game_delete(g);
+        return false;
+    }
+    
+    game_delete(g);
+    return true;
+}
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
@@ -151,6 +256,16 @@ int main(int argc, char *argv[]) {
         ok = test_game_nb_cols();
     }else if (strcmp("game_is_wrapping", argv[1]) == 0) {
         ok = test_game_is_wrapping();
+    } else if (strcmp("wrapping", argv[1]) == 0) {
+        ok = test_wrapping();
+    } else if (strcmp("cross_piece", argv[1]) == 0) {
+        ok = test_cross_piece();
+    } else if (strcmp("undo_redo", argv[1]) == 0) {
+        ok = test_undo_redo();
+    } else if (strcmp("rectangular_grid", argv[1]) == 0) {
+        ok = test_rectangular_grid();
+    } else if (strcmp("history_clear", argv[1]) == 0) {
+        ok = test_history_clear();
     } else {
         fprintf(stderr, "Erreur : Test \"%s\" introuvable.\n", argv[1]);
         return EXIT_FAILURE;

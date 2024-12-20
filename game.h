@@ -199,4 +199,18 @@ void game_reset_orientation(game g);
  */
 void game_shuffle_orientation(game g);
 
+/**
+ * @brief Undoes the last move.
+ * @param g the game
+ * @pre @p g must be a valid pointer toward a game structure.
+ **/
+void game_undo(game g);
+
+/**
+ * @brief Redoes the last undone move.
+ * @param g the game
+ * @pre @p g must be a valid pointer toward a game structure.
+ **/
+void game_redo(game g);
+
 #endif  // __GAME_H__

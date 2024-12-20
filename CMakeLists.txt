@@ -5,24 +5,28 @@ project(game_project)
 # Définir les répertoires d'inclusion
 include_directories(${CMAKE_SOURCE_DIR})
 
-# Créer la bibliothèque statique libg à partir des fichiers source game.c et game_aux.c , arnighd game_ext
-add_library(game game.c game_aux.c game_ext.c)
+# Ajouter la bibliothèque queue en premier
+add_library(queue STATIC queue.c)
 
-# Créer les exécutables et lier la bibliothèque libg
+# Créer la bibliothèque game et la lier avec queue
+add_library(game STATIC game.c game_aux.c game_ext.c)
+target_link_libraries(game PUBLIC queue)
+
+# Créer les exécutables
 add_executable(game_text game_text.c)
-target_link_libraries(game_text game )
+target_link_libraries(game_text game)
 
 add_executable(game_test_ankasdi game_test_ankasdi.c)
 target_link_libraries(game_test_ankasdi game)
 
 add_executable(game_test_whaddadou game_test_whaddadou.c)
-target_link_libraries(game_test_whaddadou game )
+target_link_libraries(game_test_whaddadou game)
 
 add_executable(game_test_lakacimi game_test_lakacimi.c)
-target_link_libraries(game_test_lakacimi game )
+target_link_libraries(game_test_lakacimi game)
 
 add_executable(game_test_ext game_test_ext.c)
-target_link_libraries(game_test_ext game )
+target_link_libraries(game_test_ext game)
 
 add_executable(game_test_empty_ext game_test_ext.c)
 target_link_libraries(game_test_empty_ext game)
