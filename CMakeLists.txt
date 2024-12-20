@@ -14,36 +14,47 @@ add_library(game STATIC
     game_aux.c 
     game_ext.c
 )
-target_link_libraries(game PUBLIC queue)
+target_link_libraries(game PRIVATE queue)
 
 # Exécutables et leurs liens
 add_executable(game_text game_text.c)
-target_link_libraries(game_text game)
+target_link_libraries(game_text game queue)
 
-# Ajouter l'exécutable game_test_ankasdi
 add_executable(game_test_ankasdi game_test_ankasdi.c)
-target_link_libraries(game_test_ankasdi game)
+target_link_libraries(game_test_ankasdi game queue)
 
 add_executable(game_test_whaddadou game_test_whaddadou.c)
-target_link_libraries(game_test_whaddadou game)
+target_link_libraries(game_test_whaddadou game queue)
 
 add_executable(game_test_lakacimi game_test_lakacimi.c)
-target_link_libraries(game_test_lakacimi game)
+target_link_libraries(game_test_lakacimi game queue)
 
 add_executable(game_test_ext game_test_ext.c)
-target_link_libraries(game_test_ext game)
+target_link_libraries(game_test_ext game queue)
 
 add_executable(game_test_empty_ext game_test_ext.c)
-target_link_libraries(game_test_empty_ext game)
+target_link_libraries(game_test_empty_ext game queue)
 
 add_executable(game_test_nb_cols game_test_ext.c)
-target_link_libraries(game_test_nb_cols game)
+target_link_libraries(game_test_nb_cols game queue)
 
 add_executable(game_test_nb_rows game_test_ext.c)
-target_link_libraries(game_test_nb_rows game)
+target_link_libraries(game_test_nb_rows game queue)
 
 add_executable(game_test_is_wrapping game_test_ext.c)
-target_link_libraries(game_test_is_wrapping game)
+target_link_libraries(game_test_is_wrapping game queue)
+
+# Si USEV2 est activé, ajouter game_test
+if(USEV2)
+    add_executable(game_test 
+        game_test.c 
+        game_examples.c 
+        game_test_v0.c 
+        game_test_v1.c 
+        game_test_v2.c
+    )
+    target_link_libraries(game_test game queue)
+endif()
 
 # Activer les tests
 enable_testing()
