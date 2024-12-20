@@ -15,7 +15,7 @@ int main(void) {
     while (!game_won(g)) {
         char v = '\0';
         printf(
-            "Entrez un caractère : h (aide), r (recommencer), q (quitter), c "
+            "Entrez un caractère : h (aide), q (quitter), c "
             "(horaire), a (anti-horaire), z (undo), y (redo) : ");
         scanf(" %c", &v);
         while (getchar() != '\n'); // Clear input buffer

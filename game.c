@@ -118,20 +118,34 @@ void game_delete(game g) {
     if (!g) {
         return; 
     }
-    for (uint i = 0; i < g->nb_rows; i++) {
-        free(g->d[i]);
-        free(g->s[i]);
+    if (g->d) {
+        for (uint i = 0; i < g->nb_rows; i++) {
+            if (g->d[i]) {
+                free(g->d[i]); 
+            }
+        }
+        free(g->d);
     }
-    free(g->d);
-    free(g->s);
+
+    if (g->s) {
+        for (uint i = 0; i < g->nb_rows; i++) {
+            if (g->s[i]) {
+                free(g->s[i]); 
+            }
+        }
+        free(g->s);
+    }
     if (g->history) {
         queue_free(g->history); 
     }
+
     if (g->redo_history) {
-        queue_free(g->redo_history);
+        queue_free(g->redo_history); 
     }
+
     free(g);
 }
+
 
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
