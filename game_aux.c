@@ -158,48 +158,64 @@ game game_default_solution(void) {
 }
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint* pi_next, uint* pj_next) {
-  if (g == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    exit(EXIT_FAILURE);
-  }
-  // Initialiser les nouvelles coordonnées à celles actuelles
-  uint new_i = i, new_j = j;
+                              uint* pi_next, uint* pj_next) {
+    // Vérification des préconditions
+    if (!g || i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
+        return false;  // Paramètres invalides
+    }
 
-  if (!g->wrapping)
-  {
-  // Calculer les nouvelles coordonnées en fonction de la direction
-  switch (d) {
-    case NORTH:
-      new_i = i - 1;
-      break;
-    case EAST:
-      new_j = j + 1;
-      break;
-    case SOUTH:
-      new_i = i + 1;
-      break;
-    case WEST:
-      new_j = j - 1;
-      break;
-    default:
-      fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-      return false;
-  }
+    // Initialiser les coordonnées adjacentes avec les valeurs actuelles
+    *pi_next = i;
+    *pj_next = j;
 
-  }
+    // Calcul des nouvelles coordonnées selon la direction
+    switch (d) {
+        case NORTH:
+            if (i > 0) {  // Si on peut monter
+                *pi_next = i - 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller en bas
+                *pi_next = g->nb_rows - 1;
+                return true;
+            }
+            break;
 
+        case EAST:
+            if (j < g->nb_cols - 1) {  // Si on peut aller à droite
+                *pj_next = j + 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller à gauche
+                *pj_next = 0;
+                return true;
+            }
+            break;
 
-  // Vérifier si les nouvelles coordonnées sont dans les limites
-  if (new_i >= g->nb_rows || new_j >= g->nb_cols) {
-    return false;  // Pas de case adjacente valide
-  }
+        case SOUTH:
+            if (i < g->nb_rows - 1) {  // Si on peut descendre
+                *pi_next = i + 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller en haut
+                *pi_next = 0;
+                return true;
+            }
+            break;
 
-  // Mettre à jour les pointeurs
-  if (pi_next != NULL) *pi_next = new_i;
-  if (pj_next != NULL) *pj_next = new_j;
+        case WEST:
+            if (j > 0) {  // Si on peut aller à gauche
+                *pj_next = j - 1;
+                return true;
+            } else if (g->wrapping) {  // Mode torique : aller à droite
+                *pj_next = g->nb_cols - 1;
+                return true;
+            }
+            break;
 
-  return true;  // Une case adjacente valide existe
+        default:
+            return false;  // Direction invalide
+    }
+
+    // Si aucune case adjacente valide n'a été trouvée
+    return false;
 }
 
 bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
