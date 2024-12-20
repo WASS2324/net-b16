@@ -32,79 +32,68 @@ void check_indices(cgame g, uint i, uint j) {
 
 
 game game_new(shape *shapes, direction *orientations) {
-  // Allouer la structure du jeu
-  game g = (game)malloc(sizeof(struct game_s));
-  if (g == NULL) {
-    fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
-    exit(EXIT_FAILURE);
-  }
-
-  // Initialiser les dimensions du jeu
-  uint nb_rows = 5;
-  uint nb_cols = 5;
-  g->nb_rows = nb_rows;
-  g->nb_cols = nb_cols;
-
-  // Allouer les matrices
-  g->d = (direction **)malloc(g->nb_rows * sizeof(direction *));
-  g->s = (shape **)malloc(g->nb_rows * sizeof(shape *));
-  if (g->d == NULL || g->s == NULL) {
-    fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
-    free(g);  // Libérer la structure principale
-    exit(EXIT_FAILURE);
-  }
-
-  for (uint i = 0; i < nb_rows; i++) {
-    g->d[i] = (direction *)malloc(g->nb_cols * sizeof(direction));
-    g->s[i] = (shape *)malloc(g->nb_cols * sizeof(shape));
-    if (g->d[i] == NULL || g->s[i] == NULL) {
-      fprintf(stderr,
-              "Error: Cannot allocate memory for row %u of the matrices\n", i);
-
-      // Libérer les ressources déjà allouées
-      for (uint k = 0; k < i; k++) {
-        free(g->d[k]);
-        free(g->s[k]);
-      }
-      free(g->d);
-      free(g->s);
-      free(g);
-      exit(EXIT_FAILURE);
+    // Allouer la structure du jeu
+    game g = (game)malloc(sizeof(struct game_s));
+    if (g == NULL) {
+        fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
+        return NULL;
     }
-  }
 
-  // Initialiser les matrices avec les données fournies ou des valeurs par
-  // défaut
-  for (uint i = 0; i < nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      uint index = i * g->nb_cols + j;
+    // Initialiser les dimensions du jeu
+    g->nb_rows = 5;
+    g->nb_cols = 5;
 
-      g->s[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
-      g->d[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+    // Allouer les matrices
+    g->d = (direction **)calloc(g->nb_rows, sizeof(direction *));
+    g->s = (shape **)calloc(g->nb_rows, sizeof(shape *));
+    if (g->d == NULL || g->s == NULL) {
+        fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
+        game_delete(g);  // Libérer toute la mémoire
+        return NULL;
     }
-  }
 
-  return g;
+    for (uint i = 0; i < g->nb_rows; i++) {
+        g->d[i] = (direction *)calloc(g->nb_cols, sizeof(direction));
+        g->s[i] = (shape *)calloc(g->nb_cols, sizeof(shape));
+        if (g->d[i] == NULL || g->s[i] == NULL) {
+            fprintf(stderr, "Error: Memory allocation failed at row %u\n", i);
+            game_delete(g);  // Libérer toute la mémoire
+            return NULL;
+        }
+    }
+
+    // Initialiser les matrices avec les données fournies ou des valeurs par défaut
+    for (uint i = 0; i < g->nb_rows; i++) {
+        for (uint j = 0; j < g->nb_cols; j++) {
+            uint index = i * g->nb_cols + j;
+            g->s[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+            g->d[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+        }
+    }
+
+    return g;
 }
 
 game game_new_empty(void) {
-  game g = game_new(NULL, NULL);
-  if (!g) return NULL;
+    // Créer un nouveau jeu avec des valeurs par défaut (vide)
+    game g = game_new(NULL, NULL);
+    if (!g) return NULL;
 
-  queue *q = queue_new();
-  g->history = q;
-  g->redo_history = q;
+    // Allouer des files pour l'historique et l'historique des redos
+    g->history = queue_new();
+    g->redo_history = queue_new();
 
-  if (!g->history || !g->redo_history) {
-    // En cas d'échec d'allocation
-    if (g->history) queue_free(g->history);
-    if (g->redo_history) queue_free(g->redo_history);
-    game_delete(g);
-    return NULL;
-  }
+    // Vérifier si l'allocation des files a échoué
+    if (!g->history || !g->redo_history) {
+        if (g->history) queue_free(g->history);
+        if (g->redo_history) queue_free(g->redo_history);
+        game_delete(g);
+        return NULL;
+    }
 
-  return g;
+    return g;
 }
+
 
 game game_copy(cgame g) {
   game new_game = game_new(NULL, NULL);
@@ -126,19 +115,24 @@ game game_copy(cgame g) {
 }
 
 void game_delete(game g) {
-  if (g == NULL) {
-    fprintf(stderr, "Error: NULL game pointer\n");
-    return;
-  }
-
-  for (int i = 0; i < g->nb_rows; i++) {
-    free(g->s[i]);
-    free(g->d[i]);
-  }
-  free(g->s);
-  free(g->d);
-  free(g);
+    if (!g) {
+        return; 
+    }
+    for (uint i = 0; i < g->nb_rows; i++) {
+        free(g->d[i]);
+        free(g->s[i]);
+    }
+    free(g->d);
+    free(g->s);
+    if (g->history) {
+        queue_free(g->history); 
+    }
+    if (g->redo_history) {
+        queue_free(g->redo_history);
+    }
+    free(g);
 }
+
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
