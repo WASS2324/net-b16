@@ -1,12 +1,12 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "queue.h"
 
 #define N 10
 
-int main(void)
-{
+int main(void) {
   assert(N > 3);
 
   // queue new
@@ -14,8 +14,7 @@ int main(void)
   queue *q = queue_new();
 
   // N push
-  for (int i = 0; i < N; i++)
-  {
+  for (int i = 0; i < N; i++) {
     printf("queue push head: %d \n", i);
     int *data = (int *)malloc(sizeof(int));
     assert(data);
@@ -37,8 +36,7 @@ int main(void)
   printf("queue length: %d\n", queue_length(q));
 
   // N-3 pop
-  for (int i = 0; i < N - 3; i++)
-  {
+  for (int i = 0; i < N - 3; i++) {
     int *data = (int *)queue_pop_tail(q);
     printf("queue pop tail: %d\n", *data);
     free(data);

@@ -217,7 +217,7 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
   // Vérification des pointeurs
   if (game == NULL) {
     fprintf(stderr, "ERREUR : POINTEUR INVALIDE\n");
-    return false; // Retourne false au lieu de terminer brutalement
+    return false;  // Retourne false au lieu de terminer brutalement
   }
 
   // Gestion du wrapping
@@ -254,7 +254,7 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
               dir == (piece_orientation + 3) % NB_DIRS);
     default:
       fprintf(stderr, "ERREUR : FORME INVALIDE\n");
-      return false; // Retourne false au lieu de terminer le programme
+      return false;  // Retourne false au lieu de terminer le programme
   }
 }
 
@@ -341,7 +341,7 @@ static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i, uint j) {
       uint i_next = i, j_next = j;
       switch (d) {
         case NORTH:
-          if (i > 0) i_next = i - 1; // Vérifier si on ne sort pas des limites
+          if (i > 0) i_next = i - 1;  // Vérifier si on ne sort pas des limites
           break;
         case EAST:
           if (j < g->nb_cols - 1) j_next = j + 1;
@@ -365,7 +365,6 @@ static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i, uint j) {
     }
   }
 }
-
 
 bool game_is_connected(cgame g) {
   if (g == NULL) {

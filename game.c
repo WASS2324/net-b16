@@ -21,79 +21,79 @@ void check_indices(cgame g, uint i, uint j) {
     fprintf(stderr, "Error: game object is NULL\n");
     exit(EXIT_FAILURE);
   }
-  
+
   if (i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr,
-            "Error: i (%u) or j (%u) is out of bounds (nb_rows = %u, nb_cols = %u)\n",
+            "Error: i (%u) or j (%u) is out of bounds (nb_rows = %u, nb_cols = "
+            "%u)\n",
             i, j, g->nb_rows, g->nb_cols);
     exit(EXIT_FAILURE);
   }
 }
 
-
 game game_new(shape *shapes, direction *orientations) {
-    // Allouer la structure du jeu
-    game g = (game)malloc(sizeof(struct game_s));
-    if (g == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
-        return NULL;
+  // Allouer la structure du jeu
+  game g = (game)malloc(sizeof(struct game_s));
+  if (g == NULL) {
+    fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
+    return NULL;
+  }
+
+  // Initialiser les dimensions du jeu
+  g->nb_rows = 5;
+  g->nb_cols = 5;
+
+  // Allouer les matrices
+  g->d = (direction **)calloc(g->nb_rows, sizeof(direction *));
+  g->s = (shape **)calloc(g->nb_rows, sizeof(shape *));
+  if (g->d == NULL || g->s == NULL) {
+    fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
+    game_delete(g);  // Libérer toute la mémoire
+    return NULL;
+  }
+
+  for (uint i = 0; i < g->nb_rows; i++) {
+    g->d[i] = (direction *)calloc(g->nb_cols, sizeof(direction));
+    g->s[i] = (shape *)calloc(g->nb_cols, sizeof(shape));
+    if (g->d[i] == NULL || g->s[i] == NULL) {
+      fprintf(stderr, "Error: Memory allocation failed at row %u\n", i);
+      game_delete(g);  // Libérer toute la mémoire
+      return NULL;
     }
+  }
 
-    // Initialiser les dimensions du jeu
-    g->nb_rows = 5;
-    g->nb_cols = 5;
-
-    // Allouer les matrices
-    g->d = (direction **)calloc(g->nb_rows, sizeof(direction *));
-    g->s = (shape **)calloc(g->nb_rows, sizeof(shape *));
-    if (g->d == NULL || g->s == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
-        game_delete(g);  // Libérer toute la mémoire
-        return NULL;
+  // Initialiser les matrices avec les données fournies ou des valeurs par
+  // défaut
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      uint index = i * g->nb_cols + j;
+      g->s[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+      g->d[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
     }
+  }
 
-    for (uint i = 0; i < g->nb_rows; i++) {
-        g->d[i] = (direction *)calloc(g->nb_cols, sizeof(direction));
-        g->s[i] = (shape *)calloc(g->nb_cols, sizeof(shape));
-        if (g->d[i] == NULL || g->s[i] == NULL) {
-            fprintf(stderr, "Error: Memory allocation failed at row %u\n", i);
-            game_delete(g);  // Libérer toute la mémoire
-            return NULL;
-        }
-    }
-
-    // Initialiser les matrices avec les données fournies ou des valeurs par défaut
-    for (uint i = 0; i < g->nb_rows; i++) {
-        for (uint j = 0; j < g->nb_cols; j++) {
-            uint index = i * g->nb_cols + j;
-            g->s[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
-            g->d[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
-        }
-    }
-
-    return g;
+  return g;
 }
 
 game game_new_empty(void) {
-    // Créer un nouveau jeu avec des valeurs par défaut (vide)
-    game g = game_new(NULL, NULL);
-    if (!g) return NULL;
+  // Créer un nouveau jeu avec des valeurs par défaut (vide)
+  game g = game_new(NULL, NULL);
+  if (!g) return NULL;
 
-    // Allouer des files pour l'historique et l'historique des redos
-    g->history = queue_new();
-    g->redo_history = queue_new();
+  // Allouer des files pour l'historique et l'historique des redos
+  g->history = queue_new();
+  g->redo_history = queue_new();
 
-    // Vérifier si l'allocation des files a échoué
-    if (!g->history || !g->redo_history) {
-        if (g->history) queue_free(g->history);
-        if (g->redo_history) queue_free(g->redo_history);
-        game_delete(g);
-        return NULL;
-    }
+  // Vérifier si l'allocation des files a échoué
+  if (!g->history || !g->redo_history) {
+    if (g->history) queue_free(g->history);
+    if (g->redo_history) queue_free(g->redo_history);
+    game_delete(g);
+    return NULL;
+  }
 
-    return g;
+  return g;
 }
-
 
 game game_copy(cgame g) {
   game new_game = game_new(NULL, NULL);
@@ -115,38 +115,36 @@ game game_copy(cgame g) {
 }
 
 void game_delete(game g) {
-    if (!g) {
-        return; 
+  if (!g) {
+    return;
+  }
+  if (g->d) {
+    for (uint i = 0; i < g->nb_rows; i++) {
+      if (g->d[i]) {
+        free(g->d[i]);
+      }
     }
-    if (g->d) {
-        for (uint i = 0; i < g->nb_rows; i++) {
-            if (g->d[i]) {
-                free(g->d[i]); 
-            }
-        }
-        free(g->d);
-    }
+    free(g->d);
+  }
 
-    if (g->s) {
-        for (uint i = 0; i < g->nb_rows; i++) {
-            if (g->s[i]) {
-                free(g->s[i]); 
-            }
-        }
-        free(g->s);
+  if (g->s) {
+    for (uint i = 0; i < g->nb_rows; i++) {
+      if (g->s[i]) {
+        free(g->s[i]);
+      }
     }
-    if (g->history) {
-        queue_free(g->history); 
-    }
+    free(g->s);
+  }
+  if (g->history) {
+    queue_free(g->history);
+  }
 
-    if (g->redo_history) {
-        queue_free(g->redo_history); 
-    }
+  if (g->redo_history) {
+    queue_free(g->redo_history);
+  }
 
-    free(g);
+  free(g);
 }
-
-
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
@@ -180,12 +178,12 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
   check_game_exists(g);
-  check_indices(g,i, j);
+  check_indices(g, i, j);
   return g->s[i][j];
 }
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
   check_game_exists(g);
-  check_indices(g,i, j);
+  check_indices(g, i, j);
   return g->d[i][j];
 }
 

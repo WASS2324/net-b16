@@ -10,7 +10,7 @@
 struct game_s {
   direction **d;
   shape **s;
-  bool wrapping ; 
+  bool wrapping;
   uint nb_rows;
   uint nb_cols;
   queue *history;

@@ -147,7 +147,9 @@ void queue_clear_full(queue *q, void (*destroy)(void *)) {
   element_t *e = q->head;
   while (e) {
     element_t *tmp = e;
-    if (destroy) destroy(e->data);
+    if (destroy) {
+      destroy(e->data);
+    }
     e = e->next;
     free(tmp);
   }
@@ -168,5 +170,9 @@ void queue_free_full(queue *q, void (*destroy)(void *)) {
   queue_clear_full(q, destroy);
   free(q);
 }
+
+/* *********************************************************** */
+
+void free_move_t(void *data) { free(data); }
 
 /* *********************************************************** */
