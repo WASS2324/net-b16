@@ -47,6 +47,10 @@ game game_default(void) {
   uint nb_cols =g->nb_cols;
   nb_rows =5;
   nb_cols =5;
+  if (nb_rows > 10 || nb_cols > 10) {
+    fprintf(stderr, "Erreur : Le nombre de lignes et de colonnes ne peut pas dépasser 10.\n");
+    exit(EXIT_FAILURE);
+  }
   if (g == NULL) {
     fprintf(stderr, "Erreur lors de la création du jeu vide.\n");
     exit(EXIT_FAILURE);
@@ -134,45 +138,39 @@ game game_default_solution(void) {
   return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint* pi_next, uint* pj_next) {
-  if (g == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    exit(EXIT_FAILURE);
-  }
+bool game_get_adjacent_square_ext(cgame g, uint i, uint j, direction d, uint* pi_next, uint* pj_next) {
+    if (g == NULL) {
+        fprintf(stderr, "ERROR: INVALID POINTER\n");
+        exit(EXIT_FAILURE);
+    }
 
-  // Initialiser les nouvelles coordonnées à celles actuelles
-  uint new_i = i, new_j = j;
+    // Initialiser les nouvelles coordonnées à celles actuelles
+    uint new_i = i, new_j = j;
 
-  // Calculer les nouvelles coordonnées en fonction de la direction
-  switch (d) {
-    case NORTH:
-      new_i = i - 1;
-      break;
-    case EAST:
-      new_j = j + 1;
-      break;
-    case SOUTH:
-      new_i = i + 1;
-      break;
-    case WEST:
-      new_j = j - 1;
-      break;
-    default:
-      fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-      return false;
-  }
+    // Calculer les nouvelles coordonnées en fonction de la direction
+    switch (d) {
+        case NORTH:
+            new_i = (i == 0) ? g->nb_rows - 1 : i - 1; // Si on est en haut, aller en bas
+            break;
+        case EAST:
+            new_j = (j == g->nb_cols - 1) ? 0 : j + 1; // Si on est à droite, aller à gauche
+            break;
+        case SOUTH:
+            new_i = (i == g->nb_rows - 1) ? 0 : i + 1; // Si on est en bas, aller en haut
+            break;
+        case WEST:
+            new_j = (j == 0) ? g->nb_cols - 1 : j - 1; // Si on est à gauche, aller à droite
+            break;
+        default:
+            fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+            return false;
+    }
 
-  // Vérifier si les nouvelles coordonnées sont dans les limites
-  if (new_i >= g->nb_rows || new_j >= g->nb_cols) {
-    return false;  // Pas de case adjacente valide
-  }
+    // Mettre à jour les pointeurs
+    if (pi_next != NULL) *pi_next = new_i;
+    if (pj_next != NULL) *pj_next = new_j;
 
-  // Mettre à jour les pointeurs
-  if (pi_next != NULL) *pi_next = new_i;
-  if (pj_next != NULL) *pj_next = new_j;
-
-  return true;  // Une case adjacente valide existe
+    return true;  // Une case adjacente valide existe
 }
 
 bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
