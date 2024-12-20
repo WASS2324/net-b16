@@ -15,6 +15,7 @@ void check_game_exists(cgame g) {
     fprintf(stderr, "Error: game does not exist\n");
     exit(EXIT_FAILURE);
   }
+
 }
 void check_indices(uint i, uint j) {
   game g;
@@ -101,6 +102,9 @@ game game_new_empty(void) {
 
 game game_copy(cgame g) {
   game new_game = game_new(NULL, NULL);
+  bool g1 = g->wrapping;
+  bool g2 =new_game->wrapping ;
+  g2=g1;
   uint nb_rows = g->nb_rows;
   uint nb_cols =g->nb_cols ;
   nb_rows =5 ;
@@ -175,6 +179,7 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 
 void game_play_move(game g, uint i, uint j, int nb_turns) {
     if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+    
     
     // Sauvegarder l'état actuel dans l'historique
     move_t *move = malloc(sizeof(move_t));
@@ -261,7 +266,8 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
     if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols) {
         return false;
     }
-
+    if (game1->wrapping !=game2->wrapping)
+    {return false ;}
     // Comparer chaque case
     for (uint i = 0; i < game1->nb_rows; i++) {
         for (uint j = 0; j < game1->nb_cols; j++) {

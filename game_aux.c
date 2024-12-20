@@ -14,31 +14,53 @@
 #include "game_struct.h"
 
 void game_print(cgame g) {
-  printf("  0 1 2 3 4\n");
-  printf("  -----------\n");
+  int max_size = 10;  
+  
+  printf("  ");
+  for (int j = 0; j < max_size; j++) {
+    printf("%d ", j);
+  }
+  printf("\n  ");
+  for (int j = 0; j < max_size; j++) {
+    printf("-");
+  }
+  printf("\n");
 
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
+  for (int i = 0; i < max_size; i++) {
     printf("%d|", i);
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      shape s = game_get_piece_shape(g, i, j);
-      direction d = game_get_piece_orientation(g, i, j);
+    for (int j = 0; j < max_size; j++) {
 
-      char symbol = ' ';
-      if (s == 1)
-        symbol = 'T';
-      else if (s == 2)
-        symbol = '>';
-      else if (s == 3)
-        symbol = 'v';
-      else if (s == 4)
-        symbol = '<';
+      if (i >= g->nb_rows || j >= g->nb_cols) {
+        printf("  ");  
+      } else {
+        shape s = game_get_piece_shape(g, i, j);
+        direction d = game_get_piece_orientation(g, i, j);
 
-      printf("%c ", symbol);
+        char symbol = ' ';
+        if (s == 1)
+          symbol = 'T';
+        else if (s == 2)
+          symbol = '>';
+        else if (s == 3)
+          symbol = 'v';
+        else if (s == 4)
+          symbol = '<';
+        else if (s == 5)  // Cross 
+          symbol = '+';
+
+        printf("%c ", symbol);
+      }
     }
     printf("|\n");
   }
-  printf("  -----------\n");
+
+  printf("  ");
+  for (int j = 0; j < max_size; j++) {
+    printf("-");
+  }
+  printf("\n");
 }
+
 
 game game_default(void) {
   // Créer un jeu vide
@@ -144,10 +166,11 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
-
   // Initialiser les nouvelles coordonnées à celles actuelles
   uint new_i = i, new_j = j;
 
+  if (!g->wrapping)
+  {
   // Calculer les nouvelles coordonnées en fonction de la direction
   switch (d) {
     case NORTH:
@@ -167,6 +190,9 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       return false;
   }
 
+  }
+
+
   // Vérifier si les nouvelles coordonnées sont dans les limites
   if (new_i >= g->nb_rows || new_j >= g->nb_cols) {
     return false;  // Pas de case adjacente valide
@@ -184,7 +210,14 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
-  if (row >= game->nb_rows || col >= game->nb_cols) {
+  
+  if (game->wrapping) {
+    row = (row + game->nb_rows) % game->nb_rows;
+    col = (col + game->nb_cols) % game->nb_cols;
+  }
+
+  // Vérification des limites si wrapping est désactivé
+  if (!game->wrapping && (row >= game->nb_rows || col >= game->nb_cols)) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
@@ -218,18 +251,26 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
-  if (row >= game->nb_rows|| col >= game->nb_rows) {
+  // Appliquer le wrapping si activé
+  if (game->wrapping) {
+    row = (row + game->nb_rows) % game->nb_rows;
+    col = (col + game->nb_cols) % game->nb_cols;
+  }
+
+  if (!game->wrapping && (row >= game->nb_rows || col >= game->nb_cols)) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
-  if (row == 0 && dir == NORTH) {
-    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
-    return NOEDGE;
-  }
-  if (row == game->nb_rows - 1 && dir == SOUTH) {
-    if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
-    return NOEDGE;
-  }
+
+  if (!game->wrapping) {
+    if (row == 0 && dir == NORTH) {
+      if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
+      return NOEDGE;
+    }
+    if (row == game->nb_rows - 1 && dir == SOUTH) {
+      if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
+      return NOEDGE;
+    }
   if (col == 0 && dir == WEST) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
@@ -238,6 +279,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     if (game_has_half_edge(game, row, col, dir)) return MISMATCH;
     return NOEDGE;
   }
+  
 
   uint adjacent_row = row, adjacent_col = col;
   direction opposite_dir = (dir + 2) % NB_DIRS;
@@ -272,7 +314,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
   } else {
     return NOEDGE;
   }
-}
+}}
 
 static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i,
                 uint j) {
@@ -318,7 +360,7 @@ bool game_is_connected(cgame g) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
-
+   g->wrapping ;
   bool visited[g->nb_rows][g->nb_cols];
   memset(visited, false, sizeof(visited));  // Initialise tout à false
 
@@ -359,6 +401,7 @@ bool game_is_well_paired(cgame g) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     return false;
   }
+  g->wrapping;
   uint var1 = 0;
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
