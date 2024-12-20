@@ -3,9 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game_struct.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_struct.h"
 
 bool test_dummy() { return true; }
 
@@ -23,7 +24,7 @@ bool test_game_set_piece_shape() {
   game g = game_default();
   assert(g != NULL);
 
-  for (uint i = 0; i < g -> nb_rows ; i++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       shape initial_shape = game_get_piece_shape(g, i, j);
       shape new_shape = (initial_shape + 1) % NB_SHAPES;
@@ -61,8 +62,8 @@ bool test_game_delete() {
 }
 
 shape *get_random_shape_tab(void) {
-  game g ;
-  shape *tab = malloc(g->nb_rows* g->nb_cols* sizeof(shape));
+  game g;
+  shape *tab = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
   if (tab == NULL) {
     return NULL;
   }
@@ -89,54 +90,54 @@ direction *get_random_dir_tab(void) {
 }
 
 bool test_game_equal() {
-    game g1 = game_new_empty();
-    game g2 = game_new_empty();
-    if (!g1 || !g2) {
-        fprintf(stderr, "Erreur: Échec de création des jeux\n");
-        return false;
-    }
+  game g1 = game_new_empty();
+  game g2 = game_new_empty();
+  if (!g1 || !g2) {
+    fprintf(stderr, "Erreur: Échec de création des jeux\n");
+    return false;
+  }
 
-    // Les jeux devraient être égaux initialement
-    if (!game_equal(g1, g2, false)) {
-        fprintf(stderr, "Erreur: Les jeux vides ne sont pas égaux\n");
-        game_delete(g1);
-        game_delete(g2);
-        return false;
-    }
-
-    // Modifier g2 et vérifier qu'ils ne sont plus égaux
-    game_set_piece_shape(g2, 0, 0, SEGMENT);
-    
-    // Déboguer l'état des deux jeux
-    fprintf(stderr, "g1(0,0) shape: %d, orientation: %d\n", 
-            game_get_piece_shape(g1, 0, 0),
-            game_get_piece_orientation(g1, 0, 0));
-    fprintf(stderr, "g2(0,0) shape: %d, orientation: %d\n", 
-            game_get_piece_shape(g2, 0, 0),
-            game_get_piece_orientation(g2, 0, 0));
-
-    if (game_equal(g1, g2, false)) {
-        fprintf(stderr, "Erreur: Les jeux sont égaux après modification\n");
-        game_delete(g1);
-        game_delete(g2);
-        return false;
-    }
-
-    // Test avec ignore_orientation
-    game_set_piece_shape(g1, 0, 0, SEGMENT);
-    game_set_piece_orientation(g1, 0, 0, NORTH);
-    game_set_piece_orientation(g2, 0, 0, EAST);
-
-    if (!game_equal(g1, g2, true)) {
-        fprintf(stderr, "Erreur: Les jeux devraient être égaux en ignorant l'orientation\n");
-        game_delete(g1);
-        game_delete(g2);
-        return false;
-    }
-
+  // Les jeux devraient être égaux initialement
+  if (!game_equal(g1, g2, false)) {
+    fprintf(stderr, "Erreur: Les jeux vides ne sont pas égaux\n");
     game_delete(g1);
     game_delete(g2);
-    return true;
+    return false;
+  }
+
+  // Modifier g2 et vérifier qu'ils ne sont plus égaux
+  game_set_piece_shape(g2, 0, 0, SEGMENT);
+
+  // Déboguer l'état des deux jeux
+  fprintf(stderr, "g1(0,0) shape: %d, orientation: %d\n",
+          game_get_piece_shape(g1, 0, 0), game_get_piece_orientation(g1, 0, 0));
+  fprintf(stderr, "g2(0,0) shape: %d, orientation: %d\n",
+          game_get_piece_shape(g2, 0, 0), game_get_piece_orientation(g2, 0, 0));
+
+  if (game_equal(g1, g2, false)) {
+    fprintf(stderr, "Erreur: Les jeux sont égaux après modification\n");
+    game_delete(g1);
+    game_delete(g2);
+    return false;
+  }
+
+  // Test avec ignore_orientation
+  game_set_piece_shape(g1, 0, 0, SEGMENT);
+  game_set_piece_orientation(g1, 0, 0, NORTH);
+  game_set_piece_orientation(g2, 0, 0, EAST);
+
+  if (!game_equal(g1, g2, true)) {
+    fprintf(
+        stderr,
+        "Erreur: Les jeux devraient être égaux en ignorant l'orientation\n");
+    game_delete(g1);
+    game_delete(g2);
+    return false;
+  }
+
+  game_delete(g1);
+  game_delete(g2);
+  return true;
 }
 
 bool test_game_copy() {
@@ -150,40 +151,40 @@ bool test_game_copy() {
 }
 
 bool test_game_new() {
-    // Créer un jeu vide
-    game g = game_new(NULL, NULL);
-    if (g == NULL) {
-        fprintf(stderr, "game is null!\n");
-        return false;
-    }
+  // Créer un jeu vide
+  game g = game_new(NULL, NULL);
+  if (g == NULL) {
+    fprintf(stderr, "game is null!\n");
+    return false;
+  }
 
-    // Vérifier que toutes les cases sont vides
-    for (uint i = 0; i < g->nb_rows; i++) {
-        for (uint j = 0; j < g->nb_cols; j++) {
-            if (game_get_piece_shape(g, i, j) != EMPTY) {
-                fprintf(stderr,
-                        "La fonction game_get_piece_shape a retourné un square "
-                        "alors qu'elle était censée être vide !\n");
-                game_delete(g);
-                return false;
-            }
-        }
-    }
-    game gg = game_default();
-    if (gg == NULL) {
-        fprintf(stderr, "game_default a échoué!\n");
+  // Vérifier que toutes les cases sont vides
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        fprintf(stderr,
+                "La fonction game_get_piece_shape a retourné un square "
+                "alors qu'elle était censée être vide !\n");
         game_delete(g);
         return false;
+      }
     }
-    if (game_equal(g, gg, true)) {
-        fprintf(stderr, "Les deux jeux ne devraient pas être égaux\n");
-        game_delete(g);
-        game_delete(gg);
-        return false;
-    }
+  }
+  game gg = game_default();
+  if (gg == NULL) {
+    fprintf(stderr, "game_default a échoué!\n");
+    game_delete(g);
+    return false;
+  }
+  if (game_equal(g, gg, true)) {
+    fprintf(stderr, "Les deux jeux ne devraient pas être égaux\n");
     game_delete(g);
     game_delete(gg);
-    return true;
+    return false;
+  }
+  game_delete(g);
+  game_delete(gg);
+  return true;
 }
 
 bool test_game_new_empty(void) {

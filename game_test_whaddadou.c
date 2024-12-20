@@ -38,66 +38,66 @@ bool test_game_shuffle_orientation() {
 }
 
 bool test_game_won() {
-    game g = game_new_empty();
-    if (!game_won(g)) {
-        game_delete(g);
-        return false;
-    }
+  game g = game_new_empty();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
 
-    game def = game_default();
-    game sol = game_default_solution();
-    if (game_won(def) || !game_won(sol)) {
-        game_delete(def);
-        game_delete(sol);
-        game_delete(g);
-        return false;
-    }
+  game def = game_default();
+  game sol = game_default_solution();
+  if (game_won(def) || !game_won(sol)) {
     game_delete(def);
     game_delete(sol);
-
-    game_set_piece_shape(g, 2, 2, CORNER);
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-
-    game_set_piece_shape(g, 2, 3, CORNER);
-    game_set_piece_orientation(g, 2, 3, WEST);
-    game_set_piece_shape(g, 1, 2, CORNER);
-    game_set_piece_orientation(g, 1, 2, EAST);
-    game_set_piece_shape(g, 1, 3, CORNER);
-    game_set_piece_orientation(g, 1, 3, SOUTH);
-
-    if (!game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-
-    game_set_piece_shape(g, 1, 3, TEE);
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-
-    game_set_piece_shape(g, 1, 3, CORNER);
-    game_set_piece_shape(g, 3, 0, SEGMENT);
-    game_set_piece_shape(g, 2, 0, ENDPOINT);
-
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-
-    game_set_piece_shape(g, 4, 0, ENDPOINT);
-    game_set_piece_orientation(g, 2, 0, SOUTH);
-
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-
     game_delete(g);
-    return true;
+    return false;
+  }
+  game_delete(def);
+  game_delete(sol);
+
+  game_set_piece_shape(g, 2, 2, CORNER);
+  if (game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+
+  game_set_piece_shape(g, 2, 3, CORNER);
+  game_set_piece_orientation(g, 2, 3, WEST);
+  game_set_piece_shape(g, 1, 2, CORNER);
+  game_set_piece_orientation(g, 1, 2, EAST);
+  game_set_piece_shape(g, 1, 3, CORNER);
+  game_set_piece_orientation(g, 1, 3, SOUTH);
+
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+
+  game_set_piece_shape(g, 1, 3, TEE);
+  if (game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+
+  game_set_piece_shape(g, 1, 3, CORNER);
+  game_set_piece_shape(g, 3, 0, SEGMENT);
+  game_set_piece_shape(g, 2, 0, ENDPOINT);
+
+  if (game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+
+  game_set_piece_shape(g, 4, 0, ENDPOINT);
+  game_set_piece_orientation(g, 2, 0, SOUTH);
+
+  if (game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+
+  game_delete(g);
+  return true;
 }
 
 bool test_game_reset_orientation() {
@@ -232,43 +232,43 @@ bool test_game_get_piece_shape() {
   return true;
 }
 bool test_game_play_move() {
-    game g = game_new_empty();
-    if (!g) {
-        fprintf(stderr, "Erreur: Échec de création du jeu\n");
-        return false;
-    }
+  game g = game_new_empty();
+  if (!g) {
+    fprintf(stderr, "Erreur: Échec de création du jeu\n");
+    return false;
+  }
 
-    // Test rotation simple
-    game_set_piece_shape(g, 1, 1, SEGMENT);
-    direction initial_dir = game_get_piece_orientation(g, 1, 1);
-    fprintf(stderr, "Direction initiale: %d\n", initial_dir);
-    
-    game_play_move(g, 1, 1, 1);  // Rotation de 90 degrés
-    
-    direction new_dir = game_get_piece_orientation(g, 1, 1);
-    fprintf(stderr, "Nouvelle direction: %d (attendue: %d)\n", 
-            new_dir, (initial_dir + 1) % 4);
-    
-    if (new_dir != ((initial_dir + 1) % 4)) {
-        fprintf(stderr, "Erreur: La rotation n'a pas donné le résultat attendu\n");
-        game_delete(g);
-        return false;
-    }
+  // Test rotation simple
+  game_set_piece_shape(g, 1, 1, SEGMENT);
+  direction initial_dir = game_get_piece_orientation(g, 1, 1);
+  fprintf(stderr, "Direction initiale: %d\n", initial_dir);
 
-    // Test undo
-    game_undo(g);
-    direction after_undo = game_get_piece_orientation(g, 1, 1);
-    fprintf(stderr, "Direction après undo: %d (attendue: %d)\n", 
-            after_undo, initial_dir);
-    
-    if (after_undo != initial_dir) {
-        fprintf(stderr, "Erreur: L'undo n'a pas restauré la direction initiale\n");
-        game_delete(g);
-        return false;
-    }
+  game_play_move(g, 1, 1, 1);  // Rotation de 90 degrés
 
+  direction new_dir = game_get_piece_orientation(g, 1, 1);
+  fprintf(stderr, "Nouvelle direction: %d (attendue: %d)\n", new_dir,
+          (initial_dir + 1) % 4);
+
+  if (new_dir != ((initial_dir + 1) % 4)) {
+    fprintf(stderr, "Erreur: La rotation n'a pas donné le résultat attendu\n");
     game_delete(g);
-    return true;
+    return false;
+  }
+
+  // Test undo
+  game_undo(g);
+  direction after_undo = game_get_piece_orientation(g, 1, 1);
+  fprintf(stderr, "Direction après undo: %d (attendue: %d)\n", after_undo,
+          initial_dir);
+
+  if (after_undo != initial_dir) {
+    fprintf(stderr, "Erreur: L'undo n'a pas restauré la direction initiale\n");
+    game_delete(g);
+    return false;
+  }
+
+  game_delete(g);
+  return true;
 }
 int main(int argc, char *argv[]) {
   // start test
