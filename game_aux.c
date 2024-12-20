@@ -271,7 +271,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
         col = (col + game->nb_cols) % game->nb_cols;
     }
 
-    // Vérification des limites si wrapping est désactivé
+    // Vérification des limites
     if (!game->wrapping && (row >= game->nb_rows || col >= game->nb_cols)) {
         fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
         exit(EXIT_FAILURE);
@@ -280,21 +280,11 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     // Calcul des coordonnées de la case adjacente
     uint adjacent_row = row, adjacent_col = col;
     switch (dir) {
-        case NORTH:
-            adjacent_row -= 1;
-            break;
-        case EAST:
-            adjacent_col += 1;
-            break;
-        case SOUTH:
-            adjacent_row += 1;
-            break;
-        case WEST:
-            adjacent_col -= 1;
-            break;
-        default:
-            fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-            exit(EXIT_FAILURE);
+        case NORTH: adjacent_row--; break;
+        case SOUTH: adjacent_row++; break;
+        case EAST:  adjacent_col++; break;
+        case WEST:  adjacent_col--; break;
+        default: fprintf(stderr, "ERROR: INVALID DIRECTION\n"); exit(EXIT_FAILURE);
     }
 
     // Vérification des limites pour la case adjacente
@@ -402,23 +392,10 @@ bool game_is_well_paired(cgame g) {
         return false;
     }
 
-    uint empty_count = 0;
     for (uint i = 0; i < g->nb_rows; i++) {
         for (uint j = 0; j < g->nb_cols; j++) {
-            if (game_get_piece_shape(g, i, j) == EMPTY) {
-                empty_count++;
-            }
-        }
-    }
+            if (game_get_piece_shape(g, i, j) == EMPTY) continue;
 
-    // Si toutes les cases sont vides, le jeu est bien apparié
-    if (empty_count == g->nb_rows * g->nb_cols) {
-        return true;
-    }
-
-    // Vérification des arêtes
-    for (uint i = 0; i < g->nb_rows; i++) {
-        for (uint j = 0; j < g->nb_cols; j++) {
             for (int d = 0; d < NB_DIRS; d++) {
                 if (game_check_edge(g, i, j, d) == MISMATCH) {
                     return false;
@@ -426,6 +403,5 @@ bool game_is_well_paired(cgame g) {
             }
         }
     }
-
     return true;
 }
