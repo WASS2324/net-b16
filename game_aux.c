@@ -214,11 +214,13 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
+  // Vérification des pointeurs
   if (game == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    exit(EXIT_FAILURE);
+    fprintf(stderr, "ERREUR : POINTEUR INVALIDE\n");
+    return false; // Retourne false au lieu de terminer brutalement
   }
 
+  // Gestion du wrapping
   if (game->wrapping) {
     row = (row + game->nb_rows) % game->nb_rows;
     col = (col + game->nb_cols) % game->nb_cols;
@@ -226,13 +228,15 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
 
   // Vérification des limites si wrapping est désactivé
   if (!game->wrapping && (row >= game->nb_rows || col >= game->nb_cols)) {
-    fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
-    exit(EXIT_FAILURE);
+    fprintf(stderr, "ERREUR : INDICE HORS LIMITE\n");
+    return false;
   }
 
+  // Récupération des informations sur la pièce
   shape piece_shape = game_get_piece_shape(game, row, col);
   direction piece_orientation = game_get_piece_orientation(game, row, col);
 
+  // Vérification des formes et des orientations
   switch (piece_shape) {
     case EMPTY:
       return false;
@@ -249,8 +253,8 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
               dir == (piece_orientation + 1) % NB_DIRS ||
               dir == (piece_orientation + 3) % NB_DIRS);
     default:
-      fprintf(stderr, "ERROR: INVALID SHAPE\n");
-      exit(EXIT_FAILURE);
+      fprintf(stderr, "ERREUR : FORME INVALIDE\n");
+      return false; // Retourne false au lieu de terminer le programme
   }
 }
 
@@ -326,42 +330,42 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
 }
 
 static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i, uint j) {
-  // Marque la case actuelle comme visitée
+  // Marquer la case actuelle comme visitée
   visited[i][j] = true;
 
-  // Parcourt toutes les directions
+  // Parcourir toutes les directions
   for (direction d = 0; d < NB_DIRS; d++) {
-    // Vérifie si une demi-arête existe dans cette direction
+    // Vérifier si une demi-arête existe dans cette direction
     if (game_has_half_edge(g, i, j, d)) {
-      // Calcul des coordonnées de la case adjacente
+      // Calculer les coordonnées de la case adjacente
       uint i_next = i, j_next = j;
       switch (d) {
         case NORTH:
-          i_next = i - 1;
+          if (i > 0) i_next = i - 1; // Vérifier si on ne sort pas des limites
           break;
         case EAST:
-          j_next = j + 1;
+          if (j < g->nb_cols - 1) j_next = j + 1;
           break;
         case SOUTH:
-          i_next = i + 1;
+          if (i < g->nb_rows - 1) i_next = i + 1;
           break;
         case WEST:
-          j_next = j - 1;
+          if (j > 0) j_next = j - 1;
           break;
         default:
-          fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+          fprintf(stderr, "ERREUR : DIRECTION INVALIDE dans dfs\n");
           exit(EXIT_FAILURE);
       }
 
-      // Vérifie si la case adjacente est valide et non encore visitée
-      if (i_next < g->nb_cols && j_next < g->nb_cols &&
-          !visited[i_next][j_next] &&
+      // Vérifier si la case adjacente est valide, non visitée et connectée
+      if (!visited[i_next][j_next] &&
           game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS)) {
         dfs(g, visited, i_next, j_next);
       }
     }
   }
 }
+
 
 bool game_is_connected(cgame g) {
   if (g == NULL) {
