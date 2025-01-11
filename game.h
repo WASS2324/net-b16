@@ -87,6 +87,11 @@ game game_new(shape* shapes, direction* orientations);
  **/
 game game_copy(cgame g);
 
+struct move_s {
+  uint i, j;
+  direction old, new;
+};
+typedef struct move_s move;
 /**
  * @brief Tests if two games are equal.
  * @param g1 the first game
