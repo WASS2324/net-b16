@@ -248,75 +248,26 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
 }
 
 
-edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
-  if (game == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
+edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+  if (i >= game_nb_rows(g) || j >= game_nb_cols(g)) {
+    fprintf(stderr, "Enter a valid game.\n");
     exit(EXIT_FAILURE);
   }
 
-  // Appliquer le wrapping si activé
-  if (game->wrapping) {
-    row = (row + game->nb_rows) % game->nb_rows;
-    col = (col + game->nb_cols) % game->nb_cols;
-  } else if (row >= game->nb_rows || col >= game->nb_cols) {
-    fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
-    exit(EXIT_FAILURE);
-  }
-
-  // Gestion des bords sans wrapping
-  if (!game->wrapping) {
-    if (row == 0 && dir == NORTH) {
-      return game_has_half_edge(game, row, col, dir) ? MISMATCH : NOEDGE;
-    }
-    if (row == game->nb_rows - 1 && dir == SOUTH) {
-      return game_has_half_edge(game, row, col, dir) ? MISMATCH : NOEDGE;
-    }
-    if (col == 0 && dir == WEST) {
-      return game_has_half_edge(game, row, col, dir) ? MISMATCH : NOEDGE;
-    }
-    if (col == game->nb_cols - 1 && dir == EAST) {
-      return game_has_half_edge(game, row, col, dir) ? MISMATCH : NOEDGE;
-    }
-  }
-
-  uint adjacent_row = row;
-  uint adjacent_col = col;
-
-  switch (dir) {
-    case NORTH:
-      adjacent_row = (row == 0 && game->wrapping) ? game->nb_rows - 1 : row - 1;
-      break;
-    case EAST:
-      adjacent_col = (col == game->nb_cols - 1 && game->wrapping) ? 0 : col + 1;
-      break;
-    case SOUTH:
-      adjacent_row = (row == game->nb_rows - 1 && game->wrapping) ? 0 : row + 1;
-      break;
-    case WEST:
-      adjacent_col = (col == 0 && game->wrapping) ? game->nb_cols - 1 : col - 1;
-      break;
-    default:
-      fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-      exit(EXIT_FAILURE);
-  }
-
-  if (!game->wrapping &&
-      (adjacent_row >= game->nb_rows || adjacent_col >= game->nb_cols)) {
-    return NOEDGE;
-  }
-
-  direction opposite_dir = (dir + 2) % NB_DIRS;
-  bool has_edge_current = game_has_half_edge(game, row, col, dir);
-  bool has_edge_adjacent =
-      game_has_half_edge(game, adjacent_row, adjacent_col, opposite_dir);
-
-  if (has_edge_current && has_edge_adjacent) {
-    return MATCH;
-  } else if (has_edge_current || has_edge_adjacent) {
+  uint pi_next = 0, pj_next = 0;
+  if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next) && game_has_half_edge(g, i, j, d)) {
     return MISMATCH;
-  } else {
+  }
+  if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next) && !game_has_half_edge(g, i, j, d)) {
     return NOEDGE;
   }
+  if (game_has_half_edge(g, i, j, d) && game_has_half_edge(g, pi_next, pj_next, (d + 2) % 4)) {
+    return MATCH;
+  }
+  if (game_has_half_edge(g, i, j, d) && !game_has_half_edge(g, pi_next, pj_next, (d + 2) % 4)) {
+    return MISMATCH;
+  }
+  return NOEDGE;
 }
 
 static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i, uint j) {
