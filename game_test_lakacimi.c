@@ -6,6 +6,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_moves.h"
 #include "game_struct.h"
 
 bool test_dummy() { return true; }
@@ -47,8 +48,8 @@ bool test_game_delete() {
   game g = game_default();
   assert(g != NULL);
   // Effectuez quelques opérations sur le jeu pour s'assurer qu'il est valide
-  game_set_piece_shape(g, 0, 0, SEGMENT);
-  assert(game_get_piece_shape(g, 0, 0) == SEGMENT);
+  game_set_piece_shape(g, 0, 0, CROSS);
+  assert(game_get_piece_shape(g, 0, 0) == CROSS);
   game_delete(g);
   // Après la suppression, g est un pointeur invalide.
   g = NULL;
@@ -62,7 +63,7 @@ bool test_game_delete() {
 }
 
 shape *get_random_shape_tab(void) {
-  game g;
+  game g = game_default();
   shape *tab = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
   if (tab == NULL) {
     return NULL;
@@ -72,11 +73,12 @@ shape *get_random_shape_tab(void) {
     tab[i] = rand() % NB_SHAPES;
   }
 
+  game_delete(g);
   return tab;
 }
 
 direction *get_random_dir_tab(void) {
-  game g;
+  game g = game_default();
   direction *tab = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
   if (tab == NULL) {
     return NULL;
@@ -86,6 +88,7 @@ direction *get_random_dir_tab(void) {
     tab[i] = rand() % NB_DIRS;
   }
 
+  game_delete(g);
   return tab;
 }
 
@@ -106,7 +109,7 @@ bool test_game_equal() {
   }
 
   // Modifier g2 et vérifier qu'ils ne sont plus égaux
-  game_set_piece_shape(g2, 0, 0, SEGMENT);
+  game_set_piece_shape(g2, 0, 0, CROSS);
 
   // Déboguer l'état des deux jeux
   fprintf(stderr, "g1(0,0) shape: %d, orientation: %d\n",
@@ -122,7 +125,7 @@ bool test_game_equal() {
   }
 
   // Test avec ignore_orientation
-  game_set_piece_shape(g1, 0, 0, SEGMENT);
+  game_set_piece_shape(g1, 0, 0, CROSS);
   game_set_piece_orientation(g1, 0, 0, NORTH);
   game_set_piece_orientation(g2, 0, 0, EAST);
 
@@ -241,10 +244,12 @@ bool test_game_new_empty(void) {
   // Retourne le résultat combiné des tests
   return test1 && test2;
 }
+
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage : %s <testname>\n", argv[0]);
   exit(EXIT_FAILURE);
 }
+
 int main(int argc, char *argv[]) {
   if (argc == 1) usage(argc, argv);  // Passez argc et argv ici
 
@@ -256,6 +261,7 @@ int main(int argc, char *argv[]) {
   } else if (strcmp("test_game_set_piece_orientation", argv[1]) == 0) {
     res = test_game_set_piece_orientation();
   } else if (strcmp("test_game_set_piece_shape", argv[1]) == 0) {
+    res = test_game_set_piece_shape();
     res = test_game_set_piece_shape();
   } else if (strcmp("test_game_new", argv[1]) == 0) {
     res = test_game_new();
@@ -274,7 +280,6 @@ int main(int argc, char *argv[]) {
 
   if (res) {
     printf("Test \"%s\" terminé : SUCCES\n", argv[1]);
-
     return EXIT_SUCCESS;
   } else {
     fprintf(stderr, "Test \"%s\" terminé : ECHEC\n", argv[1]);

@@ -4,6 +4,8 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include "game_moves.h"
 #include "game_struct.h"
 
 bool default_check(game g) {
@@ -58,6 +60,7 @@ bool default_check(game g) {
          game_get_piece_shape(g, 4, 4) == 1 &&
          game_get_piece_orientation(g, 4, 4) == SOUTH;
 }
+
 bool game_test_out_of_range(cgame g, int i, int j) {
   if (i < 0 || i >= g->nb_rows || j < 0 || j >= g->nb_cols) {
     return true;
@@ -149,6 +152,7 @@ int test_game_has_half_edge() {
   }
   return res;
 }
+
 int test_game_default() {
   int result = EXIT_SUCCESS;
 
@@ -186,6 +190,7 @@ int test_game_default() {
 
 // Test dummy simple
 int test_dummy() { return EXIT_SUCCESS; }
+
 int test_game_default_solution() {
   int resultat = EXIT_SUCCESS;
   game test = game_default_solution();
@@ -238,7 +243,7 @@ bool test_game_is_well_paired() {
   game g1 = game_new_empty();
   game g2 = game_default();
 
-  // verifier que la fonction renvoie vrai pour la sollution
+  // verifier que la fonction renvoie vrai pour la solution
 
   if (!game_is_well_paired(g)) {
     fprintf(stderr, "test échoué pour default solution");
@@ -259,8 +264,8 @@ bool test_game_is_well_paired() {
     return false;
   }
 
-  for (int i = 0; i < NB_DIRS; i++) {
-    for (int j = 0; j < NB_DIRS; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       shape actual_shape = game_get_piece_shape(g, i, j);
       game_set_piece_shape(g, i, j, EMPTY);
       if (game_is_well_paired(g)) {
@@ -311,6 +316,16 @@ bool test_game_is_well_paired() {
           return false;
         }
       }
+      if (actual_shape == CROSS) {
+        game_set_piece_shape(g, i, j, SEGMENT);
+        if (game_is_well_paired(g)) {
+          fprintf(stderr, "ERREUR avec SEGMENT pour CROSS");
+          game_delete(g);
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
+      }
       game_set_piece_shape(g, i, j, actual_shape);
     }
   }
@@ -320,6 +335,7 @@ bool test_game_is_well_paired() {
   game_delete(g2);
   return true;
 }
+
 int test_game_check_edge() {
   game g = game_default_solution();
   edge_status x = game_check_edge(g, 0, 0, EAST);
@@ -343,6 +359,7 @@ int test_get_adjacent_square() {
   game_delete(g);
   return (test1 && test2 && test3 && test4) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
+
 int main(int argc, char *argv[]) {
   // Vérifie que l'utilisateur a bien passé un argument
   if (argc != 2) {
