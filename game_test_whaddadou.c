@@ -43,9 +43,11 @@ bool test_game_won() {
     game_delete(g);
     return false;
   }
-  game g2 = game_new_empty_ext();
-  if (!game_won(g)) {
-    game_delete(g);
+  uint rows=4;
+  uint cols=4;
+  game g2 = game_new_empty_ext(rows,cols, true);
+  if (!game_won(g2)) {
+    game_delete(g2);
     return false;
   }
 
