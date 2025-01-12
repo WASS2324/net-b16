@@ -9,6 +9,19 @@
 #include "game_ext.h"
 #include "game_struct.h"
 
+bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) {
+  if (g == NULL) return false;
+  if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) return false;
+  if (game_is_wrapping(g) != wrapping) return false;
+  if (shapes != NULL) {
+    for (uint i = 0; i < rows; i++) {
+      for (uint j = 0; j < cols; j++) {
+        if (game_get_piece_shape(g, i, j) != shapes[i * cols + j]) return false;
+      }
+    }
+  }
+  return true;
+}
 bool test_game_new_ext() {
   uint rows = 3, cols = 3;
   shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
