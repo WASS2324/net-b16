@@ -23,6 +23,7 @@ bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) 
   return true;
 }
 bool test_game_new_ext() {
+  // Cas nominal
   uint rows = 3, cols = 3;
   shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
   direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
@@ -32,7 +33,7 @@ bool test_game_new_ext() {
     return false;
   }
 
-  // Vérification des dimensions
+  // Dimensions
   if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) {
     fprintf(stderr, "Erreur : Dimensions incorrectes (%u, %u).\n",
             game_nb_rows(g), game_nb_cols(g));
@@ -40,7 +41,7 @@ bool test_game_new_ext() {
     return false;
   }
 
-  // Vérification des valeurs par défaut
+  // Valeurs par défaut
   for (uint i = 0; i < rows; i++) {
     for (uint j = 0; j < cols; j++) {
       if (game_get_piece_shape(g, i, j) != shapes[i * cols + j] || 
@@ -54,8 +55,18 @@ bool test_game_new_ext() {
   }
 
   game_delete(g);
+
+  // Cas dimensions invalides
+  g = game_new_ext(0, 0, shapes, orientations, true);
+  if (g != NULL) {
+    fprintf(stderr, "Erreur : game_new_ext devrait retourner NULL pour dimensions invalides.\n");
+    game_delete(g);
+    return false;
+  }
+
   return true;
 }
+
 // Test pour la fonction game_new_empty_ext
 bool test_game_new_empty_ext() {
   uint rows = 3, cols = 3;
@@ -65,7 +76,7 @@ bool test_game_new_empty_ext() {
     return false;
   }
 
-  // Vérification des dimensions
+  // Dimensions
   if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) {
     fprintf(stderr, "Erreur : Dimensions incorrectes (%u, %u).\n",
             game_nb_rows(g), game_nb_cols(g));
@@ -73,7 +84,7 @@ bool test_game_new_empty_ext() {
     return false;
   }
 
-  // Vérification des valeurs par défaut
+  // Valeurs par défaut
   for (uint i = 0; i < rows; i++) {
     for (uint j = 0; j < cols; j++) {
       if (g->d[i][j] != NORTH || g->s[i][j] != EMPTY) {
@@ -88,6 +99,7 @@ bool test_game_new_empty_ext() {
   game_delete(g);
   return true;
 }
+
 int test_new_empty_ext(void) {
   game g0 = game_new_empty_ext(4, 4, false);
   bool test0 = check_game_ext(g0, 4, 4, NULL, false);
@@ -156,13 +168,21 @@ bool test_wrapping() {
   game g = game_new_empty_ext(3, 3, true);
   uint next_i, next_j;
 
-  // Test wrapping horizontal
+  // Wrapping horizontal
   game_get_ajacent_square(g, 0, 2, EAST, &next_i, &next_j);
-  if (next_j != 0) return false;
+  if (next_j != 0) {
+    fprintf(stderr, "Erreur : Wrapping horizontal incorrect.\n");
+    game_delete(g);
+    return false;
+  }
 
-  // Test wrapping vertical
+  // Wrapping vertical
   game_get_ajacent_square(g, 2, 0, SOUTH, &next_i, &next_j);
-  if (next_i != 0) return false;
+  if (next_i != 0) {
+    fprintf(stderr, "Erreur : Wrapping vertical incorrect.\n");
+    game_delete(g);
+    return false;
+  }
 
   game_delete(g);
   return true;
@@ -186,19 +206,27 @@ bool test_undo_redo() {
   game g = game_new_empty_ext(3, 3, false);
   game_set_piece_shape(g, 1, 1, SEGMENT);
 
-  // Jouer un coup
+  // Coup
   game_play_move(g, 1, 1, 1);
   direction dir1 = game_get_piece_orientation(g, 1, 1);
 
   // Annuler
   game_undo(g);
   direction dir2 = game_get_piece_orientation(g, 1, 1);
-  if (dir1 == dir2) return false;
+  if (dir1 == dir2) {
+    fprintf(stderr, "Erreur : Annulation incorrecte.\n");
+    game_delete(g);
+    return false;
+  }
 
   // Refaire
   game_redo(g);
   direction dir3 = game_get_piece_orientation(g, 1, 1);
-  if (dir3 != dir1) return false;
+  if (dir3 != dir1) {
+    fprintf(stderr, "Erreur : Refaire incorrect.\n");
+    game_delete(g);
+    return false;
+  }
 
   game_delete(g);
   return true;
