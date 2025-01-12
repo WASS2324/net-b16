@@ -5,11 +5,8 @@
  * @copyright University of Bordeaux. All rights reserved, 2024.
  **/
 
-
 #ifndef __GAME_EXT_H__
 #define __GAME_EXT_H__
-
-
 
 #include <stdbool.h>
 
