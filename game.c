@@ -96,23 +96,23 @@ game game_new_empty(void) {
 }
 
 game game_copy(cgame g) {
-  game new_game = game_new(NULL, NULL);
-  bool g1 = g->wrapping;
-  bool g2 = new_game->wrapping;
-  g2 = g1;
-  uint nb_rows = g->nb_rows;
-  uint nb_cols = g->nb_cols;
-  nb_rows = 5;
-  nb_cols = 5;
-  for (int i = 0; i < nb_rows; i++) {
-    for (int j = 0; j < nb_cols; j++) {
-      new_game->s[i][j] = g->s[i][j];
-      new_game->d[i][j] = g->d[i][j];
+  check_game_exists(g);
+
+  // Créer un nouveau jeu avec les mêmes dimensions et options
+  game gg = game_new_ext(g->nb_rows, g->nb_cols, g->wrapping);
+  if (!gg) return NULL;
+
+  // Copier les formes et les orientations
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      gg->s[i][j] = g->s[i][j];
+      gg->d[i][j] = g->d[i][j];
     }
   }
 
-  return new_game;
+  return gg;
 }
+
 
 void game_delete(game g) {
   if (!g) {

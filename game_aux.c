@@ -279,7 +279,6 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     }
   }
 
-  // Calculer les coordonnées de la case adjacente
   uint adjacent_row = row;
   uint adjacent_col = col;
 
@@ -301,7 +300,6 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
       exit(EXIT_FAILURE);
   }
 
-  // Vérifier si la case adjacente est hors des limites sans wrapping
   if (!game->wrapping &&
       (adjacent_row >= game->nb_rows || adjacent_col >= game->nb_cols)) {
     return NOEDGE;
