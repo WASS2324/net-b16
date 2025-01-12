@@ -300,3 +300,4 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
 
 
 
+

@@ -1,4 +1,3 @@
-#include "game_ext.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -91,3 +90,4 @@ bool game_is_wrapping(cgame g) {
   }
   return g->wrapping;
 }
+

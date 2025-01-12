@@ -1,8 +1,3 @@
-#include "game.h"
-#include "queue.h"
-
-
-
 #include "game_aux.h"
 
 #include <assert.h>
@@ -15,116 +10,6 @@
 #include "game_aux.h"
 #include "game_struct.h"
 #include "queue.h"
-
-void _stack_push_move(queue* q, move m)
-{
-  assert(q);
-  move* pm = malloc(sizeof(move));
-  assert(pm);
-  *pm = m;
-  queue_push_head(q, pm);
-}
-
-/* ************************************************************************** */
-
-game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping);
-void game_update_flags(game g);
-move _stack_pop_move(queue* q)
-{
-  assert(q);
-  move* pm = queue_pop_head(q);
-  assert(pm);
-  move m = *pm;
-  free(pm);
-  return m;
-}
-
-/* ************************************************************************** */
-
-bool _stack_is_empty(queue* q)
-{
-  assert(q);
-  return queue_is_empty(q);
-}
-
-/* ************************************************************************** */
-
-void _stack_clear(queue* q)
-{
-  assert(q);
-  queue_clear_full(q, free);
-  assert(queue_is_empty(q));
-}
-/* ************************************************************************** */
-
-game game_new_ext(uint nb_rows, uint nb_cols, direction* direction, bool wrapping) {
-  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  assert(g);
-  // set squares
-  for (uint i = 0; i < g->nb_rows; i++)
-    for (uint j = 0; j < g->nb_cols; j++) {
-      shape s = direction[i * nb_cols + j];
-      g->s[i][j] = s;
-    }
-  return g;
-}
-
-/* ************************************************************************** */
-
-game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
-  game g = (game)malloc(sizeof(struct game_s));
-  assert(g);
-  g->nb_rows = nb_rows;
-  g->nb_cols = nb_cols;
-  g->wrapping = wrapping;
-  g->s = (shape**)malloc(g->nb_rows * sizeof(shape*));
-  assert(g->s);
-  for (uint i = 0; i < g->nb_rows; i++) {
-    g->s[i] = (shape*)calloc(g->nb_cols, sizeof(shape));
-    assert(g->s[i]);
-  }
-
-  // initialize history
-  g->history = queue_new();
-  assert(g->history);
-  g->redo_history = queue_new();
-  assert(g->redo_history);
-  return g;
-}
-
-/* ************************************************************************** */
-
-uint game_nb_rows(cgame g) { return g->nb_rows; }
-
-/* ************************************************************************** */
-
-uint game_nb_cols(cgame g) { return g->nb_cols; }
-
-/* ************************************************************************** */
-
-bool game_is_wrapping(cgame g) { return g->wrapping; }
-
-/* ************************************************************************** */
-
-void game_undo(game g) {
-  assert(g);
-  if (_stack_is_empty(g->history)) return;
-  move m = _stack_pop_move(g->history);
-  g->s[m.i][m.j] = m.old;
-  _stack_push_move(g->redo_history, m);
-}
-
-/* ************************************************************************** */
-
-void game_redo(game g) {
-  assert(g);
-  if (_stack_is_empty(g->redo_history)) return;
-  move m = _stack_pop_move(g->redo_history);
-  g->s[m.i][m.j] = m.new;
-  _stack_push_move(g->history, m);
-}
-
-/* ************************************************************************** */
 
 void game_print(cgame g) {
   int max_size = 10;
@@ -443,6 +328,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     return NOEDGE;
   }
 }
+
 static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i, uint j) {
   // Marquer la case actuelle comme visitée
   visited[i][j] = true;
