@@ -4,15 +4,12 @@
  * @details See @ref index for further details.
  * @copyright University of Bordeaux. All rights reserved, 2024.
  **/
-typedef struct {
-  uint row;
-  uint col;
-  direction old_dir;  // Direction avant le mouvement
-  int nb_turns;       // Nombre de rotations effectuées
-} move_t;
+
 
 #ifndef __GAME_EXT_H__
 #define __GAME_EXT_H__
+
+
 
 #include <stdbool.h>
 

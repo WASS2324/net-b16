@@ -4,11 +4,12 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "game_aux.h"
 #include "game_aux.h"
 #include "game_moves.h"
 #include "game_struct.h"
 #include "queue.h"
+#include "game_ext.h"
 
 void check_game_exists(cgame g) {
   if (g == NULL) {
@@ -96,11 +97,17 @@ game game_new_empty(void) {
 }
 
 game game_copy(cgame g) {
-  check_game_exists(g);
+if (!g){
+  fprintf(stderr,"Le jeu n'existe pas");
+  exit(EXIT_FAILURE);
+}
+
 
   // Créer un nouveau jeu avec les mêmes dimensions et options
-  game gg = game_new_ext(g->nb_rows, g->nb_cols, g->wrapping);
-  if (!gg) return NULL;
+  game gg = game_new_ext(g->nb_rows, g->nb_cols,NULL,NULL, g->wrapping);
+  if (!gg) {
+    fprintf(stderr,"La création du jeu copie a échouée");
+    exit(EXIT_FAILURE) ;}
 
   // Copier les formes et les orientations
   for (uint i = 0; i < g->nb_rows; i++) {
@@ -109,8 +116,6 @@ game game_copy(cgame g) {
       gg->d[i][j] = g->d[i][j];
     }
   }
-  // check if game is wrapping
-  gg->wrapping = g->wrapping;
 
   return gg;
 }

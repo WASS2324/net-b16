@@ -1,19 +1,14 @@
-
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "game_ext.h"
+#include "game_moves.h"
 #include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
 
 // Structure pour stocker un mouvement
-typedef struct {
-  uint row;
-  uint col;
-  direction old_dir;  // Direction avant le mouvement
-  int nb_turns;       // Nombre de rotations effectuées
-} move_t;
+
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
@@ -33,10 +28,15 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 
   // Allocation des matrices
   g->d = (direction **)malloc(nb_rows * sizeof(direction *));
+  if (g->d == NULL) {
+    free(g->d);
+    free(g);
+    return NULL;
+  }
+
   g->s = (shape **)malloc(nb_rows * sizeof(shape *));
-  if (g->d == NULL || g->s == NULL) {
-    if (g->d) free(g->d);
-    if (g->s) free(g->s);
+  if (g->s == NULL) {
+    free(g->d);
     free(g);
     return NULL;
   }
@@ -44,6 +44,17 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   // Allocation et initialisation des lignes
   for (uint i = 0; i < nb_rows; i++) {
     g->d[i] = (direction *)malloc(nb_cols * sizeof(direction));
+    if (g->d[i] == NULL) {
+      // Libération de la mémoire déjà allouée
+      for (uint j = 0; j < i; j++) {
+      free(g->d[j]);
+      free(g->s[j]);
+      }
+      free(g->d);
+      free(g->s);
+      free(g);
+      return NULL;
+    }
     g->s[i] = (shape *)malloc(nb_cols * sizeof(shape));
     if (g->d[i] == NULL || g->s[i] == NULL) {
       // Libération de la mémoire déjà allouée
@@ -66,8 +77,13 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 
   // Initialisation des files pour undo/redo
   g->history = queue_new();
+  if (g->history == NULL) {
+    game_delete(g);
+    return NULL;
+  }
+
   g->redo_history = queue_new();
-  if (!g->history || !g->redo_history) {
+  if (g->redo_history == NULL) {
     game_delete(g);
     return NULL;
   }
@@ -90,4 +106,5 @@ bool game_is_wrapping(cgame g) {
   }
   return g->wrapping;
 }
+
 

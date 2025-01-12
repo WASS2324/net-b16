@@ -142,10 +142,28 @@ bool test_game_equal() {
 
 bool test_game_copy() {
   game g = game_default();
-  assert(g != NULL);
+  if (g == NULL) {
+    fprintf(stderr, "Erreur: game_default() a retourné NULL\n");
+    return false;
+  }
+  printf("Jeu original créé avec succès\n");
+
   game g1 = game_copy(g);
-  assert(g1 != NULL);
+  if (g1 == NULL) {
+    fprintf(stderr, "Erreur: game_copy() a retourné NULL\n");
+    game_delete(g);
+    return false;
+  }
+  printf("Copie du jeu créée avec succès\n");
+
   bool equal = game_equal(g, g1, false);
+  if (!equal) {
+    fprintf(stderr, "Erreur: Les jeux ne sont pas égaux après la copie\n");
+  } else {
+    printf("Les jeux sont égaux après la copie\n");
+  }
+
+  game_delete(g);
   game_delete(g1);
   return equal;
 }
