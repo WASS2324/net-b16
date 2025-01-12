@@ -10,62 +10,6 @@
 #include "game_moves.h"
 #include "game_struct.h"
 
-bool check_default(game g) {
-  return game_get_piece_shape(g, 0, 0) == 3 &&
-         game_get_piece_orientation(g, 0, 0) == WEST &&
-         game_get_piece_shape(g, 0, 1) == 1 &&
-         game_get_piece_orientation(g, 0, 1) == NORTH &&
-         game_get_piece_shape(g, 0, 2) == 1 &&
-         game_get_piece_orientation(g, 0, 2) == WEST &&
-         game_get_piece_shape(g, 0, 3) == 3 &&
-         game_get_piece_orientation(g, 0, 3) == NORTH &&
-         game_get_piece_shape(g, 0, 4) == 1 &&
-         game_get_piece_orientation(g, 0, 4) == SOUTH &&
-         game_get_piece_shape(g, 1, 0) == 4 &&
-         game_get_piece_orientation(g, 1, 0) == SOUTH &&
-         game_get_piece_shape(g, 1, 1) == 4 &&
-         game_get_piece_orientation(g, 1, 1) == WEST &&
-         game_get_piece_shape(g, 1, 2) == 4 &&
-         game_get_piece_orientation(g, 1, 2) == NORTH &&
-         game_get_piece_shape(g, 1, 3) == 4 &&
-         game_get_piece_orientation(g, 1, 3) == EAST &&
-         game_get_piece_shape(g, 1, 4) == 4 &&
-         game_get_piece_orientation(g, 1, 4) == EAST &&
-         game_get_piece_shape(g, 2, 0) == 1 &&
-         game_get_piece_orientation(g, 2, 0) == EAST &&
-         game_get_piece_shape(g, 2, 1) == 1 &&
-         game_get_piece_orientation(g, 2, 1) == NORTH &&
-         game_get_piece_shape(g, 2, 2) == 4 &&
-         game_get_piece_orientation(g, 2, 2) == WEST &&
-         game_get_piece_shape(g, 2, 3) == 1 &&
-         game_get_piece_orientation(g, 2, 3) == WEST &&
-         game_get_piece_shape(g, 2, 4) == 2 &&
-         game_get_piece_orientation(g, 2, 4) == EAST &&
-         game_get_piece_shape(g, 3, 0) == 1 &&
-         game_get_piece_orientation(g, 3, 0) == SOUTH &&
-         game_get_piece_shape(g, 3, 1) == 4 &&
-         game_get_piece_orientation(g, 3, 1) == SOUTH &&
-         game_get_piece_shape(g, 3, 2) == 4 &&
-         game_get_piece_orientation(g, 3, 2) == NORTH &&
-         game_get_piece_shape(g, 3, 3) == 3 &&
-         game_get_piece_orientation(g, 3, 3) == WEST &&
-         game_get_piece_shape(g, 3, 4) == 2 &&
-         game_get_piece_orientation(g, 3, 4) == NORTH &&
-         game_get_piece_shape(g, 4, 0) == 1 &&
-         game_get_piece_orientation(g, 4, 0) == EAST &&
-         game_get_piece_shape(g, 4, 1) == 4 &&
-         game_get_piece_orientation(g, 4, 1) == WEST &&
-         game_get_piece_shape(g, 4, 2) == 1 &&
-         game_get_piece_orientation(g, 4, 2) == SOUTH &&
-         game_get_piece_shape(g, 4, 3) == 1 &&
-         game_get_piece_orientation(g, 4, 3) == EAST &&
-         game_get_piece_shape(g, 4, 4) == 1 &&
-         game_get_piece_orientation(g, 4, 4) == SOUTH;
-}
-
-
-
-
 bool check_game_ext(game g, uint rows, uint cols, shape *shapes,
                     bool wrapping) {
   if (g == NULL) return false;
@@ -344,14 +288,31 @@ bool test_cross_piece() {
 }
 
 bool test_undo_redo() {
-  game g=game_default();
-  game_play_move(g, 0, 0, 1);
+  game g = game_new_empty_ext(3, 3, false);
+  game_set_piece_shape(g, 1, 1, SEGMENT);
+
+  game_play_move(g, 1, 1, 1);
+  direction dir1 = game_get_piece_orientation(g, 1, 1);
+
   game_undo(g);
-  bool test=check_default(g);
-  game_delete(g);
-  return test;
+  direction dir2 = game_get_piece_orientation(g, 1, 1);
+  if (dir1 == dir2) {
+    fprintf(stderr, "Erreur : Annulation incorrecte.\n");
+    game_delete(g);
+    return false;
   }
 
+  game_redo(g);
+  direction dir3 = game_get_piece_orientation(g, 1, 1);
+  if (dir3 != dir1) {
+    fprintf(stderr, "Erreur : Refaire incorrect.\n");
+    game_delete(g);
+    return false;
+  }
+
+  game_delete(g);
+  return true;
+}
 
 bool test_rectangular_grid() {
   uint rows = 3;
