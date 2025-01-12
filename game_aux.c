@@ -10,7 +10,7 @@
 #include "game_aux.h"
 #include "game_struct.h"
 #include "queue.h"
-
+#include "game_ext.h"
 void game_print(cgame g) {
   int max_size = 10;
 
@@ -425,4 +425,31 @@ bool game_is_well_paired(cgame g) {
     }
   }
   return true;
+}
+void game_undo(game g) {
+  if (!g || queue_is_empty(g->history)) return;
+
+  // Récupérer le dernier mouvement
+  move_t *last_move = queue_pop_head(g->history);
+  if (!last_move) return;
+
+  // Restaurer l'orientation précédente
+  g->d[last_move->row][last_move->col] = last_move->old_dir;
+
+  // Ajouter le mouvement à l'historique redo
+  queue_push_head(g->redo_history, last_move);
+}
+
+void game_redo(game g) {
+  if (!g || queue_is_empty(g->redo_history)) return;
+
+  // Récupérer le dernier mouvement annulé
+  move_t *last_move = queue_pop_head(g->redo_history);
+  if (!last_move) return;
+
+  // Appliquer le mouvement
+  g->d[last_move->row][last_move->col] = (last_move->old_dir + last_move->nb_turns) % 4;
+
+  // Ajouter le mouvement à l'historique undo
+  queue_push_head(g->history, last_move);
 }
