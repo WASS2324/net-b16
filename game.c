@@ -4,12 +4,12 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "game_aux.h"
-#include "game_aux.h"
+#include "game_ext.h"
 #include "game_moves.h"
 #include "game_struct.h"
 #include "queue.h"
-#include "game_ext.h"
 
 void check_game_exists(cgame g) {
   if (g == NULL) {
@@ -97,17 +97,17 @@ game game_new_empty(void) {
 }
 
 game game_copy(cgame g) {
-if (!g){
-  fprintf(stderr,"Le jeu n'existe pas");
-  exit(EXIT_FAILURE);
-}
-
+  if (!g) {
+    fprintf(stderr, "Le jeu n'existe pas");
+    exit(EXIT_FAILURE);
+  }
 
   // Créer un nouveau jeu avec les mêmes dimensions et options
-  game gg = game_new_ext(g->nb_rows, g->nb_cols,NULL,NULL, g->wrapping);
+  game gg = game_new_ext(g->nb_rows, g->nb_cols, NULL, NULL, g->wrapping);
   if (!gg) {
-    fprintf(stderr,"La création du jeu copie a échouée");
-    exit(EXIT_FAILURE) ;}
+    fprintf(stderr, "La création du jeu copie a échouée");
+    exit(EXIT_FAILURE);
+  }
 
   // Copier les formes et les orientations
   for (uint i = 0; i < g->nb_rows; i++) {
@@ -119,7 +119,6 @@ if (!g){
 
   return gg;
 }
-
 
 void game_delete(game g) {
   if (!g) {
@@ -304,7 +303,3 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
 
   return true;
 }
-
-
-
-

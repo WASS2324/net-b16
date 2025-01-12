@@ -3,14 +3,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
-#include "game_struct.h"
 #include "game_moves.h"
+#include "game_struct.h"
 
-
-bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) {
+bool check_game_ext(game g, uint rows, uint cols, shape *shapes,
+                    bool wrapping) {
   if (g == NULL) return false;
   if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) return false;
   if (game_is_wrapping(g) != wrapping) return false;
@@ -24,28 +25,29 @@ bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) 
   return true;
 }
 
-int test_equal_ext(void)
-{
-  shape shapes[30] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
-                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
-                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
-  direction orientations[30] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
-                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
-                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+int test_equal_ext(void) {
+  shape shapes[30] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[30] = {
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
 
   game g1 = game_new_ext(3, 10, shapes, orientations, false);
   game g2 = game_new_ext(3, 10, shapes, orientations, false);
   game g3 = game_new_ext(3, 10, shapes, orientations, true);
 
   // same game
-  bool test1 = (game_equal(g1, g2,false) == true);
+  bool test1 = (game_equal(g1, g2, false) == true);
 
   // set a single different piece
   game_set_piece_shape(g2, 2, 9, SEGMENT);
-  bool test2 = (game_equal(g1, g2,false) == false);
+  bool test2 = (game_equal(g1, g2, false) == false);
 
   // different options
-  bool test3 = (game_equal(g1, g3,false) == false);
+  bool test3 = (game_equal(g1, g3, false) == false);
 
   game_delete(g1);
   game_delete(g2);
@@ -55,8 +57,7 @@ int test_equal_ext(void)
   return EXIT_FAILURE;
 }
 
-int test_copy_ext(void)
-{
+int test_copy_ext(void) {
   // game empty 3x5w
   game g1 = game_new_empty_ext(3, 5, true);
   game g2 = game_copy(g1);
@@ -65,12 +66,14 @@ int test_copy_ext(void)
   game_delete(g2);
 
   // game 3x10
-  shape shapes[30] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
-                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
-                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
-  direction orientations[30] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
-                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
-                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  shape shapes[30] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[30] = {
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
 
   game g3 = game_new_ext(3, 10, shapes, orientations, false);
   game g4 = game_copy(g3);
@@ -82,8 +85,7 @@ int test_copy_ext(void)
   return EXIT_FAILURE;
 }
 
-int test_undo_one(void)
-{
+int test_undo_one(void) {
   game g = game_new_empty_ext(3, 3, false);
   game_set_piece_shape(g, 0, 0, CROSS);
   game_set_piece_shape(g, 1, 1, CROSS);
@@ -105,11 +107,12 @@ int test_undo_one(void)
   return EXIT_FAILURE;
 }
 
-int test_undo_redo_all(void)
-{
+int test_undo_redo_all(void) {
   // undo & redo all moves
-  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
-  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS,
+                     CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH,
+                               NORTH, NORTH, NORTH, NORTH};
   game g1 = game_new_ext(3, 3, shapes, orientations, false);
 
   game_play_move(g1, 0, 0, 1);
@@ -136,11 +139,12 @@ int test_undo_redo_all(void)
   return EXIT_FAILURE;
 }
 
-int test_undo_redo_some(void)
-{
+int test_undo_redo_some(void) {
   // undo & redo some moves
-  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
-  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS,
+                     CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH,
+                               NORTH, NORTH, NORTH, NORTH};
   game g0 = game_new_ext(3, 3, shapes, orientations, false);
 
   game_play_move(g0, 0, 0, 1);
@@ -167,8 +171,10 @@ int test_undo_redo_some(void)
 
 bool test_game_new_ext() {
   uint rows = 3, cols = 3;
-  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
-  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS,
+                     CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH,
+                               NORTH, NORTH, NORTH, NORTH};
   game g = game_new_ext(rows, cols, shapes, orientations, true);
   assert(g != NULL);
   assert(check_game_ext(g, rows, cols, shapes, true));
@@ -194,7 +200,8 @@ bool test_game_nb_rows() {
   }
 
   if (game_nb_rows(g) != rows) {
-    fprintf(stderr, "Erreur : Nombre de lignes incorrect (%u).\n", game_nb_rows(g));
+    fprintf(stderr, "Erreur : Nombre de lignes incorrect (%u).\n",
+            game_nb_rows(g));
     game_delete(g);
     return false;
   }
@@ -212,7 +219,8 @@ bool test_game_nb_cols() {
   }
 
   if (game_nb_cols(g) != cols) {
-    fprintf(stderr, "Erreur : Nombre de colonnes incorrect (%u).\n", game_nb_cols(g));
+    fprintf(stderr, "Erreur : Nombre de colonnes incorrect (%u).\n",
+            game_nb_cols(g));
     game_delete(g);
     return false;
   }
@@ -267,8 +275,10 @@ bool test_cross_piece() {
   game g = game_new_empty_ext(3, 3, false);
   game_set_piece_shape(g, 1, 1, CROSS);
 
-  if (!game_has_half_edge(g, 1, 1, NORTH) || !game_has_half_edge(g, 1, 1, SOUTH) ||
-      !game_has_half_edge(g, 1, 1, EAST) || !game_has_half_edge(g, 1, 1, WEST)) {
+  if (!game_has_half_edge(g, 1, 1, NORTH) ||
+      !game_has_half_edge(g, 1, 1, SOUTH) ||
+      !game_has_half_edge(g, 1, 1, EAST) ||
+      !game_has_half_edge(g, 1, 1, WEST)) {
     game_delete(g);
     return false;
   }
