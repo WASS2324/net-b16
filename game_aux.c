@@ -152,65 +152,37 @@ game game_default_solution(void) {
   return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint* pi_next, uint* pj_next) {
-  // Vérification des préconditions
-  if (!g || i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
-    return false;  // Paramètres invalides
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
+  if (g == NULL || pi_next == NULL || pj_next == NULL) {
+    return false;
   }
 
-  // Initialiser les coordonnées adjacentes avec les valeurs actuelles
-  *pi_next = i;
-  *pj_next = j;
-
-  // Calcul des nouvelles coordonnées selon la direction
   switch (d) {
     case NORTH:
-      if (i > 0) {  // Si on peut monter
-        *pi_next = i - 1;
-        return true;
-      } else if (g->wrapping) {  // Mode torique : aller en bas
-        *pi_next = g->nb_rows - 1;
-        return true;
-      }
+      *pi_next = (i == 0 && g->wrapping) ? g->nb_rows - 1 : i - 1;
+      *pj_next = j;
       break;
-
     case EAST:
-      if (j < g->nb_cols - 1) {  // Si on peut aller à droite
-        *pj_next = j + 1;
-        return true;
-      } else if (g->wrapping) {  // Mode torique : aller à gauche
-        *pj_next = 0;
-        return true;
-      }
+      *pi_next = i;
+      *pj_next = (j == g->nb_cols - 1 && g->wrapping) ? 0 : j + 1;
       break;
-
     case SOUTH:
-      if (i < g->nb_rows - 1) {  // Si on peut descendre
-        *pi_next = i + 1;
-        return true;
-      } else if (g->wrapping) {  // Mode torique : aller en haut
-        *pi_next = 0;
-        return true;
-      }
+      *pi_next = (i == g->nb_rows - 1 && g->wrapping) ? 0 : i + 1;
+      *pj_next = j;
       break;
-
     case WEST:
-      if (j > 0) {  // Si on peut aller à gauche
-        *pj_next = j - 1;
-        return true;
-      } else if (g->wrapping) {  // Mode torique : aller à droite
-        *pj_next = g->nb_cols - 1;
-        return true;
-      }
+      *pi_next = i;
+      *pj_next = (j == 0 && g->wrapping) ? g->nb_cols - 1 : j - 1;
       break;
-
     default:
-      return false;  // Direction invalide
+      return false;
   }
 
-  // Si aucune case adjacente valide n'a été trouvée
-  return false;
+  if (*pi_next >= g->nb_rows || *pj_next >= g->nb_cols) {
+    return false;
+  }
+
+  return true;
 }
 
 bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {

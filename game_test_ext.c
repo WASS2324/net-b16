@@ -157,15 +157,11 @@ bool test_wrapping() {
   uint next_i, next_j;
 
   // Test wrapping horizontal
-  game_get_ajacent_square(g, 0, 2, EAST, &next_i,
-                          &next_j);  // Corriger l'orthographe
-
+  game_get_ajacent_square(g, 0, 2, EAST, &next_i, &next_j);
   if (next_j != 0) return false;
 
   // Test wrapping vertical
-  game_get_ajacent_square(g, 0, 2, EAST, &next_i,
-                          &next_j);  // Corriger l'orthographe
-
+  game_get_ajacent_square(g, 2, 0, SOUTH, &next_i, &next_j);
   if (next_i != 0) return false;
 
   game_delete(g);

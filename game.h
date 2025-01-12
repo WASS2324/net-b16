@@ -42,7 +42,7 @@ typedef enum {
 /**
  * @brief Size of the default game grid.
  **/
-#define DEFAULT_SIZE 5
+
 
 /**
  * @brief The structure pointer that stores the game state.

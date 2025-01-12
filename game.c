@@ -109,6 +109,8 @@ game game_copy(cgame g) {
       gg->d[i][j] = g->d[i][j];
     }
   }
+  // check if game is wrapping
+  gg->wrapping = g->wrapping;
 
   return gg;
 }
