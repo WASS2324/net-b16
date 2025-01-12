@@ -7,6 +7,8 @@
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
+#include "game_moves.h"
+
 
 bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) {
   if (g == NULL) return false;
@@ -22,50 +24,165 @@ bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) 
   return true;
 }
 
+int test_equal_ext(void)
+{
+  shape shapes[30] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[30] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+
+  game g1 = game_new_ext(3, 10, shapes, orientations, false);
+  game g2 = game_new_ext(3, 10, shapes, orientations, false);
+  game g3 = game_new_ext(3, 10, shapes, orientations, true);
+
+  // same game
+  bool test1 = (game_equal(g1, g2,false) == true);
+
+  // set a single different piece
+  game_set_piece_shape(g2, 2, 9, SEGMENT);
+  bool test2 = (game_equal(g1, g2,false) == false);
+
+  // different options
+  bool test3 = (game_equal(g1, g3,false) == false);
+
+  game_delete(g1);
+  game_delete(g2);
+  game_delete(g3);
+
+  if (test1 && test2 && test3) return EXIT_SUCCESS;
+  return EXIT_FAILURE;
+}
+
+int test_copy_ext(void)
+{
+  // game empty 3x5w
+  game g1 = game_new_empty_ext(3, 5, true);
+  game g2 = game_copy(g1);
+  bool test0 = check_game_ext(g2, 3, 5, NULL, true);
+  game_delete(g1);
+  game_delete(g2);
+
+  // game 3x10
+  shape shapes[30] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS,
+                      CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[30] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+                                NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+
+  game g3 = game_new_ext(3, 10, shapes, orientations, false);
+  game g4 = game_copy(g3);
+  bool test1 = check_game_ext(g4, 3, 10, shapes, false);
+  game_delete(g3);
+  game_delete(g4);
+
+  if (test0 && test1) return EXIT_SUCCESS;
+  return EXIT_FAILURE;
+}
+
+int test_undo_one(void)
+{
+  game g = game_new_empty_ext(3, 3, false);
+  game_set_piece_shape(g, 0, 0, CROSS);
+  game_set_piece_shape(g, 1, 1, CROSS);
+  game_set_piece_shape(g, 2, 2, CROSS);
+
+  game_play_move(g, 0, 0, 1);
+  game_play_move(g, 1, 1, 1);
+  game_play_move(g, 2, 2, 1);
+
+  bool test0 = (game_get_piece_orientation(g, 2, 2) == 1);
+  game_undo(g);
+  bool test1 = (game_get_piece_orientation(g, 2, 2) == 0);
+  game_redo(g);
+  bool test2 = (game_get_piece_orientation(g, 2, 2) == 1);
+
+  game_delete(g);
+
+  if (test0 && test1 && test2) return EXIT_SUCCESS;
+  return EXIT_FAILURE;
+}
+
+int test_undo_redo_all(void)
+{
+  // undo & redo all moves
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  game g1 = game_new_ext(3, 3, shapes, orientations, false);
+
+  game_play_move(g1, 0, 0, 1);
+  game_play_move(g1, 1, 1, 1);
+  game_play_move(g1, 2, 2, 1);
+  game_play_move(g1, 0, 2, 1);
+  game_play_move(g1, 1, 2, 1);
+  game_play_move(g1, 2, 1, 1);
+  game_play_move(g1, 2, 0, 1);
+  game_play_move(g1, 1, 0, 1);
+  game_play_move(g1, 0, 1, 1);
+
+  bool test1 = check_game_ext(g1, 3, 3, shapes, false);
+
+  for (int k = 0; k < 9; k++) game_undo(g1);
+  bool test2 = check_game_ext(g1, 3, 3, shapes, false);
+
+  for (int k = 0; k < 9; k++) game_redo(g1);
+  bool test3 = check_game_ext(g1, 3, 3, shapes, false);
+
+  game_delete(g1);
+
+  if (test1 && test2 && test3) return EXIT_SUCCESS;
+  return EXIT_FAILURE;
+}
+
+int test_undo_redo_some(void)
+{
+  // undo & redo some moves
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  game g0 = game_new_ext(3, 3, shapes, orientations, false);
+
+  game_play_move(g0, 0, 0, 1);
+  game_play_move(g0, 1, 1, 1);
+  game_play_move(g0, 2, 2, 1);
+  game_play_move(g0, 0, 2, 1);
+  game_play_move(g0, 1, 2, 1);
+  game_play_move(g0, 2, 1, 1);
+  game_play_move(g0, 2, 0, 1);
+  game_play_move(g0, 1, 0, 1);
+  game_play_move(g0, 0, 1, 1);  // this is a bad move!
+  game_undo(g0);                // undo (0,1) => cancel bad move
+  game_undo(g0);                // undo (1,0) => cancel good move
+  game_redo(g0);                // redo (1,0) => redo good move
+  game_play_move(g0, 0, 1, 1);
+  game_play_move(g0, 2, 1, 1);
+
+  bool test0 = check_game_ext(g0, 3, 3, shapes, false);
+  game_delete(g0);
+
+  if (test0) return EXIT_SUCCESS;
+  return EXIT_FAILURE;
+}
+
 bool test_game_new_ext() {
   uint rows = 3, cols = 3;
   shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
   direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
   game g = game_new_ext(rows, cols, shapes, orientations, true);
-  if (g == NULL) {
-    fprintf(stderr, "Erreur : game_new_ext a retourné NULL.\n");
-    return false;
-  }
-
-  if (!check_game_ext(g, rows, cols, shapes, true)) {
-    fprintf(stderr, "Erreur : Dimensions ou valeurs par défaut incorrectes.\n");
-    game_delete(g);
-    return false;
-  }
-
+  assert(g != NULL);
+  assert(check_game_ext(g, rows, cols, shapes, true));
   game_delete(g);
 
   g = game_new_ext(0, 0, shapes, orientations, true);
-  if (g != NULL) {
-    fprintf(stderr, "Erreur : game_new_ext devrait retourner NULL pour dimensions invalides.\n");
-    game_delete(g);
-    return false;
-  }
-
-  return true;
+  assert(g == NULL);
 }
 
 bool test_game_new_empty_ext() {
-  uint rows = 3, cols = 3;
-  game g = game_new_empty_ext(rows, cols, true);
-  if (g == NULL) {
-    fprintf(stderr, "Erreur : game_new_empty_ext a retourné NULL.\n");
-    return false;
-  }
-
-  if (!check_game_ext(g, rows, cols, NULL, true)) {
-    fprintf(stderr, "Erreur : Dimensions ou valeurs par défaut incorrectes.\n");
-    game_delete(g);
-    return false;
-  }
-
+  game g = game_new_empty_ext(4, 4, false);
+  assert(g != NULL);
+  assert(check_game_ext(g, 4, 4, NULL, false));
   game_delete(g);
-  return true;
 }
 
 bool test_game_nb_rows() {
