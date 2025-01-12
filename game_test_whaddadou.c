@@ -6,6 +6,7 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
+#include "game_ext.h"
 
 int test_dummy() { return EXIT_SUCCESS; }
 bool test_game_print() {
