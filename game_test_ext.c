@@ -3,13 +3,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
+
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
 
-bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) {
+bool check_game_ext(game g, uint rows, uint cols, shape *shapes,
+                    bool wrapping) {
   if (g == NULL) return false;
   if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) return false;
   if (game_is_wrapping(g) != wrapping) return false;
@@ -25,8 +26,10 @@ bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) 
 bool test_game_new_ext() {
   // Cas nominal
   uint rows = 3, cols = 3;
-  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
-  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS,
+                     CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH,
+                               NORTH, NORTH, NORTH, NORTH};
   game g = game_new_ext(rows, cols, shapes, orientations, true);
   if (g == NULL) {
     fprintf(stderr, "Erreur : game_new_ext a retourné NULL.\n");
@@ -44,7 +47,7 @@ bool test_game_new_ext() {
   // Valeurs par défaut
   for (uint i = 0; i < rows; i++) {
     for (uint j = 0; j < cols; j++) {
-      if (game_get_piece_shape(g, i, j) != shapes[i * cols + j] || 
+      if (game_get_piece_shape(g, i, j) != shapes[i * cols + j] ||
           game_get_piece_orientation(g, i, j) != orientations[i * cols + j]) {
         fprintf(stderr, "Erreur : Valeurs par défaut incorrectes à (%u, %u).\n",
                 i, j);
@@ -59,7 +62,9 @@ bool test_game_new_ext() {
   // Cas dimensions invalides
   g = game_new_ext(0, 0, shapes, orientations, true);
   if (g != NULL) {
-    fprintf(stderr, "Erreur : game_new_ext devrait retourner NULL pour dimensions invalides.\n");
+    fprintf(stderr,
+            "Erreur : game_new_ext devrait retourner NULL pour dimensions "
+            "invalides.\n");
     game_delete(g);
     return false;
   }

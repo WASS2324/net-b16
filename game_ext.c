@@ -1,14 +1,15 @@
+#include "game_ext.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "game_ext.h"
-#include "game_moves.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_moves.h"
 #include "game_struct.h"
 
 // Structure pour stocker un mouvement
-
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
@@ -47,8 +48,8 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
     if (g->d[i] == NULL) {
       // Libération de la mémoire déjà allouée
       for (uint j = 0; j < i; j++) {
-      free(g->d[j]);
-      free(g->s[j]);
+        free(g->d[j]);
+        free(g->s[j]);
       }
       free(g->d);
       free(g->s);
@@ -106,5 +107,3 @@ bool game_is_wrapping(cgame g) {
   }
   return g->wrapping;
 }
-
-

@@ -5,12 +5,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game_moves.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include "game_moves.h"
 #include "game_struct.h"
 #include "queue.h"
-#include "game_ext.h"
 void game_print(cgame g) {
   int max_size = 10;
 
@@ -152,7 +153,8 @@ game game_default_solution(void) {
   return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
+                             uint *pi_next, uint *pj_next) {
   if (g == NULL || pi_next == NULL || pj_next == NULL) {
     return false;
   }
@@ -221,7 +223,6 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
   }
 }
 
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (i >= game_nb_rows(g) || j >= game_nb_cols(g)) {
     fprintf(stderr, "Enter a valid game.\n");
@@ -232,13 +233,16 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (!game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
     return NOEDGE;
   }
-  if (game_has_half_edge(g, i, j, d) && !game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
+  if (game_has_half_edge(g, i, j, d) &&
+      !game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
     return MISMATCH;
   }
-  if (!game_has_half_edge(g, i, j, d) && game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
+  if (!game_has_half_edge(g, i, j, d) &&
+      game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
     return NOEDGE;
   }
-  if (game_has_half_edge(g, i, j, d) && game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
+  if (game_has_half_edge(g, i, j, d) &&
+      game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
     return MATCH;
   }
   return NOEDGE;
@@ -330,12 +334,12 @@ bool game_is_well_paired(cgame g) {
   // Vérifier les bords de chaque pièce pour des incohérences
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
-      if(game_get_piece_shape(g, i, j) == EMPTY) continue;      
-        for(direction b=0; b<NB_DIRS; b++){
-          if(game_check_edge(g, i, j, b) == MISMATCH){
-            return false;
-          }
-              }
+      if (game_get_piece_shape(g, i, j) == EMPTY) continue;
+      for (direction b = 0; b < NB_DIRS; b++) {
+        if (game_check_edge(g, i, j, b) == MISMATCH) {
+          return false;
+        }
+      }
     }
   }
 
@@ -364,7 +368,8 @@ void game_redo(game g) {
   if (!last_move) return;
 
   // Appliquer le mouvement
-  g->d[last_move->row][last_move->col] = (last_move->old_dir + last_move->nb_turns) % 4;
+  g->d[last_move->row][last_move->col] =
+      (last_move->old_dir + last_move->nb_turns) % 4;
 
   // Ajouter le mouvement à l'historique undo
   queue_push_head(g->history, last_move);

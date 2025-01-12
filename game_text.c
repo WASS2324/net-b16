@@ -19,7 +19,8 @@ int main(void) {
         "Entrez un caractère : h (aide), q (quitter), c "
         "(horaire), a (anti-horaire), z (undo), y (redo) : ");
     scanf(" %c", &v);
-    while (getchar() != '\n');  // Clear input buffer
+    while (getchar() != '\n')
+      ;  // Clear input buffer
 
     if (v == 'z') {
       game_undo(g);  // Updated to handle void return type
