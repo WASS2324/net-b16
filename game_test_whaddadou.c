@@ -43,7 +43,7 @@ bool test_game_won() {
     game_delete(g);
     return false;
   }
-  game g = game_new_empty_ext();
+  game g2 = game_new_empty_ext();
   if (!game_won(g)) {
     game_delete(g);
     return false;
