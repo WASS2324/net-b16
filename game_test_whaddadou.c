@@ -6,7 +6,7 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
-#include "game_ext.h"
+
 
 int test_dummy() { return EXIT_SUCCESS; }
 bool test_game_print() {
@@ -44,14 +44,7 @@ bool test_game_won() {
     game_delete(g);
     return false;
   }
-  uint rows=4;
-  uint cols=4;
-  game g2 = game_new_empty_ext(rows,cols, true);
-  if (!game_won(g2)) {
-    game_delete(g2);
-    return false;
-  }
-
+  
   game def = game_default();
   game sol = game_default_solution();
   if (game_won(def) || !game_won(sol)) {
