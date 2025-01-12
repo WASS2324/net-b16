@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <assert.h>
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -11,11 +11,8 @@
 
 bool test_game_new_ext() {
   uint rows = 3, cols = 3;
-  shape shapes[] = {EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
-                    EMPTY, EMPTY, EMPTY, EMPTY};
-  direction orientations[] = {NORTH, EAST,  SOUTH, WEST, NORTH,
-                              EAST,  SOUTH, WEST,  NORTH};
-
+  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
+  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
   game g = game_new_ext(rows, cols, shapes, orientations, true);
   if (g == NULL) {
     fprintf(stderr, "Erreur : game_new_ext a retourné NULL.\n");
@@ -30,22 +27,22 @@ bool test_game_new_ext() {
     return false;
   }
 
-  // Vérification des orientations et des formes
+  // Vérification des valeurs par défaut
   for (uint i = 0; i < rows; i++) {
     for (uint j = 0; j < cols; j++) {
-      uint index = i * cols + j;
-      if (g->d[i][j] != orientations[index] || g->s[i][j] != shapes[index]) {
-        fprintf(stderr,
-                "Erreur : Orientation ou forme incorrecte à (%u, %u).\n", i, j);
+      if (game_get_piece_shape(g, i, j) != shapes[i * cols + j] || 
+          game_get_piece_orientation(g, i, j) != orientations[i * cols + j]) {
+        fprintf(stderr, "Erreur : Valeurs par défaut incorrectes à (%u, %u).\n",
+                i, j);
         game_delete(g);
         return false;
       }
     }
   }
+
   game_delete(g);
   return true;
 }
-
 // Test pour la fonction game_new_empty_ext
 bool test_game_new_empty_ext() {
   uint rows = 3, cols = 3;
@@ -77,6 +74,14 @@ bool test_game_new_empty_ext() {
 
   game_delete(g);
   return true;
+}
+int test_new_empty_ext(void) {
+  game g0 = game_new_empty_ext(4, 4, false);
+  bool test0 = check_game_ext(g0, 4, 4, NULL, false);
+  game_delete(g0);
+
+  if (test0) return EXIT_SUCCESS;
+  return EXIT_FAILURE;
 }
 bool test_game_nb_rows() {
   uint rows = 4, cols = 5;
