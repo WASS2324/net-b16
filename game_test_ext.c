@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -22,8 +21,8 @@ bool check_game_ext(game g, uint rows, uint cols, shape *shapes, bool wrapping) 
   }
   return true;
 }
+
 bool test_game_new_ext() {
-  // Cas nominal
   uint rows = 3, cols = 3;
   shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS, CROSS};
   direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
@@ -33,30 +32,14 @@ bool test_game_new_ext() {
     return false;
   }
 
-  // Dimensions
-  if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) {
-    fprintf(stderr, "Erreur : Dimensions incorrectes (%u, %u).\n",
-            game_nb_rows(g), game_nb_cols(g));
+  if (!check_game_ext(g, rows, cols, shapes, true)) {
+    fprintf(stderr, "Erreur : Dimensions ou valeurs par défaut incorrectes.\n");
     game_delete(g);
     return false;
   }
 
-  // Valeurs par défaut
-  for (uint i = 0; i < rows; i++) {
-    for (uint j = 0; j < cols; j++) {
-      if (game_get_piece_shape(g, i, j) != shapes[i * cols + j] || 
-          game_get_piece_orientation(g, i, j) != orientations[i * cols + j]) {
-        fprintf(stderr, "Erreur : Valeurs par défaut incorrectes à (%u, %u).\n",
-                i, j);
-        game_delete(g);
-        return false;
-      }
-    }
-  }
-
   game_delete(g);
 
-  // Cas dimensions invalides
   g = game_new_ext(0, 0, shapes, orientations, true);
   if (g != NULL) {
     fprintf(stderr, "Erreur : game_new_ext devrait retourner NULL pour dimensions invalides.\n");
@@ -67,7 +50,6 @@ bool test_game_new_ext() {
   return true;
 }
 
-// Test pour la fonction game_new_empty_ext
 bool test_game_new_empty_ext() {
   uint rows = 3, cols = 3;
   game g = game_new_empty_ext(rows, cols, true);
@@ -76,38 +58,16 @@ bool test_game_new_empty_ext() {
     return false;
   }
 
-  // Dimensions
-  if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) {
-    fprintf(stderr, "Erreur : Dimensions incorrectes (%u, %u).\n",
-            game_nb_rows(g), game_nb_cols(g));
+  if (!check_game_ext(g, rows, cols, NULL, true)) {
+    fprintf(stderr, "Erreur : Dimensions ou valeurs par défaut incorrectes.\n");
     game_delete(g);
     return false;
-  }
-
-  // Valeurs par défaut
-  for (uint i = 0; i < rows; i++) {
-    for (uint j = 0; j < cols; j++) {
-      if (g->d[i][j] != NORTH || g->s[i][j] != EMPTY) {
-        fprintf(stderr, "Erreur : Valeurs par défaut incorrectes à (%u, %u).\n",
-                i, j);
-        game_delete(g);
-        return false;
-      }
-    }
   }
 
   game_delete(g);
   return true;
 }
 
-int test_new_empty_ext(void) {
-  game g0 = game_new_empty_ext(4, 4, false);
-  bool test0 = check_game_ext(g0, 4, 4, NULL, false);
-  game_delete(g0);
-
-  if (test0) return EXIT_SUCCESS;
-  return EXIT_FAILURE;
-}
 bool test_game_nb_rows() {
   uint rows = 4, cols = 5;
   game g = game_new_empty_ext(rows, cols, false);
@@ -117,8 +77,7 @@ bool test_game_nb_rows() {
   }
 
   if (game_nb_rows(g) != rows) {
-    fprintf(stderr, "Erreur : Nombre de lignes incorrect (%u).\n",
-            game_nb_rows(g));
+    fprintf(stderr, "Erreur : Nombre de lignes incorrect (%u).\n", game_nb_rows(g));
     game_delete(g);
     return false;
   }
@@ -126,6 +85,7 @@ bool test_game_nb_rows() {
   game_delete(g);
   return true;
 }
+
 bool test_game_nb_cols() {
   uint rows = 4, cols = 5;
   game g = game_new_empty_ext(rows, cols, false);
@@ -135,8 +95,7 @@ bool test_game_nb_cols() {
   }
 
   if (game_nb_cols(g) != cols) {
-    fprintf(stderr, "Erreur : Nombre de colonnes incorrect (%u).\n",
-            game_nb_cols(g));
+    fprintf(stderr, "Erreur : Nombre de colonnes incorrect (%u).\n", game_nb_cols(g));
     game_delete(g);
     return false;
   }
@@ -144,6 +103,7 @@ bool test_game_nb_cols() {
   game_delete(g);
   return true;
 }
+
 bool test_game_is_wrapping() {
   game g1 = game_new_empty_ext(3, 3, true);
   if (g1 == NULL || !game_is_wrapping(g1)) {
@@ -168,7 +128,6 @@ bool test_wrapping() {
   game g = game_new_empty_ext(3, 3, true);
   uint next_i, next_j;
 
-  // Wrapping horizontal
   game_get_ajacent_square(g, 0, 2, EAST, &next_i, &next_j);
   if (next_j != 0) {
     fprintf(stderr, "Erreur : Wrapping horizontal incorrect.\n");
@@ -176,7 +135,6 @@ bool test_wrapping() {
     return false;
   }
 
-  // Wrapping vertical
   game_get_ajacent_square(g, 2, 0, SOUTH, &next_i, &next_j);
   if (next_i != 0) {
     fprintf(stderr, "Erreur : Wrapping vertical incorrect.\n");
@@ -192,11 +150,11 @@ bool test_cross_piece() {
   game g = game_new_empty_ext(3, 3, false);
   game_set_piece_shape(g, 1, 1, CROSS);
 
-  // Une pièce CROSS doit avoir des connexions dans toutes les directions
-  if (!game_has_half_edge(g, 1, 1, NORTH)) return false;
-  if (!game_has_half_edge(g, 1, 1, SOUTH)) return false;
-  if (!game_has_half_edge(g, 1, 1, EAST)) return false;
-  if (!game_has_half_edge(g, 1, 1, WEST)) return false;
+  if (!game_has_half_edge(g, 1, 1, NORTH) || !game_has_half_edge(g, 1, 1, SOUTH) ||
+      !game_has_half_edge(g, 1, 1, EAST) || !game_has_half_edge(g, 1, 1, WEST)) {
+    game_delete(g);
+    return false;
+  }
 
   game_delete(g);
   return true;
@@ -206,11 +164,9 @@ bool test_undo_redo() {
   game g = game_new_empty_ext(3, 3, false);
   game_set_piece_shape(g, 1, 1, SEGMENT);
 
-  // Coup
   game_play_move(g, 1, 1, 1);
   direction dir1 = game_get_piece_orientation(g, 1, 1);
 
-  // Annuler
   game_undo(g);
   direction dir2 = game_get_piece_orientation(g, 1, 1);
   if (dir1 == dir2) {
@@ -219,7 +175,6 @@ bool test_undo_redo() {
     return false;
   }
 
-  // Refaire
   game_redo(g);
   direction dir3 = game_get_piece_orientation(g, 1, 1);
   if (dir3 != dir1) {
@@ -242,7 +197,6 @@ bool test_rectangular_grid() {
     return false;
   }
 
-  // Tester les limites de la grille
   for (uint i = 0; i < rows; i++) {
     for (uint j = 0; j < cols; j++) {
       game_set_piece_shape(g, i, j, CROSS);
@@ -260,17 +214,13 @@ bool test_rectangular_grid() {
 bool test_history_clear() {
   game g = game_new_empty_ext(3, 3, false);
 
-  // Faire quelques mouvements
   game_play_move(g, 0, 0, 1);
   game_play_move(g, 1, 1, 1);
 
-  // Annuler un mouvement
   game_undo(g);
 
-  // Faire un nouveau mouvement (doit vider l'historique redo)
   game_play_move(g, 2, 2, 1);
 
-  // Tenter un redo (ne devrait rien faire)
   direction before = game_get_piece_orientation(g, 1, 1);
   game_redo(g);
   direction after = game_get_piece_orientation(g, 1, 1);
