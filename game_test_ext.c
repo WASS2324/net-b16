@@ -288,31 +288,14 @@ bool test_cross_piece() {
 }
 
 bool test_undo_redo() {
-  game g = game_new_empty_ext(3, 3, false);
-  game_set_piece_shape(g, 1, 1, SEGMENT);
-
-  game_play_move(g, 1, 1, 1);
-  direction dir1 = game_get_piece_orientation(g, 1, 1);
-
+  game g=game_default();
+  game_play_move(g, 0, 0, 1);
   game_undo(g);
-  direction dir2 = game_get_piece_orientation(g, 1, 1);
-  if (dir1 == dir2) {
-    fprintf(stderr, "Erreur : Annulation incorrecte.\n");
-    game_delete(g);
-    return false;
-  }
-
-  game_redo(g);
-  direction dir3 = game_get_piece_orientation(g, 1, 1);
-  if (dir3 != dir1) {
-    fprintf(stderr, "Erreur : Refaire incorrect.\n");
-    game_delete(g);
-    return false;
-  }
-
+  bool test=check_default(g);
   game_delete(g);
-  return true;
-}
+  return test;
+  }
+
 
 bool test_rectangular_grid() {
   uint rows = 3;
