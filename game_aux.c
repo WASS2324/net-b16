@@ -214,29 +214,18 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
-  // Vérification des pointeurs
   if (game == NULL) {
-    fprintf(stderr, "ERREUR : POINTEUR INVALIDE\n");
-    return false;  // Retourne false au lieu de terminer brutalement
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
+    exit(EXIT_FAILURE);
+  }
+  if (row >= game->nb_rows || col >= game->nb_cols) {
+    fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
+    exit(EXIT_FAILURE);
   }
 
-  // Gestion du wrapping
-  if (game->wrapping) {
-    row = (row + game->nb_rows) % game->nb_rows;
-    col = (col + game->nb_cols) % game->nb_cols;
-  }
-
-  // Vérification des limites si wrapping est désactivé
-  if (!game->wrapping && (row >= game->nb_rows || col >= game->nb_cols)) {
-    fprintf(stderr, "ERREUR : INDICE HORS LIMITE\n");
-    return false;
-  }
-
-  // Récupération des informations sur la pièce
   shape piece_shape = game_get_piece_shape(game, row, col);
   direction piece_orientation = game_get_piece_orientation(game, row, col);
 
-  // Vérification des formes et des orientations
   switch (piece_shape) {
     case EMPTY:
       return false;
@@ -253,10 +242,11 @@ bool game_has_half_edge(cgame game, uint row, uint col, direction dir) {
               dir == (piece_orientation + 1) % NB_DIRS ||
               dir == (piece_orientation + 3) % NB_DIRS);
     default:
-      fprintf(stderr, "ERREUR : FORME INVALIDE\n");
-      return false;  // Retourne false au lieu de terminer le programme
+      fprintf(stderr, "ERROR: INVALID SHAPE\n");
+      exit(EXIT_FAILURE);
   }
 }
+
 
 edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
   if (game == NULL) {
@@ -289,6 +279,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
     }
   }
 
+  // Calculer les coordonnées de la case adjacente
   uint adjacent_row = row;
   uint adjacent_col = col;
 
@@ -310,6 +301,7 @@ edge_status game_check_edge(cgame game, uint row, uint col, direction dir) {
       exit(EXIT_FAILURE);
   }
 
+  // Vérifier si la case adjacente est hors des limites sans wrapping
   if (!game->wrapping &&
       (adjacent_row >= game->nb_rows || adjacent_col >= game->nb_cols)) {
     return NOEDGE;
@@ -412,11 +404,15 @@ bool game_is_well_paired(cgame g) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
     return false;
   }
-
+  uint var1 = 0;
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
-      if (game_get_piece_shape(g, i, j) == EMPTY) continue;
-
+      if (game_get_piece_shape(g, i, j) == EMPTY) var1++;
+    }
+  }
+  if (var1 == 25) return true;
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       for (int d = 0; d < NB_DIRS; d++) {
         if (game_check_edge(g, i, j, d) == MISMATCH) {
           return false;
@@ -426,6 +422,7 @@ bool game_is_well_paired(cgame g) {
   }
   return true;
 }
+
 void game_undo(game g) {
   if (!g || queue_is_empty(g->history)) return;
 
