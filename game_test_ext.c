@@ -287,32 +287,34 @@ bool test_cross_piece() {
   return true;
 }
 
-bool test_undo_redo() {
-  game g = game_new_empty_ext(3, 3, false);
-  game_set_piece_shape(g, 1, 1, SEGMENT);
-
-  game_play_move(g, 1, 1, 1);
-  direction dir1 = game_get_piece_orientation(g, 1, 1);
-
+bool test_undo() {
+  game g = game_default();
+  game gg = game_copy(g);
+  game_play_move(g,0,0, 1);
+  game_play_move(g,0,0 ,1);
   game_undo(g);
-  direction dir2 = game_get_piece_orientation(g, 1, 1);
-  if (dir1 == dir2) {
-    fprintf(stderr, "Erreur : Annulation incorrecte.\n");
-    game_delete(g);
-    return false;
-  }
-
-  game_redo(g);
-  direction dir3 = game_get_piece_orientation(g, 1, 1);
-  if (dir3 != dir1) {
-    fprintf(stderr, "Erreur : Refaire incorrect.\n");
-    game_delete(g);
-    return false;
-  }
-
+  game_undo(g);
+  bool result=game_equal(g,gg,false);
   game_delete(g);
-  return true;
+  game_delete(gg);
+
+  return result;
 }
+bool test_redo(){
+  game g=game_default();
+  game gg=game_copy(g);
+  game_play_move(g,0,0, 1);
+  game_play_move(gg,0,0, 1);
+  game_play_move(g,0,0, 1);
+  game_play_move(gg,0,0, 1);
+  game_undo(g);
+  game_redo(g);
+  bool result=game_equal(g,gg,false);
+  game_delete(g);
+  game_delete(gg);
+
+  return result;
+  }
 
 bool test_rectangular_grid() {
   uint rows = 3;
@@ -384,9 +386,12 @@ int main(int argc, char *argv[]) {
     ok = test_wrapping();
   } else if (strcmp("cross_piece", argv[1]) == 0) {
     ok = test_cross_piece();
-  } else if (strcmp("undo_redo", argv[1]) == 0) {
-    ok = test_undo_redo();
-  } else if (strcmp("rectangular_grid", argv[1]) == 0) {
+  } else if (strcmp("game_undo", argv[1]) == 0) {
+    ok = test_undo();
+  }else if (strcmp("game_redo", argv[1]) == 0) {
+    ok = test_redo();
+  } 
+  else if (strcmp("rectangular_grid", argv[1]) == 0) {
     ok = test_rectangular_grid();
   } else if (strcmp("history_clear", argv[1]) == 0) {
     ok = test_history_clear();

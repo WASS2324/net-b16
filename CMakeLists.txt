@@ -78,6 +78,8 @@ add_test(NAME test_game_new_empty_ext COMMAND game_test_empty_ext game_new_empty
 add_test(NAME test_game_nb_cols COMMAND game_test_nb_cols game_nb_cols)
 add_test(NAME test_game_nb_rows COMMAND game_test_nb_rows game_nb_rows)
 add_test(NAME test_game_is_wrapping COMMAND game_test_is_wrapping game_is_wrapping)
+add_test(NAME test_game_undo COMMAND game_test_ext game_undo)
+add_test(NAME test_game_redo COMMAND game_test_ext game_redo)
 
 
 
