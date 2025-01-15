@@ -143,9 +143,20 @@ int test_game_has_half_edge() {
   bool test_NORTH = game_has_half_edge(g, 0, 0, NORTH);
   bool test_EAST = game_has_half_edge(g, 0, 0, EAST);
   bool test_WEST = game_has_half_edge(g, 0, 0, WEST);
-
+  game_set_piece_shape(g, 0, 0, CROSS);
+  game_set_piece_orientation(g, 0, 0, NORTH);
+  bool test1 = game_has_half_edge(g, 0, 0, SOUTH);
+  bool test2 = game_has_half_edge(g, 0, 0, NORTH);
+  bool test3 = game_has_half_edge(g, 0, 0, EAST);
+  bool test4 = game_has_half_edge(g, 0, 0, WEST);
   test = test_SOUTH && test_NORTH && !test_WEST && !test_EAST;
+  test2 = test1 && test2 && test3 && test4;
   if (!test) {
+    fprintf(stderr,
+            "La fonction 'game_has_half_edge' Indique des information eronnée");
+    res = EXIT_FAILURE;
+  }
+  if (!test2) {
     fprintf(stderr,
             "La fonction 'game_has_half_edge' Indique des information eronnée");
     res = EXIT_FAILURE;
