@@ -52,7 +52,7 @@ int main(void) {
                 continue;
             }
 
-            game_play_move(g, v2, v3, (strcmp(command, "c") == 0) ? 1 : -1);
+            game_play_move(g, v3, v2, (strcmp(command, "c") == 0) ? 1 : -1);
             printf("Rotation effectuée :\n");
             game_print(g);
 
