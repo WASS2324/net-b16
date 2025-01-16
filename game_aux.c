@@ -13,50 +13,50 @@
 #include "game_struct.h"
 #include "queue.h"
 void game_print(cgame g) {
-  int max_size = 10;
+    int max_size = 10; 
 
-  printf("  ");
-  for (int j = 0; j < max_size; j++) {
-    printf("%d ", j);
-  }
-  printf("\n  ");
-  for (int j = 0; j < max_size; j++) {
-    printf("-");
-  }
-  printf("\n");
-
-  for (int i = 0; i < max_size; i++) {
-    printf("%d|", i);
-    for (int j = 0; j < max_size; j++) {
-      if (i >= g->nb_rows || j >= g->nb_cols) {
-        printf("  ");
-      } else {
-        shape s = game_get_piece_shape(g, i, j);
-        direction d = game_get_piece_orientation(g, i, j);
-
-        char symbol = ' ';
-        if (s == 1)
-          symbol = 'T';
-        else if (s == 2)
-          symbol = '>';
-        else if (s == 3)
-          symbol = 'v';
-        else if (s == 4)
-          symbol = '<';
-        else if (s == 5)  // Cross
-          symbol = '+';
-
-        printf("%c ", symbol);
-      }
+    printf("  ");
+    for (int i = 0; i < max_size; i++) { 
+        printf("%d ", i); 
     }
-    printf("|\n");
-  }
+    printf("\n  ");
+    for (int i = 0; i < max_size; i++) { 
+        printf("-");
+    }
+    printf("\n");
 
-  printf("  ");
-  for (int j = 0; j < max_size; j++) {
-    printf("-");
-  }
-  printf("\n");
+    for (int j = 0; j < max_size; j++) { 
+        printf("%d|", j); 
+        for (int i = 0; i < max_size; i++) { 
+            if (j >= g->nb_rows || i >= g->nb_cols) { 
+                printf("  ");
+            } else {
+                shape s = game_get_piece_shape(g, j, i); 
+                direction d = game_get_piece_orientation(g, j, i);
+
+                char symbol = ' ';
+                if (s == 1)
+                    symbol = 'T';
+                else if (s == 2)
+                    symbol = '>';
+                else if (s == 3)
+                    symbol = 'v';
+                else if (s == 4)
+                    symbol = '<';
+                else if (s == 5)  // Cross
+                    symbol = '+';
+
+                printf("%c ", symbol);
+            }
+        }
+        printf("|\n");
+    }
+
+    printf("  ");
+    for (int i = 0; i < max_size; i++) { 
+        printf("-");
+    }
+    printf("\n");
 }
 
 game game_default(void) {
