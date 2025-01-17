@@ -177,21 +177,18 @@ bool test_game_new_ext(void) {
 
   bool wrapping = true;  // Tester avec le mode torique activé
 
-  
   game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
-  if (g == NULL) return false;  
+  if (g == NULL) return false;
 
   bool all_empty = true;  // Flag pour vérifier si toutes les cases sont vides
 
-  
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
-      
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         all_empty = false;  // La pièce n'est pas vide
         break;
       }
-      
+
       if (game_get_piece_orientation(g, i, j) != NORTH) {
         all_empty = false;  // L'orientation n'est pas NORTE
         break;
@@ -203,20 +200,19 @@ bool test_game_new_ext(void) {
   // Si le mode torique n'est pas activé, retourner une erreur
   if (!wrapping) {
     fprintf(stderr, "Erreur dans le test: mode torique incorrect\n");
-    game_delete(g);  
+    game_delete(g);
     return false;
   }
 
-  
   game_delete(g);
   game_delete(gm);
-  return all_empty; 
+  return all_empty;
 }
 
 bool test_game_new_empty_ext() {
-  uint nb_rows = 5;      // Nombre de lignes du jeu
-  uint nb_cols = 5;      // Nombre de colonnes du jeu
-  bool wrapping = true;  
+  uint nb_rows = 5;  // Nombre de lignes du jeu
+  uint nb_cols = 5;  // Nombre de colonnes du jeu
+  bool wrapping = true;
 
   // Créer un jeu vide avec les dimensions spécifiées et le mode torique activé
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
@@ -226,7 +222,6 @@ bool test_game_new_empty_ext() {
 
   bool vide = true;  // Flag pour vérifier si toutes les cases sont vides
 
-  
   for (int i = 0; i < nb_rows; i++) {
     for (int j = 0; j < nb_cols; j++) {
       shape s = game_get_piece_shape(g, i, j);  // Obtenir la forme de la pièce
@@ -239,19 +234,18 @@ bool test_game_new_empty_ext() {
                        // comme non vide
         break;
       }
-      if (!vide) break;  
+      if (!vide) break;
     }
   }
 
   // Vérifier que l'option de wrapping est correcte
   if (game_is_wrapping(g) != wrapping) {
-    vide = false;  
+    vide = false;
   }
 
-  
   game_delete(g);
 
-  return vide; 
+  return vide;
 }
 
 bool test_game_nb_rows() {
@@ -353,31 +347,31 @@ bool test_cross_piece() {
 bool test_undo() {
   game g = game_default();
   game gg = game_copy(g);
-  game_play_move(g,0,0, 1);
-  game_play_move(g,0,0 ,1);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(g, 0, 0, 1);
   game_undo(g);
   game_undo(g);
-  bool result=game_equal(g,gg,false);
+  bool result = game_equal(g, gg, false);
   game_delete(g);
   game_delete(gg);
 
   return result;
 }
-bool test_redo(){
-  game g=game_default();
-  game gg=game_copy(g);
-  game_play_move(g,0,0, 1);
-  game_play_move(gg,0,0, 1);
-  game_play_move(g,0,0, 1);
-  game_play_move(gg,0,0, 1);
+bool test_redo() {
+  game g = game_default();
+  game gg = game_copy(g);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(gg, 0, 0, 1);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(gg, 0, 0, 1);
   game_undo(g);
   game_redo(g);
-  bool result=game_equal(g,gg,false);
+  bool result = game_equal(g, gg, false);
   game_delete(g);
   game_delete(gg);
 
   return result;
-  }
+}
 
 bool test_rectangular_grid() {
   uint rows = 3;
@@ -451,10 +445,9 @@ int main(int argc, char *argv[]) {
     ok = test_cross_piece();
   } else if (strcmp("game_undo", argv[1]) == 0) {
     ok = test_undo();
-  }else if (strcmp("game_redo", argv[1]) == 0) {
+  } else if (strcmp("game_redo", argv[1]) == 0) {
     ok = test_redo();
-  } 
-  else if (strcmp("rectangular_grid", argv[1]) == 0) {
+  } else if (strcmp("rectangular_grid", argv[1]) == 0) {
     ok = test_rectangular_grid();
   } else if (strcmp("history_clear", argv[1]) == 0) {
     ok = test_history_clear();

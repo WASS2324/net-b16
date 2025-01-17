@@ -361,7 +361,7 @@ int test_game_check_edge() {
 }
 
 int test_get_adjacent_square() {
-    game g = game_new_empty_ext(5, 5, false);
+  game g = game_new_empty_ext(5, 5, false);
   uint pi_next, pj_next;
   bool test1 = game_get_ajacent_square(g, 0, 0, EAST, &pi_next, &pj_next);
   bool test2 = game_get_ajacent_square(g, 0, 0, SOUTH, &pi_next, &pj_next);
@@ -372,7 +372,8 @@ int test_get_adjacent_square() {
   bool test5 = game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
   bool test6 = game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(f);
-  return (test1 && test2 && test3 && test4 && test5 && test6) ? EXIT_SUCCESS : EXIT_FAILURE;
+  return (test1 && test2 && test3 && test4 && test5 && test6) ? EXIT_SUCCESS
+                                                              : EXIT_FAILURE;
 }
 
 int main(int argc, char *argv[]) {
