@@ -13,7 +13,7 @@
 #include "game_struct.h"
 #include "queue.h"
 void game_print(cgame g) {
-  {
+  
      printf("  ");
     for (int i = 0; i < g->nb_cols; i++) { 
         printf("%d ", i); 
@@ -46,7 +46,6 @@ void game_print(cgame g) {
             }
         }
         printf("|\n");
-    }
 
     printf("  ");
     for (int i = 0; i < g->nb_cols; i++) { 
