@@ -102,23 +102,76 @@ game game_copy(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  // Créer un nouveau jeu avec les mêmes dimensions et options
-  game gg = game_new_ext(g->nb_rows, g->nb_cols, NULL, NULL, g->wrapping);
-  if (!gg) {
-    fprintf(stderr, "La création du jeu copie a échouée");
+  /// Allocation de la structure de jeu
+  game copie = malloc(sizeof(struct game_s));
+  if (!copie) {
+    fprintf(stderr, "Erreur : allocation mémoire échouée pour la copie.\n");
     exit(EXIT_FAILURE);
   }
 
-  // Copier les formes et les orientations
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      gg->s[i][j] = g->s[i][j];
-      gg->d[i][j] = g->d[i][j];
+  // Copie des attributs simples
+  copie->nb_rows = g->nb_rows;
+  copie->nb_cols = g->nb_cols;
+  copie->wrapping = g->wrapping;
+
+  // Allocation des tableaux direction et shape
+  copie->d = malloc(copie->nb_rows * sizeof(direction*));
+  copie->s = malloc(copie->nb_rows * sizeof(shape*));
+  if (!copie->d || !copie->s) {
+    fprintf(stderr, "Erreur : allocation mémoire échouée pour les tableaux.\n");
+    free(copie->d);
+    free(copie->s);
+    free(copie);
+    exit(EXIT_FAILURE);
+  }
+
+  // Allocation et copie des données dans les tableaux
+  for (uint i = 0; i < copie->nb_rows; i++) {
+    copie->d[i] = malloc(copie->nb_cols * sizeof(direction));
+    copie->s[i] = malloc(copie->nb_cols * sizeof(shape));
+    if (!copie->d[i] || !copie->s[i]) {
+      fprintf(stderr, "Erreur : allocation mémoire échouée pour une ligne.\n");
+
+      // Libération des ressources allouées en cas d'erreur
+      for (uint j = 0; j <= i; j++) {
+        free(copie->d[j]);
+        free(copie->s[j]);
+      }
+      free(copie->d);
+      free(copie->s);
+      free(copie);
+      exit(EXIT_FAILURE);
+    }
+
+    for (uint j = 0; j < copie->nb_cols; j++) {
+      copie->d[i][j] = g->d[i][j];
+      copie->s[i][j] = g->s[i][j];
     }
   }
 
-  return gg;
+  // Initialisation des piles d'historique
+  copie->history = queue_copy(g->history);
+  copie->redo_history = queue_copy(g->redo_history);
+
+  if (!copie->history || !copie->redo_history) {
+    fprintf(stderr, "Erreur : échec de la copie des historiques.\n");
+
+    // Libération des ressources allouées en cas d'erreur
+    for (uint i = 0; i < copie->nb_rows; i++) {
+      free(copie->d[i]);
+      free(copie->s[i]);
+    }
+    free(copie->d);
+    free(copie->s);
+    free(copie);
+    exit(EXIT_FAILURE);
+  }
+
+  return copie;
 }
+
+
+
 
 void game_delete(game g) {
   if (!g) {
