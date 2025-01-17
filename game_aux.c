@@ -284,22 +284,45 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   uint pi_next = 0, pj_next = 0;
+
+  // Vérifier si le jeu a une case adjacente valide dans la direction donnée
   if (!game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-    return NOEDGE;
+    return NOEDGE;  // Pas de bord si la case adjacente est invalide
   }
+
+  // Gestion du wrapping : Si le jeu est en mode wrapping, ajuster les indices
+  // des cases adjacentes
+  if (g->wrapping) {
+    if (i == 0 && d == NORTH) {
+      pi_next =
+          g->nb_rows - 1;  // L'index de la ligne opposée pour le "wrapping"
+    } else if (i == g->nb_rows - 1 && d == SOUTH) {
+      pi_next = 0;  // L'index de la ligne opposée pour le "wrapping"
+    } else if (j == 0 && d == WEST) {
+      pj_next =
+          g->nb_cols - 1;  // L'index de la colonne opposée pour le "wrapping"
+    } else if (j == g->nb_cols - 1 && d == EAST) {
+      pj_next = 0;  // L'index de la colonne opposée pour le "wrapping"
+    }
+  }
+
+  // Comparaison des bords
   if (game_has_half_edge(g, i, j, d) &&
       !game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-    return MISMATCH;
+    return MISMATCH;  // Une moitié de bord existe, mais l'autre n'existe pas
   }
+
   if (!game_has_half_edge(g, i, j, d) &&
       game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-    return NOEDGE;
+    return NOEDGE;  // Une moitié de bord existe, mais pas l'autre
   }
+
   if (game_has_half_edge(g, i, j, d) &&
       game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-    return MATCH;
+    return MATCH;  // Les deux moitiés de bord existent
   }
-  return NOEDGE;
+
+  return NOEDGE;  // Aucun bord trouvé
 }
 
 static void dfs(cgame g, bool visited[g->nb_rows][g->nb_cols], uint i, uint j) {
