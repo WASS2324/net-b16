@@ -154,7 +154,8 @@ game game_copy(cgame g) {
   copie->redo_history = queue_new();
 
   if (!copie->history || !copie->redo_history) {
-    fprintf(stderr, "Erreur : échec de l'initialisation des piles d'historique.\n");
+    fprintf(stderr,
+            "Erreur : échec de l'initialisation des piles d'historique.\n");
 
     // Libération des ressources allouées en cas d'erreur
     for (uint i = 0; i < copie->nb_rows; i++) {
@@ -169,9 +170,6 @@ game game_copy(cgame g) {
 
   return copie;
 }
-
-
-
 
 void game_delete(game g) {
   if (!g) {
