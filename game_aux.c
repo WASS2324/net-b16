@@ -13,24 +13,20 @@
 #include "game_struct.h"
 #include "queue.h"
 void game_print(cgame g) {
-    int max_size = 10; 
-
-    printf("  ");
-    for (int i = 0; i < max_size; i++) { 
+  {
+     printf("  ");
+    for (int i = 0; i < g->nb_cols; i++) { 
         printf("%d ", i); 
     }
     printf("\n  ");
-    for (int i = 0; i < max_size; i++) { 
+    for (int i = 0; i < g->nb_cols; i++) { 
         printf("-");
     }
     printf("\n");
 
-    for (int j = 0; j < max_size; j++) { 
+    for (int j = 0; j < g->nb_rows; j++) { 
         printf("%d|", j); 
-        for (int i = 0; i < max_size; i++) { 
-            if (j >= g->nb_rows || i >= g->nb_cols) { 
-                printf("  ");
-            } else {
+        for (int i = 0; i < g->nb_cols; i++) { 
                 shape s = game_get_piece_shape(g, j, i); 
                 direction d = game_get_piece_orientation(g, j, i);
 
@@ -53,7 +49,7 @@ void game_print(cgame g) {
     }
 
     printf("  ");
-    for (int i = 0; i < max_size; i++) { 
+    for (int i = 0; i < g->nb_cols; i++) { 
         printf("-");
     }
     printf("\n");
