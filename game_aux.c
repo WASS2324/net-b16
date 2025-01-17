@@ -13,24 +13,21 @@
 #include "game_struct.h"
 #include "queue.h"
 void game_print(cgame g) {
-  
-     printf("  ");
-    for (int i = 0; i < g->nb_cols; i++) { 
-        printf("%d ", i); 
-    }
-    printf("\n  ");
-    for (int i = 0; i < g->nb_cols; i++) { 
-        printf("-");
-    }
-    printf("\n");
-
-    for (int j = 0; j < g->nb_rows; j++) { 
-        printf("%d|", j); 
-        for (int i = 0; i < g->nb_cols; i++) { 
-                shape s = game_get_piece_shape(g, j, i); 
-                direction d = game_get_piece_orientation(g, j, i);
-
-                char symbol = ' ';
+  printf("   ");
+  for (int x = 0; x < g->nb_cols; x++) {
+    printf("%d ", x);
+  }
+  printf("\n   ");
+  for (int x = 0; x < g->nb_cols; x++) {
+    printf("--");
+  }
+  printf("-\n");
+  for (int y = 0; y < g->nb_rows; y++) {
+    printf("%d |", y);
+    for (int x = 0; x < g->nb_cols; x++) {
+      shape s = game_get_piece_shape(g, y, x);
+      direction d = game_get_piece_orientation(g, y, x);
+      char symbol = ' ';
                 if (s == 1)
                     symbol = 'T';
                 else if (s == 2)
@@ -43,15 +40,14 @@ void game_print(cgame g) {
                     symbol = '+';
 
                 printf("%c ", symbol);
-            }
-        }
-        printf("|\n");
-
-    printf("  ");
-    for (int i = 0; i < g->nb_cols; i++) { 
-        printf("-");
     }
-    printf("\n");
+    printf("|\n");
+  }
+  printf("   ");
+  for (int x = 0; x < g->nb_cols; x++) {
+    printf("--");
+  }
+  printf("-\n");
 }
 
 game game_default(void) {
