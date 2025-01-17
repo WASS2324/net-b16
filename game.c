@@ -98,11 +98,11 @@ game game_new_empty(void) {
 
 game game_copy(cgame g) {
   if (!g) {
-    fprintf(stderr, "Le jeu n'existe pas");
+    fprintf(stderr, "Erreur : le jeu source est NULL.\n");
     exit(EXIT_FAILURE);
   }
 
-  /// Allocation de la structure de jeu
+  // Allocation de la structure game
   game copie = malloc(sizeof(struct game_s));
   if (!copie) {
     fprintf(stderr, "Erreur : allocation mémoire échouée pour la copie.\n");
@@ -115,8 +115,8 @@ game game_copy(cgame g) {
   copie->wrapping = g->wrapping;
 
   // Allocation des tableaux direction et shape
-  copie->d = malloc(copie->nb_rows * sizeof(direction*));
-  copie->s = malloc(copie->nb_rows * sizeof(shape*));
+  copie->d = malloc(copie->nb_rows * sizeof(direction *));
+  copie->s = malloc(copie->nb_rows * sizeof(shape *));
   if (!copie->d || !copie->s) {
     fprintf(stderr, "Erreur : allocation mémoire échouée pour les tableaux.\n");
     free(copie->d);
@@ -149,12 +149,12 @@ game game_copy(cgame g) {
     }
   }
 
-  // Initialisation des piles d'historique
-  copie->history = queue_copy(g->history);
-  copie->redo_history = queue_copy(g->redo_history);
+  // Initialisation des piles d'historique à des piles vides
+  copie->history = queue_new();
+  copie->redo_history = queue_new();
 
   if (!copie->history || !copie->redo_history) {
-    fprintf(stderr, "Erreur : échec de la copie des historiques.\n");
+    fprintf(stderr, "Erreur : échec de l'initialisation des piles d'historique.\n");
 
     // Libération des ressources allouées en cas d'erreur
     for (uint i = 0; i < copie->nb_rows; i++) {
