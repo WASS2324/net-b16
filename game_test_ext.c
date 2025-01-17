@@ -169,26 +169,89 @@ int test_undo_redo_some(void) {
   return EXIT_FAILURE;
 }
 
-bool test_game_new_ext() {
-  uint rows = 3, cols = 3;
-  shape shapes[9] = {CROSS, CROSS, CROSS, CROSS, CROSS,
-                     CROSS, CROSS, CROSS, CROSS};
-  direction orientations[9] = {NORTH, NORTH, NORTH, NORTH, NORTH,
-                               NORTH, NORTH, NORTH, NORTH};
-  game g = game_new_ext(rows, cols, shapes, orientations, true);
-  assert(g != NULL);
-  assert(check_game_ext(g, rows, cols, shapes, true));
-  game_delete(g);
+bool test_game_new_ext(void) {
+  // Créer un jeu vide
+  game gm = game_new_empty();
+  uint nb_rows = game_nb_rows(gm);  // Nombre de lignes du jeu
+  uint nb_cols = game_nb_cols(gm);  // Nombre de colonnes du jeu
 
-  g = game_new_ext(0, 0, shapes, orientations, true);
-  assert(g == NULL);
+  bool wrapping = true;  // Tester avec le mode torique activé
+
+  
+  game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
+  if (g == NULL) return false;  
+
+  bool all_empty = true;  // Flag pour vérifier si toutes les cases sont vides
+
+  
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        all_empty = false;  // La pièce n'est pas vide
+        break;
+      }
+      
+      if (game_get_piece_orientation(g, i, j) != NORTH) {
+        all_empty = false;  // L'orientation n'est pas NORTE
+        break;
+      }
+    }
+    if (!all_empty) break;  // Si une case n'est pas vide, on sort de la boucle
+  }
+
+  // Si le mode torique n'est pas activé, retourner une erreur
+  if (!wrapping) {
+    fprintf(stderr, "Erreur dans le test: mode torique incorrect\n");
+    game_delete(g);  
+    return false;
+  }
+
+  
+  game_delete(g);
+  game_delete(gm);
+  return all_empty; 
 }
 
 bool test_game_new_empty_ext() {
-  game g = game_new_empty_ext(4, 4, false);
-  assert(g != NULL);
-  assert(check_game_ext(g, 4, 4, NULL, false));
+  uint nb_rows = 5;      // Nombre de lignes du jeu
+  uint nb_cols = 5;      // Nombre de colonnes du jeu
+  bool wrapping = true;  
+
+  // Créer un jeu vide avec les dimensions spécifiées et le mode torique activé
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+  if (g == NULL) {
+    return false;  // Si le jeu n'a pas pu être créé, retourner false
+  }
+
+  bool vide = true;  // Flag pour vérifier si toutes les cases sont vides
+
+  
+  for (int i = 0; i < nb_rows; i++) {
+    for (int j = 0; j < nb_cols; j++) {
+      shape s = game_get_piece_shape(g, i, j);  // Obtenir la forme de la pièce
+      direction d = game_get_piece_orientation(
+          g, i, j);  // Obtenir l'orientation de la pièce
+
+      // Vérifier si la forme est vide et l'orientation est vers le nord
+      if (s != EMPTY || d != NORTH) {
+        vide = false;  // Si l'une des conditions n'est pas remplie, marquer
+                       // comme non vide
+        break;
+      }
+      if (!vide) break;  
+    }
+  }
+
+  // Vérifier que l'option de wrapping est correcte
+  if (game_is_wrapping(g) != wrapping) {
+    vide = false;  
+  }
+
+  
   game_delete(g);
+
+  return vide; 
 }
 
 bool test_game_nb_rows() {

@@ -39,6 +39,7 @@ target_link_libraries(game_test_nb_rows game)
 add_executable(game_test_is_wrapping game_test_ext.c)
 target_link_libraries(game_test_is_wrapping game)
 
+
 # Ajouter les tests
 enable_testing()
 include(CTest)
