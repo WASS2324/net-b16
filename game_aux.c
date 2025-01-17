@@ -12,76 +12,139 @@
 #include "game_moves.h"
 #include "game_struct.h"
 #include "queue.h"
+const char* shape_to_char(shape s, direction d) {
+  switch (s) {
+    case EMPTY:
+      return " ";  // Case vide
+    case ENDPOINT:
+      switch (d) {
+        case NORTH:
+          return "^";
+        case EAST:
+          return ">";
+        case SOUTH:
+          return "v";
+        case WEST:
+          return "<";
+        default:
+          return "?";
+      }
+    case SEGMENT:
+      switch (d) {
+        case NORTH:
+        case SOUTH:
+          return "|";
+        case EAST:
+        case WEST:
+          return "-";
+        default:
+          return "?";
+      }
+    case CORNER:
+      switch (d) {
+        case SOUTH:
+          return "\u2510";  // └
+        case WEST:
+          return "\u2518";  // ┘
+        case NORTH:
+          return "\u2514";  // ┐u2514
+        case EAST:
+          return "\u250C";  // ┌
+        default:
+          return "?";
+      }
+    case TEE:
+      switch (d) {
+        case SOUTH:
+          return "\u252C";  // ┬
+        case WEST:
+          return "\u2524";  // ┤
+        case NORTH:
+          return "\u2534";  // ┴
+        case EAST:
+          return "\u251C";  // ├
+        default:
+          return "?";
+      }
+    default:
+      return "?";
+  }
+}
+
+// Fonction d'affichage
 void game_print(cgame g) {
+  if (!g) {
+    printf("Le jeu est invalide (null).\n");
+    exit(EXIT_FAILURE);
+  }
+
+  // Utilisation des dimensions dynamiques
+  uint nb_rows = g->nb_rows;
+  uint nb_cols = g->nb_cols;
+
+  // Affichage des numéros de colonnes
   printf("   ");
-  for (int x = 0; x < g->nb_cols; x++) {
-    printf("%d ", x);
+  for (uint col = 0; col < nb_cols; col++) {
+    printf("%u ", col);
   }
   printf("\n   ");
-  for (int x = 0; x < g->nb_cols; x++) {
+
+  // Ligne de séparation
+  for (uint col = 0; col < nb_cols; col++) {
     printf("--");
   }
   printf("-\n");
-  for (int y = 0; y < g->nb_rows; y++) {
-    printf("%d |", y);
-    for (int x = 0; x < g->nb_cols; x++) {
-      shape s = game_get_piece_shape(g, y, x);
-      direction d = game_get_piece_orientation(g, y, x);
-      char symbol = ' ';
-                if (s == 1)
-                    symbol = 'T';
-                else if (s == 2)
-                    symbol = '>';
-                else if (s == 3)
-                    symbol = 'v';
-                else if (s == 4)
-                    symbol = '<';
-                else if (s == 5)  // Cross
-                    symbol = '+';
 
-                printf("%c ", symbol);
+  // Affichage des lignes de la grille
+  for (uint i = 0; i < nb_rows; i++) {
+    printf("%u |", i);  // Affiche le numéro de ligne
+    for (uint j = 0; j < nb_cols; j++) {
+      // Déréférencement des pointeurs pour obtenir la forme et l'orientation
+      shape s = g->s[i][j];
+      direction d = g->d[i][j];
+      printf("%s ", shape_to_char(s, d));
     }
     printf("|\n");
   }
+
+  // Ligne de séparation finale
   printf("   ");
-  for (int x = 0; x < g->nb_cols; x++) {
+  for (uint col = 0; col < nb_cols; col++) {
     printf("--");
   }
   printf("-\n");
 }
 
-game game_default(void) {
-  // Créer un jeu vide
-  game g = game_new_empty();
-  uint nb_rows = g->nb_rows;
-  uint nb_cols = g->nb_cols;
-  nb_rows = 5;
-  nb_cols = 5;
+// Implémentation de la fonction game_default
 
+game game_default(void) {
+  game g = game_new_empty();
   if (g == NULL) {
-    fprintf(stderr, "Erreur lors de la création du jeu vide.\n");
+    fprintf(stderr, "erreur");
     exit(EXIT_FAILURE);
   }
+  // D
 
-  // Définir les formes et orientations pour chaque pièce en suivant la grille
-  // donnée
-  shape default_shapes[5][5] = {{3, 1, 1, 3, 1},
-                                {4, 4, 4, 4, 4},
-                                {1, 1, 4, 1, 2},
-                                {1, 4, 4, 3, 2},
-                                {1, 4, 1, 1, 1}};
+  shape shapes[5 * 5] = {
+      CORNER,   ENDPOINT, ENDPOINT, CORNER,   ENDPOINT,  // Ligne 0
+      TEE,      TEE,      TEE,      TEE,      TEE,       // Ligne 1
+      ENDPOINT, ENDPOINT, TEE,      ENDPOINT, SEGMENT,   // Ligne 2
+      ENDPOINT, TEE,      TEE,      CORNER,   SEGMENT,   // Ligne 3
+      ENDPOINT, TEE,      ENDPOINT, ENDPOINT, ENDPOINT   // Ligne 4
+  };
 
-  direction default_orientations[5][5] = {{WEST, NORTH, WEST, NORTH, SOUTH},
-                                          {SOUTH, WEST, NORTH, EAST, EAST},
-                                          {EAST, NORTH, WEST, WEST, EAST},
-                                          {SOUTH, SOUTH, NORTH, WEST, NORTH},
-                                          {EAST, WEST, SOUTH, EAST, SOUTH}};
+  direction orientations[5 * 5] = {
+      WEST,  NORTH, WEST,  NORTH, SOUTH,  // Ligne 0
+      SOUTH, WEST,  NORTH, EAST,  EAST,   // Ligne 1
+      EAST,  NORTH, WEST,  WEST,  WEST,   // Ligne 2
+      SOUTH, SOUTH, NORTH, WEST,  NORTH,  // Ligne 3
+      EAST,  WEST,  SOUTH, EAST,  SOUTH   // Ligne 4
+  };
 
-  // Remplir le jeu avec ces valeurs
-  for (int i = 0; i < 5; i++) {
-    for (int j = 0; j < 5; j++) {
-      game_set_piece_shape(g, i, j, default_shapes[i][j]);
-      game_set_piece_orientation(g, i, j, default_orientations[i][j]);
+  for (uint i = 0; i < 5; i++) {
+    for (uint j = 0; j < 5; j++) {
+      game_set_piece_shape(g, i, j, shapes[i * 5 + j]);
+      game_set_piece_orientation(g, i, j, orientations[i * 5 + j]);
     }
   }
 
