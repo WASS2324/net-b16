@@ -282,13 +282,13 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     fprintf(stderr, "Invalid game or indices out of bounds\n");
     exit(EXIT_FAILURE);
   }
-  
-  bool hh1, hh2; // Half-edge presence flags
+
+  bool hh1, hh2;  // Half-edge presence flags
 
   switch (d) {
     case NORTH:
       hh1 = game_has_half_edge(g, i, j, NORTH);
-      if (i == 0) { // Topmost row
+      if (i == 0) {  // Topmost row
         if (g->wrapping) {
           hh2 = game_has_half_edge(g, g->nb_rows - 1, j, SOUTH);
         } else {
@@ -301,7 +301,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
     case SOUTH:
       hh1 = game_has_half_edge(g, i, j, SOUTH);
-      if (i == g->nb_rows - 1) { // Bottommost row
+      if (i == g->nb_rows - 1) {  // Bottommost row
         if (g->wrapping) {
           hh2 = game_has_half_edge(g, 0, j, NORTH);
         } else {
@@ -314,7 +314,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
     case WEST:
       hh1 = game_has_half_edge(g, i, j, WEST);
-      if (j == 0) { // Leftmost column
+      if (j == 0) {  // Leftmost column
         if (g->wrapping) {
           hh2 = game_has_half_edge(g, i, g->nb_cols - 1, EAST);
         } else {
@@ -327,7 +327,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
     case EAST:
       hh1 = game_has_half_edge(g, i, j, EAST);
-      if (j == g->nb_cols - 1) { // Rightmost column
+      if (j == g->nb_cols - 1) {  // Rightmost column
         if (g->wrapping) {
           hh2 = game_has_half_edge(g, i, 0, WEST);
         } else {
@@ -443,10 +443,11 @@ bool game_is_well_paired(cgame g) {
 
       for (direction d = 0; d < NB_DIRS; d++) {
         edge_status status = game_check_edge(g, i, j, d);
-        
+
         // Ajout de logs pour identifier les erreurs
         if (status == MISMATCH) {
-          fprintf(stderr, "Mismatch found at (%u, %u) in direction %d\n", i, j, d);
+          fprintf(stderr, "Mismatch found at (%u, %u) in direction %d\n", i, j,
+                  d);
           return false;
         }
       }
