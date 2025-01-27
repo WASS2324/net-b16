@@ -12,10 +12,21 @@
 #include "queue.h"
 #include "game_tools.h"
 
+game game_load(char* filename){
+    FILE* file = fopen(filename,"r");
+    if(file==NULL){
+        fprintf(stderr,"%s does not exist", filename);
+        exit(EXIT_FAILURE);
+    }
+    unsigned int nb_rows;
+    unsigned int nb_cols;
+    unsigned int wrapping;
+    
+    int read = fscanf(file," %u %u %u", &nb_rows, &nb_cols, &wrapping);
+    assert(read==3);
+    
 
 
-
-
-game game_load(char* filename);
+}
 
 void game_save(cgame g, char* filename);
