@@ -40,3 +40,16 @@ void game_save(cgame g, char* filename);
  */
 
 #endif  // __GAME_TOOLS_H__
+
+// game_tools.h
+#ifndef GAME_TOOLS_H
+#define GAME_TOOLS_H
+
+#include "game.h"
+
+// Déclarations explicites des fonctions de traduction
+char shape_to_char(shape s);
+char direction_to_char(direction d);
+
+
+#endif

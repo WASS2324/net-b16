@@ -215,3 +215,6 @@ void game_undo(game g);
 void game_redo(game g);
 
 #endif  // __GAME_H__
+
+shape game_get_shape(cgame g,uint i,uint j);
+direction game_get_direction(cgame g,uint i,uint j);
