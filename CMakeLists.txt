@@ -8,10 +8,12 @@ include_directories(${CMAKE_SOURCE_DIR})
 
 
 # Créer la bibliothèque statique libg à partir des fichiers source game.c et game_aux.c , arnighd game_ext
-add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c game_private.c add_edge.c ) 
+add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c game_private.c add_edge.c game_random.c) 
 
 
 # Créer les exécutables et lier la bibliothèque libg
+add_executable(game_random game_random.c)
+target_link_libraries(game_random game)
 add_executable(game_text game_text.c)
 target_link_libraries(game_text game )
 

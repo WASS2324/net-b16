@@ -46,69 +46,8 @@ int main(int argc, char* argv[]) {
         }
 
         // Traiter la commande
-        if (command == 'r') {
-            uint nb_rows, nb_cols, nb_empty, nb_extra;
-            bool wrapping;
-
-            // Prompt the user for parameters
-            printf("Entrez le nombre de lignes : ");
-            if (scanf("%u", &nb_rows) != 1) {
-                printf("Entrée invalide pour le nombre de lignes.\n");
-                clear_input_buffer();
-                continue;
-            }
-
-            printf("Entrez le nombre de colonnes : ");
-            if (scanf("%u", &nb_cols) != 1) {
-                printf("Entrée invalide pour le nombre de colonnes.\n");
-                clear_input_buffer();
-                continue;
-            }
-
-            printf("Activer le wrapping (0 = non, 1 = oui) : ");
-            if (scanf("%u", &wrapping) != 1) {
-                printf("Entrée invalide pour le wrapping.\n");
-                clear_input_buffer();
-                continue;
-            }
-
-            printf("Entrez le nombre de cases vides : ");
-            if (scanf("%u", &nb_empty) != 1) {
-                printf("Entrée invalide pour le nombre de cases vides.\n");
-                clear_input_buffer();
-                continue;
-            }
-
-            printf("Entrez le nombre d'arêtes supplémentaires : ");
-            if (scanf("%u", &nb_extra) != 1) {
-                printf("Entrée invalide pour le nombre d'arêtes supplémentaires.\n");
-                clear_input_buffer();
-                continue;
-            }
-
-            // Validate input
-            if (nb_rows < 2 || nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) {
-                printf("Paramètres invalides. Assurez-vous que :\n");
-                printf("- Le nombre de lignes et colonnes est >= 2\n");
-                printf("- Le nombre de cases vides <= (lignes * colonnes - 2)\n");
-                continue;
-            }
-
-            // Generate a random game
-            game new_game = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
-            if (!new_game) {
-                printf("Erreur : Échec de la génération du jeu aléatoire.\n");
-                continue;
-            }
-
-            // Replace the current game with the new random game
-            game_delete(g);  // Free the old game
-            g = new_game;    // Assign the new game
-
-            // Print the new game
-            printf("Nouveau jeu aléatoire généré :\n");
-            game_print(g);
-        } else if (command == 'z') {
+        
+         else if (command == 'z') {
             game_undo(g);
             printf("Undo effectué :\n");
             game_print(g);
