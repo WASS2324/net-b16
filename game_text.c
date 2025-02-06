@@ -6,9 +6,23 @@
 #include "game.h"
 #include "game_ext.h"
 #include "game_struct.h"
+#include "game_private.h"
+#include "game_tools.h"
+#include "queue.h"
+#include "game_aux.h"
+#include "game_aux.h"
 
-int main(void) {
-  game g = game_default();
+
+int main(int argc, char* argv[]) {
+  game g;
+  if(argc>1){
+    g = game_load(argv[1]);
+  }
+  else{
+    g=game_default();
+  }
+
+  
   if (!g) {
     fprintf(stderr, "Erreur : Échec de l'initialisation du jeu.\n");
     return EXIT_FAILURE;

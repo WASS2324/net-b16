@@ -132,8 +132,8 @@ void game_save(cgame g, char* filename) {
     for (uint i = 0; i < game_nb_rows(g); i++) {
         for (uint j = 0; j < game_nb_cols(g); j++) {
             // Récupérer la forme et l'orientation
-            shape s = game_get_shape(g, i, j);
-            direction d = game_get_direction(g, i, j);
+            shape s = game_get_piece_shape(g, i, j);
+            direction d = game_get_piece_orientation(g, i, j);
 
             // Écrire la paire de caractères (ex: "CW", "TN")
             fprintf(file, "%c%c", shape_to_char(s), direction_to_char(d));

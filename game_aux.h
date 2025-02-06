@@ -103,6 +103,7 @@ bool game_is_well_paired(cgame g);
  * is a path between any two non-empty pieces.
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
+ * @pre The game @p g is assumed to be well paired.
  * @return true if the game is connected, false otherwise
  */
 bool game_is_connected(cgame g);

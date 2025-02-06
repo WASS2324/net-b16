@@ -16,6 +16,11 @@
 typedef unsigned int uint;
 
 /**
+ * @brief Size of the default game grid.
+ **/
+#define DEFAULT_SIZE 5
+
+/**
  * @brief The different piece shapes in the game.
  **/
 typedef enum {
@@ -38,10 +43,6 @@ typedef enum {
   WEST,      /**< west */
   NB_DIRS    /**< nb of directions */
 } direction;
-
-/**
- * @brief Size of the default game grid.
- **/
 
 /**
  * @brief The structure pointer that stores the game state.
@@ -86,11 +87,6 @@ game game_new(shape* shapes, direction* orientations);
  **/
 game game_copy(cgame g);
 
-struct move_s {
-  uint i, j;
-  direction old, new;
-};
-typedef struct move_s move;
 /**
  * @brief Tests if two games are equal.
  * @param g1 the first game
@@ -200,21 +196,4 @@ void game_reset_orientation(game g);
  */
 void game_shuffle_orientation(game g);
 
-/**
- * @brief Undoes the last move.
- * @param g the game
- * @pre @p g must be a valid pointer toward a game structure.
- **/
-void game_undo(game g);
-
-/**
- * @brief Redoes the last undone move.
- * @param g the game
- * @pre @p g must be a valid pointer toward a game structure.
- **/
-void game_redo(game g);
-
 #endif  // __GAME_H__
-
-shape game_get_shape(cgame g,uint i,uint j);
-direction game_get_direction(cgame g,uint i,uint j);
