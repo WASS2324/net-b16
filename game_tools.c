@@ -12,6 +12,44 @@
 #include "queue.h"
 #include "game_tools.h"
 
+char shape_to_char(shape s) {
+    switch(s) {
+        case SEGMENT :
+         return 'S'; 
+         
+        case CROSS :
+          return 'X'  ;
+
+        case TEE:
+         return 'T';  
+
+        case ENDPOINT:
+        return 'N';
+        case EMPTY:
+        return 'E';
+        case CORNER:
+        return 'C';
+        
+
+
+        default:
+            fprintf(stderr, "Erreur : Forme inconnue (%d)\n", s);
+            exit(EXIT_FAILURE);
+    }
+}
+
+// Convertit une orientation (direction) en caractère
+char direction_to_char(direction d) {
+    switch(d) {
+        case NORTH: return 'N';  // Nord → 'N'
+        case EAST:  return 'E';  // Est → 'E'
+        case SOUTH: return 'S';  // Sud → 'S'
+        case WEST:  return 'W';  // Ouest → 'W'
+        default:
+            fprintf(stderr, "Erreur : Orientation inconnue (%d)\n", d);
+            exit(EXIT_FAILURE);
+    }
+}
 
 shape translate_char_to_shape(char a) {
     switch (a) {
@@ -112,41 +150,3 @@ void game_save(cgame g, char* filename) {
 }
 
 // Convertit une forme (shape) en caractère
-char shape_to_char(shape s) {
-    switch(s) {
-        case SEGMENT :
-         return 'S'; 
-         
-        case CROSS :
-          return 'X'  ;
-
-        case TEE:
-         return 'T';  
-
-        case ENDPOINT:
-        return 'N';
-        case EMPTY:
-        return 'E';
-        case CORNER:
-        return 'C';
-        
-
-
-        default:
-            fprintf(stderr, "Erreur : Forme inconnue (%d)\n", s);
-            exit(EXIT_FAILURE);
-    }
-}
-
-// Convertit une orientation (direction) en caractère
-char direction_to_char(direction d) {
-    switch(d) {
-        case NORTH: return 'N';  // Nord → 'N'
-        case EAST:  return 'E';  // Est → 'E'
-        case SOUTH: return 'S';  // Sud → 'S'
-        case WEST:  return 'W';  // Ouest → 'W'
-        default:
-            fprintf(stderr, "Erreur : Orientation inconnue (%d)\n", d);
-            exit(EXIT_FAILURE);
-    }
-}
