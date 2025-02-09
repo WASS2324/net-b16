@@ -67,8 +67,7 @@ game game_default_solution(void) { return game_new(default_p, default_s); }
 
 /* ************************************************************************** */
 
-void game_print(cgame g)
-{
+void game_print(cgame g) {
   assert(g);
   printf("     ");
   for (uint j = 0; j < game_nb_cols(g); j++) printf("%d ", j);
@@ -103,8 +102,7 @@ int DIR2OFFSET[][2] = {
 /* ************************************************************************** */
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,  //
-                             uint* pi_next, uint* pj_next)
-{
+                             uint* pi_next, uint* pj_next) {
   assert(g);
   assert(i < g->nb_rows);
   assert(j < g->nb_cols);
@@ -138,8 +136,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,  //
 #define NEXT_DIR_CW(d) ((d + 1) % NB_DIRS)
 #define NEXT_DIR_CCW(d) ((d + 3) % NB_DIRS)
 
-static bool has_half_edge(shape s, direction o, direction d)
-{
+static bool has_half_edge(shape s, direction o, direction d) {
   switch (s) {
     case EMPTY:
       return false;
@@ -161,8 +158,7 @@ static bool has_half_edge(shape s, direction o, direction d)
 
 /* ************************************************************************** */
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d)
-{
+bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   assert(g);
   assert(i < g->nb_rows);
   assert(j < g->nb_cols);
@@ -174,8 +170,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d)
 
 /* ************************************************************************** */
 
-edge_status game_check_edge(cgame g, uint i, uint j, direction d)
-{
+edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   bool he = game_has_half_edge(g, i, j, d);
   uint nexti, nextj;
   bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
@@ -198,8 +193,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d)
 
 /* ************************************************************************** */
 
-static bool _mismatched(cgame g, uint i, uint j, direction d)
-{
+static bool _mismatched(cgame g, uint i, uint j, direction d) {
   edge_status status = game_check_edge(g, i, j, d);
   return status == MISMATCH;
 }
@@ -207,8 +201,7 @@ static bool _mismatched(cgame g, uint i, uint j, direction d)
 /* ************************************************************************** */
 
 // check if the game is well paired, ie. there is no edge mismatch
-bool game_is_well_paired(cgame g)
-{
+bool game_is_well_paired(cgame g) {
   for (uint i = 0; i < game_nb_rows(g); i++)
     for (uint j = 0; j < game_nb_cols(g); j++)
       for (direction d = 0; d < NB_DIRS; d++) {
@@ -226,8 +219,7 @@ typedef enum {
   BLACK, /* square fully visited (included all its neighbors) */
 } bfscolor;
 
-bool game_is_connected(cgame g)
-{
+bool game_is_connected(cgame g) {
   /* In this algorithm, we assume all pieces are well paired (no edge mismatch).
    */
 

@@ -1,27 +1,27 @@
 // @copyright University of Bordeaux. All rights reserved, 2024.
 
 /* ************************************************************************** */
-#include "game.h"
 #include <assert.h>
+
+#include "game.h"
+#include "game_aux.h"
 #include "game_ext.h"
-#include "game_tools.h"
+#include "game_moves.h"
 #include "game_private.h"
 #include "game_struct.h"
-#include "game_moves.h"
-#include "game_ext.h"
-#include "game_aux.h"
+#include "game_tools.h"
 /** @brief Hard-coding of pieces (shape & orientation) in an integer array.
  * @details The 4 least significant bits encode the presence of an half-edge in
  * the N-E-S-W directions (in that order). Thus, binary coding 1100 represents
  * the piece "└" (a corner in north orientation).
  */
 static uint _code[NB_SHAPES][NB_DIRS] = {
-    {0b0000, 0b0000, 0b0000, 0b0000}, // EMPTY {" ", " ", " ", " "}
-    {0b1000, 0b0100, 0b0010, 0b0001}, // ENDPOINT {"^", ">", "v", "<"},
-    {0b1010, 0b0101, 0b1010, 0b0101}, // SEGMENT {"|", "-", "|", "-"},
-    {0b1100, 0b0110, 0b0011, 0b1001}, // CORNER {"└", "┌", "┐", "┘"}
-    {0b1101, 0b1110, 0b0111, 0b1011}, // TEE {"┴", "├", "┬", "┤"}
-    {0b1111, 0b1111, 0b1111, 0b1111}  // CROSS {"+", "+", "+", "+"}
+    {0b0000, 0b0000, 0b0000, 0b0000},  // EMPTY {" ", " ", " ", " "}
+    {0b1000, 0b0100, 0b0010, 0b0001},  // ENDPOINT {"^", ">", "v", "<"},
+    {0b1010, 0b0101, 0b1010, 0b0101},  // SEGMENT {"|", "-", "|", "-"},
+    {0b1100, 0b0110, 0b0011, 0b1001},  // CORNER {"└", "┌", "┐", "┘"}
+    {0b1101, 0b1110, 0b0111, 0b1011},  // TEE {"┴", "├", "┬", "┤"}
+    {0b1111, 0b1111, 0b1111, 0b1111}   // CROSS {"+", "+", "+", "+"}
 };
 
 /* ************************************************************************** */
@@ -32,15 +32,13 @@ static uint _encode_shape(shape s, direction o) { return _code[s][o]; }
 /* ************************************************************************** */
 
 /** decode an integer code into a shape and an orientation */
-static bool _decode_shape(uint code, shape *s, direction *o)
-{
+static bool _decode_shape(uint code, shape *s, direction *o) {
   assert(code >= 0 && code < 16);
   assert(s);
   assert(o);
   for (int i = 0; i < NB_SHAPES; i++)
     for (int j = 0; j < NB_DIRS; j++)
-      if (code == _code[i][j])
-      {
+      if (code == _code[i][j]) {
         *s = i;
         *o = j;
         return true;
@@ -51,8 +49,7 @@ static bool _decode_shape(uint code, shape *s, direction *o)
 /* ************************************************************************** */
 
 /** add an half-edge in the direction d */
-static void _add_half_edge(game g, uint i, uint j, direction d)
-{
+static void _add_half_edge(game g, uint i, uint j, direction d) {
   assert(g);
   assert(i < game_nb_rows(g));
   assert(j < game_nb_cols(g));
@@ -61,9 +58,9 @@ static void _add_half_edge(game g, uint i, uint j, direction d)
   shape s = game_get_piece_shape(g, i, j);
   direction o = game_get_piece_orientation(g, i, j);
   uint code = _encode_shape(s, o);
-  uint mask = 0b1000 >> d;    // mask with half-edge in the direction d
-  assert((code & mask) == 0); // check there is no half-edge in the direction d
-  uint newcode = code | mask; // add the half-edge in the direction d
+  uint mask = 0b1000 >> d;     // mask with half-edge in the direction d
+  assert((code & mask) == 0);  // check there is no half-edge in the direction d
+  uint newcode = code | mask;  // add the half-edge in the direction d
   shape news;
   direction newo;
   bool ok = _decode_shape(newcode, &news, &newo);
@@ -92,8 +89,7 @@ static void _add_half_edge(game g, uint i, uint j, direction d)
  * @pre @p j < game width
  * @return true if an edge can be added, false otherwise
  */
-static bool _add_edge(game g, uint i, uint j, direction d)
-{
+static bool _add_edge(game g, uint i, uint j, direction d) {
   assert(g);
   assert(i < game_nb_rows(g));
   assert(j < game_nb_cols(g));
@@ -101,16 +97,13 @@ static bool _add_edge(game g, uint i, uint j, direction d)
 
   uint nexti, nextj;
   bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
-  if (!next)
-    return false;
+  if (!next) return false;
 
   // check if the two half-edges are free
   bool he = game_has_half_edge(g, i, j, d);
-  if (he)
-    return false;
+  if (he) return false;
   bool next_he = game_has_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
-  if (next_he)
-    return false;
+  if (next_he) return false;
 
   _add_half_edge(g, i, j, d);
   _add_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
