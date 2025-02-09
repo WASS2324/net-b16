@@ -38,8 +38,10 @@ target_link_libraries(game_test_nb_cols game)
 add_executable(game_test_nb_rows game_test_ext.c)
 target_link_libraries(game_test_nb_rows game)
 
+
 add_executable(game_test_is_wrapping game_test_ext.c)
 target_link_libraries(game_test_is_wrapping game)
+
 
 
 # Ajouter les tests
@@ -83,6 +85,11 @@ add_test(NAME test_game_nb_rows COMMAND game_test_nb_rows game_nb_rows)
 add_test(NAME test_game_is_wrapping COMMAND game_test_is_wrapping game_is_wrapping)
 add_test(NAME test_game_undo COMMAND game_test_ext game_undo)
 add_test(NAME test_game_redo COMMAND game_test_ext game_redo)
+
+# On va rajouter les test de game_tools ici 
+
+
+
 
 
 
