@@ -15,7 +15,8 @@
 // dans les parties du code où l'entrée de l'utilisateur est nécessaire.
 void clear_input_buffer() {
   int c;
-  while ((c = getchar()) != '\n' && c != EOF);
+  while ((c = getchar()) != '\n' && c != EOF)
+    ;
 }
 
 int main(int argc, char* argv[]) {
