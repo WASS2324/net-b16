@@ -150,136 +150,137 @@ void game_save(cgame g, char* filename) {
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
-  // Validate input parameters
-  if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) {
-    return NULL;
-  }
+    if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) return NULL;
 
-  // Create a new empty game
-  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  if (!g) {
-    return NULL;
-  }
+    game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+    if (!g) return NULL;
 
-  // Place two endpoints randomly
-  uint i, j, ni, nj;
-  direction d;
-  bool placed = false;
-  for (int attempts = 0; attempts < 100; attempts++) {
-    i = rand() % nb_rows;
-    j = rand() % nb_cols;
-    d = rand() % NB_DIRS;
-    if (game_get_ajacent_square(g, i, j, d, &ni, &nj)) {
-      game_set_piece_shape(g, i, j, ENDPOINT);
-      game_set_piece_orientation(g, i, j, d);
-      game_set_piece_shape(g, ni, nj, ENDPOINT);
-      game_set_piece_orientation(g, ni, nj, OPPOSITE_DIR(d));
-      placed = true;
-      break;
-    }
-  }
-  if (!placed) {
-    game_delete(g);
-    return NULL;
-  }
+    // Placement initial de deux endpoints
+    uint i, j, ni, nj;
+    direction d;
+    bool placed = false;
 
-  // Expansion phase: fill the grid with non-empty cells
-  int desired = nb_rows * nb_cols - nb_empty;
-  int current = 2;  // Start with the two endpoints
-  while (current < desired) {
-    // Collect candidates for expansion
-    typedef struct {
-      uint i, j;
-      direction d;
-    } Candidate;
-    Candidate *candidates = NULL;
-    size_t count = 0;
+    for (int attempts = 0; attempts < 100; attempts++) {
+        i = rand() % nb_rows;
+        j = rand() % nb_cols;
+        d = rand() % NB_DIRS;
 
-    for (uint x = 0; x < nb_rows; x++) {
-      for (uint y = 0; y < nb_cols; y++) {
-        shape s = game_get_piece_shape(g, x, y);
-        if (s != EMPTY && s != ENDPOINT) {  // Skip empty cells and endpoints
-          for (direction dir = 0; dir < NB_DIRS; dir++) {
-            if (!game_has_half_edge(g, x, y, dir)) {
-              uint adj_i, adj_j;
-              if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
-                  game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
-                candidates = realloc(candidates, (count + 1) * sizeof(Candidate));
-                if (!candidates) {
-                  game_delete(g);
-                  return NULL;
-                }
-                candidates[count++] = (Candidate){x, y, dir};
-              }
+        if (game_get_ajacent_square(g, i, j, d, &ni, &nj)) {
+            if (game_get_piece_shape(g, ni, nj) == EMPTY) {
+                game_set_piece_shape(g, i, j, ENDPOINT);
+                game_set_piece_orientation(g, i, j, d);
+                game_set_piece_shape(g, ni, nj, ENDPOINT);
+                game_set_piece_orientation(g, ni, nj, OPPOSITE_DIR(d));
+                placed = true;
+                break;
             }
-          }
         }
-      }
+    }
+    if (!placed) {
+        game_delete(g);
+        return NULL;
     }
 
-    if (count == 0) {
-      free(candidates);
-      game_delete(g);
-      return NULL;
-    }
+    // Expansion du chemin
+    int desired = nb_rows * nb_cols - nb_empty;
+    int current = 2;
 
-    // Randomly select a candidate and add an edge
-    size_t idx = rand() % count;
-    Candidate sel = candidates[idx];
-    if (_add_edge(g, sel.i, sel.j, sel.d)) {
-      current++;
-    } else {
-      free(candidates);
-      game_delete(g);
-      return NULL;
-    }
-    free(candidates);
-  }
+    while (current < desired) {
+        typedef struct {
+            uint i, j;
+            direction d;
+        } Candidate;
+        Candidate *candidates = NULL;
+        size_t count = 0;
 
-  // Add extra edges to create cycles
-  for (uint e = 0; e < nb_extra; e++) {
-    typedef struct {
-      uint i, j;
-      direction d;
-    } ExtraCandidate;
-    ExtraCandidate *extras = NULL;
-    size_t count = 0;
+        for (uint x = 0; x < nb_rows; x++) {
+            for (uint y = 0; y < nb_cols; y++) {
+                if (game_get_piece_shape(g, x, y) != EMPTY) {
+                    for (direction dir = 0; dir < NB_DIRS; dir++) {
+                        if (!game_has_half_edge(g, x, y, dir)) {
+                            uint adj_i, adj_j;
+                            if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
+                                game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
 
-    for (uint x = 0; x < nb_rows; x++) {
-      for (uint y = 0; y < nb_cols; y++) {
-        shape s = game_get_piece_shape(g, x, y);
-        if (s != EMPTY && s != ENDPOINT) {  // Skip empty cells and endpoints
-          for (direction dir = 0; dir < NB_DIRS; dir++) {
-            if (!game_has_half_edge(g, x, y, dir)) {
-              uint adj_i, adj_j;
-              if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
-                  game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
-                  !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
-                extras = realloc(extras, (count + 1) * sizeof(ExtraCandidate));
-                if (!extras) {
-                  game_delete(g);
-                  return NULL;
+                                Candidate *temp = realloc(candidates, (count + 1) * sizeof(Candidate));
+                                if (!temp) {
+                                    free(candidates);
+                                    game_delete(g);
+                                    return NULL;
+                                }
+                                candidates = temp;
+                                candidates[count++] = (Candidate){x, y, dir};
+                            }
+                        }
+                    }
                 }
-                extras[count++] = (ExtraCandidate){x, y, dir};
-              }
             }
-          }
         }
-      }
+
+        if (count == 0) {
+            free(candidates);
+            game_delete(g);
+            return NULL;
+        }
+
+        size_t idx = rand() % count;
+        Candidate sel = candidates[idx];
+        free(candidates);
+
+        if (_add_edge(g, sel.i, sel.j, sel.d)) {
+            current++;
+        } else {
+            game_delete(g);
+            return NULL;
+        }
+    } // <-- Closing brace for the `while` loop
+
+    // Ajout de cycles
+    for (uint e = 0; e < nb_extra; e++) {
+        typedef struct {
+            uint i, j;
+            direction d;
+        } ExtraCandidate;
+
+        ExtraCandidate *extras = NULL;
+        size_t count = 0;
+
+        for (uint x = 0; x < nb_rows; x++) {
+            for (uint y = 0; y < nb_cols; y++) {
+                if (game_get_piece_shape(g, x, y) != EMPTY) {
+                    for (direction dir = 0; dir < NB_DIRS; dir++) {
+                        if (!game_has_half_edge(g, x, y, dir)) {
+                            uint adj_i, adj_j;
+                            if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
+                                game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
+                                !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
+
+                                ExtraCandidate *temp = realloc(extras, (count + 1) * sizeof(ExtraCandidate));
+                                if (!temp) {
+                                    free(extras);
+                                    game_delete(g);
+                                    return NULL;
+                                }
+                                extras = temp;
+                                extras[count++] = (ExtraCandidate){x, y, dir};
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (count == 0) {
+            free(extras);
+            break;
+        }
+
+        size_t idx = rand() % count;
+        ExtraCandidate sel = extras[idx];
+        free(extras);
+        _add_edge(g, sel.i, sel.j, sel.d);
     }
 
-    if (count == 0) {
-      free(extras);
-      break;
-    }
-
-    // Randomly select a candidate and add an edge
-    size_t idx = rand() % count;
-    ExtraCandidate sel = extras[idx];
-    _add_edge(g, sel.i, sel.j, sel.d);
-    free(extras);
-  }
-
-  return g;
+    return g;
 }
-
+     
