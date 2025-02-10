@@ -159,23 +159,24 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     uint i, j, ni, nj;
     direction d;
     bool placed = false;
-
+    
     for (int attempts = 0; attempts < 100; attempts++) {
         i = rand() % nb_rows;
         j = rand() % nb_cols;
         d = rand() % NB_DIRS;
 
-        if (game_get_ajacent_square(g, i, j, d, &ni, &nj)) {
-            if (game_get_piece_shape(g, ni, nj) == EMPTY) {
-                game_set_piece_shape(g, i, j, ENDPOINT);
-                game_set_piece_orientation(g, i, j, d);
-                game_set_piece_shape(g, ni, nj, ENDPOINT);
-                game_set_piece_orientation(g, ni, nj, OPPOSITE_DIR(d));
-                placed = true;
-                break;
-            }
+        if (game_get_ajacent_square(g, i, j, d, &ni, &nj) &&
+            game_get_piece_shape(g, ni, nj) == EMPTY) {
+            
+            game_set_piece_shape(g, i, j, ENDPOINT);
+            game_set_piece_orientation(g, i, j, d);
+            game_set_piece_shape(g, ni, nj, ENDPOINT);
+            game_set_piece_orientation(g, ni, nj, OPPOSITE_DIR(d));
+            placed = true;
+            break;
         }
     }
+
     if (!placed) {
         game_delete(g);
         return NULL;
@@ -184,7 +185,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     // Expansion du chemin
     int desired = nb_rows * nb_cols - nb_empty;
     int current = 2;
-
+    
     while (current < desired) {
         typedef struct {
             uint i, j;
@@ -230,9 +231,6 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
 
         if (_add_edge(g, sel.i, sel.j, sel.d)) {
             current++;
-        } else {
-            game_delete(g);
-            return NULL;
         }
     }
 
@@ -279,6 +277,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
         size_t idx = rand() % count;
         ExtraCandidate sel = extras[idx];
         free(extras);
+
         _add_edge(g, sel.i, sel.j, sel.d);
     }
 
