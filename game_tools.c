@@ -150,12 +150,12 @@ void game_save(cgame g, char* filename) {
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
-  // Check if the grid size is valid and if the number of empty cells is reasonable
+  // Validate input parameters
   if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) {
     return NULL;
   }
 
-  // Create a new empty game with the specified dimensions and wrapping
+  // Create a new empty game
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   if (!g) {
     return NULL;
@@ -205,6 +205,10 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
                 candidates = realloc(candidates, (count + 1) * sizeof(Candidate));
+                if (!candidates) {
+                  game_delete(g);
+                  return NULL;
+                }
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
@@ -252,6 +256,10 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
                   game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
                   !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
                 extras = realloc(extras, (count + 1) * sizeof(ExtraCandidate));
+                if (!extras) {
+                  game_delete(g);
+                  return NULL;
+                }
                 extras[count++] = (ExtraCandidate){x, y, dir};
               }
             }
@@ -274,3 +282,4 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
 
   return g;
 }
+
