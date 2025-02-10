@@ -188,8 +188,9 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
-      for (uint y = 0; y < nb_cols; y++)
-        if (game_get_piece_shape(g, x, y) != EMPTY)
+      for (uint y = 0; y < nb_cols; y++) {
+        shape s = game_get_piece_shape(g, x, y);
+        if (s != EMPTY && s != ENDPOINT)  
           for (direction dir = 0; dir < NB_DIRS; dir++)
             if (!game_has_half_edge(g, x, y, dir)) {
               uint adj_i, adj_j;
@@ -200,6 +201,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
+      }
 
     if (count == 0) {
       game_delete(g);
@@ -227,8 +229,9 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
-      for (uint y = 0; y < nb_cols; y++)
-        if (game_get_piece_shape(g, x, y) != EMPTY)
+      for (uint y = 0; y < nb_cols; y++) {
+        shape s = game_get_piece_shape(g, x, y);
+        if (s != EMPTY && s != ENDPOINT)  
           for (direction dir = 0; dir < NB_DIRS; dir++)
             if (!game_has_half_edge(g, x, y, dir)) {
               uint adj_i, adj_j;
@@ -239,6 +242,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                 extras[count++] = (ExtraCandidate){x, y, dir};
               }
             }
+      }
 
     if (count == 0) break;
     size_t idx = rand() % count;
