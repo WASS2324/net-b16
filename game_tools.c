@@ -150,14 +150,18 @@ void game_save(cgame g, char* filename) {
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
-  if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2))
+  // Check if the grid size is valid and if the number of empty cells is reasonable
+  if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) {
     return NULL;
+  }
 
+  // Create a new empty game with the specified dimensions and wrapping
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  if (!g)
+  if (!g) {
     return NULL;
+  }
 
-  // Placement initial de deux endpoints
+  // Place two endpoints randomly
   uint i, j, ni, nj;
   direction d;
   bool placed = false;
@@ -179,11 +183,11 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     return NULL;
   }
 
-  // Expansion
+  // Expansion phase: fill the grid with non-empty cells
   int desired = nb_rows * nb_cols - nb_empty;
-  int current = 2;
+  int current = 2;  // Start with the two endpoints
   while (current < desired) {
-    // Collecte des candidats
+    // Collect candidates for expansion
     typedef struct {
       uint i, j;
       direction d;
@@ -191,10 +195,11 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     Candidate *candidates = NULL;
     size_t count = 0;
 
-    for (uint x = 0; x < nb_rows; x++)
-      for (uint y = 0; y < nb_cols; y++)
-        if (game_get_piece_shape(g, x, y) != EMPTY)
-          for (direction dir = 0; dir < NB_DIRS; dir++)
+    for (uint x = 0; x < nb_rows; x++) {
+      for (uint y = 0; y < nb_cols; y++) {
+        shape s = game_get_piece_shape(g, x, y);
+        if (s != EMPTY && s != ENDPOINT) {  // Skip empty cells and endpoints
+          for (direction dir = 0; dir < NB_DIRS; dir++) {
             if (!game_has_half_edge(g, x, y, dir)) {
               uint adj_i, adj_j;
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
@@ -203,17 +208,23 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
+          }
+        }
+      }
+    }
 
     if (count == 0) {
       free(candidates);
       game_delete(g);
       return NULL;
     }
+
+    // Randomly select a candidate and add an edge
     size_t idx = rand() % count;
     Candidate sel = candidates[idx];
-    if (_add_edge(g, sel.i, sel.j, sel.d))
+    if (_add_edge(g, sel.i, sel.j, sel.d)) {
       current++;
-    else {
+    } else {
       free(candidates);
       game_delete(g);
       return NULL;
@@ -221,7 +232,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     free(candidates);
   }
 
-  // Ajout de cycles
+  // Add extra edges to create cycles
   for (uint e = 0; e < nb_extra; e++) {
     typedef struct {
       uint i, j;
@@ -230,10 +241,11 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     ExtraCandidate *extras = NULL;
     size_t count = 0;
 
-    for (uint x = 0; x < nb_rows; x++)
-      for (uint y = 0; y < nb_cols; y++)
-        if (game_get_piece_shape(g, x, y) != EMPTY)
-          for (direction dir = 0; dir < NB_DIRS; dir++)
+    for (uint x = 0; x < nb_rows; x++) {
+      for (uint y = 0; y < nb_cols; y++) {
+        shape s = game_get_piece_shape(g, x, y);
+        if (s != EMPTY && s != ENDPOINT) {  // Skip empty cells and endpoints
+          for (direction dir = 0; dir < NB_DIRS; dir++) {
             if (!game_has_half_edge(g, x, y, dir)) {
               uint adj_i, adj_j;
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
@@ -243,11 +255,17 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
                 extras[count++] = (ExtraCandidate){x, y, dir};
               }
             }
+          }
+        }
+      }
+    }
 
     if (count == 0) {
       free(extras);
       break;
     }
+
+    // Randomly select a candidate and add an edge
     size_t idx = rand() % count;
     ExtraCandidate sel = extras[idx];
     _add_edge(g, sel.i, sel.j, sel.d);

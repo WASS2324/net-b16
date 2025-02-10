@@ -17,8 +17,7 @@ int main(int argc, char *argv[]) {
     printf("Nombre d'arguments insuffisant\n");
     return EXIT_FAILURE;
   }
-  game g = game_random(atoi(argv[1]), atoi(argv[2]), argv[3], atoi(argv[4]),
-                       atoi(argv[5]));
+  game g = game_random(atoi(argv[1]), atoi(argv[2]), atoi(argv[3]) != 0, atoi(argv[4]), atoi(argv[5]));
   int shuffle = atoi(argv[6]);
   if (shuffle) {
     game_shuffle_orientation(g);
