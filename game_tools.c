@@ -115,7 +115,6 @@ game game_load(char* filename) {
       dirs[i * nb_cols + j] = translate_char_to_direction(d);
     }
   }
-
   fclose(file);
   game g = game_new_ext(nb_rows, nb_cols, shapes, dirs, res_wrapping);
   free(shapes);
@@ -241,35 +240,6 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
               }
             }
 
-    for (uint e = 0; e < nb_extra; e++) {
-      typedef struct {
-        uint i, j;
-        direction d;
-      } ExtraCandidate;
-      ExtraCandidate* extras = NULL;
-      size_t count = 0;
-
-      for (uint x = 0; x < nb_rows; x++)
-        for (uint y = 0; y < nb_cols; y++)
-          if (game_get_piece_shape(g, x, y) != EMPTY)
-            for (direction dir = 0; dir < NB_DIRS; dir++)
-              if (!game_has_half_edge(g, x, y, dir)) {
-                uint adj_i, adj_j;
-                if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
-                    game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
-                    !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
-                  extras =
-                      realloc(extras, (count + 1) * sizeof(ExtraCandidate));
-                  extras[count++] = (ExtraCandidate){x, y, dir};
-                }
-              }
-
-      if (count == 0) break;
-      size_t idx = rand() % count;
-      ExtraCandidate sel = extras[idx];
-      _add_edge(g, sel.i, sel.j, sel.d);
-      free(extras);
-    }
     if (count == 0) break;
     size_t idx = rand() % count;
     ExtraCandidate sel = extras[idx];
