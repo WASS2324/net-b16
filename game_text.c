@@ -1,17 +1,11 @@
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"
-#include "game_ext.h"
 #include "game_private.h"
-#include "game_struct.h"
 #include "game_tools.h"
-#include "queue.h"
-// Cette fonction que j'ai faites, a été utilisé pour vider le buffer d'entrée
+
 int main(int argc, char *argv[]) {
   game g;
   if (argc > 1) {

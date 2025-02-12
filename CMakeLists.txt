@@ -92,4 +92,10 @@ add_test(NAME test_game_redo COMMAND game_test_ext game_redo)
 
 
 
+add_executable(game_tools_test game_tools_test.c )
+target_link_libraries(game_tools_test game)
+add_test(test_game_load ./game_tools_test game_load)
+add_test(test_game_save ./game_tools_test game_save)
+add_test(test_game_random ./game_tools_test game_random)
+
 
