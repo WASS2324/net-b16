@@ -264,58 +264,80 @@ static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
   }
 }
 
+// une fonction qui ressebmle a game_check edge
+static bool _check_local_edges(game g, uint i, uint j) {
+  if (j > 0) { // Voisin à gauche
+      if (game_check_edge(g, i, j - 1, EAST) == MISMATCH) return false;
+  }
+  if (i > 0) { // Voisin au-dessus
+      if (game_check_edge(g, i - 1, j, SOUTH) == MISMATCH) return false;
+  }
+  return true;
+}
 // Fonction récursive pour explorer les solutions
-static void _solve_recursive(game g, uint i, uint j, uint* nb_solutions, bool find_one, bool* solved) {
+static bool _solve_recursive(game g, uint i, uint j) {
   uint nb_rows = game_nb_rows(g);
   uint nb_cols = game_nb_cols(g);
 
-  // Si on a dépassé la dernière ligne, vérifier si le jeu est résolu
   if (i >= nb_rows) {
-      if (game_won(g)) {
-          (*nb_solutions)++;
-          if (find_one) *solved = true;
-      }
-      return;
+      return game_won(g);
   }
 
-  // Calculer la position suivante
   uint next_i = (j + 1 < nb_cols) ? i : i + 1;
   uint next_j = (j + 1 < nb_cols) ? j + 1 : 0;
 
-  // Récupérer la forme de la pièce actuelle
   shape s = game_get_piece_shape(g, i, j);
-
-  // Obtenir les orientations possibles
   direction dirs[4];
   uint nb_dirs;
   get_possible_directions(s, dirs, &nb_dirs);
 
-  // Tester chaque orientation
-  for (uint k = 0; k < nb_dirs && (!find_one || !*solved); k++) {
+  for (uint k = 0; k < nb_dirs; k++) {
       game_set_piece_orientation(g, i, j, dirs[k]);
-      _solve_recursive(g, next_i, next_j, nb_solutions, find_one, solved);
+      if (_check_local_edges(g, i, j)) { // Vérification locale
+          if (_solve_recursive(g, next_i, next_j)) {
+              return true;
+          }
+      }
   }
+  return false;
 }
 
 // Compte le nombre total de solutions
+static void _count_solutions_recursive(game g, uint i, uint j, uint* nb_solutions) {
+  uint nb_rows = game_nb_rows(g);
+  uint nb_cols = game_nb_cols(g);
+
+  if (i >= nb_rows) {
+      if (game_won(g)) {
+          (*nb_solutions)++; // Solution valide trouvée
+      }
+      return;
+  }
+
+  uint next_i = (j + 1 < nb_cols) ? i : i + 1;
+  uint next_j = (j + 1 < nb_cols) ? j + 1 : 0;
+
+  shape s = game_get_piece_shape(g, i, j);
+  direction dirs[4];
+  uint nb_dirs;
+  get_possible_directions(s, dirs, &nb_dirs);
+
+  for (uint k = 0; k < nb_dirs; k++) {
+      game_set_piece_orientation(g, i, j, dirs[k]);
+      _count_solutions_recursive(g, next_i, next_j, nb_solutions);
+  }
+}
+
 uint game_nb_solutions(cgame g) {
   assert(g);
-  // Créer une copie pour ne pas modifier l'original
-  game g_copy = game_copy(g);
+  game g_copy = game_copy(g); // Travailler sur une copie
   uint nb_solutions = 0;
-  bool solved = false; // Non utilisé ici
-  _solve_recursive(g_copy, 0, 0, &nb_solutions, false, &solved);
+  _count_solutions_recursive(g_copy, 0, 0, &nb_solutions);
   game_delete(g_copy);
   return nb_solutions;
 }
 
-// Résout le jeu en trouvant une solution
 bool game_solve(game g) {
   assert(g);
-  uint nb_solutions = 0; // Non utilisé ici
-  bool solved = false;
-  _solve_recursive(g, 0, 0, &nb_solutions, true, &solved);
-  return solved;
+  return _solve_recursive(g, 0, 0);
 }
-
-
