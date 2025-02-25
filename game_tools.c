@@ -1,11 +1,9 @@
 #include "game_tools.h"
-
+#include <stdio.h>
 #include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <time.h>
-
-#include "add_edge.h"
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -247,3 +245,77 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
+
+static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
+  *nb_dirs = 0;
+  switch (s) {
+      case SEGMENT:
+          dirs[(*nb_dirs)++] = NORTH; // Représente NORTH et SOUTH
+          dirs[(*nb_dirs)++] = EAST;  // Représente EAST et WEST
+          break;
+      case CROSS:
+          dirs[(*nb_dirs)++] = NORTH; // Toutes les orientations sont équivalentes
+          break;
+      default: // CORNER, TEE, ENDPOINT
+          for (direction d = NORTH; d <= WEST; d++) {
+              dirs[(*nb_dirs)++] = d;
+          }
+          break;
+  }
+}
+
+// Fonction récursive pour explorer les solutions
+static void _solve_recursive(game g, uint i, uint j, uint* nb_solutions, bool find_one, bool* solved) {
+  uint nb_rows = game_nb_rows(g);
+  uint nb_cols = game_nb_cols(g);
+
+  // Si on a dépassé la dernière ligne, vérifier si le jeu est résolu
+  if (i >= nb_rows) {
+      if (game_won(g)) {
+          (*nb_solutions)++;
+          if (find_one) *solved = true;
+      }
+      return;
+  }
+
+  // Calculer la position suivante
+  uint next_i = (j + 1 < nb_cols) ? i : i + 1;
+  uint next_j = (j + 1 < nb_cols) ? j + 1 : 0;
+
+  // Récupérer la forme de la pièce actuelle
+  shape s = game_get_piece_shape(g, i, j);
+
+  // Obtenir les orientations possibles
+  direction dirs[4];
+  uint nb_dirs;
+  get_possible_directions(s, dirs, &nb_dirs);
+
+  // Tester chaque orientation
+  for (uint k = 0; k < nb_dirs && (!find_one || !*solved); k++) {
+      game_set_piece_orientation(g, i, j, dirs[k]);
+      _solve_recursive(g, next_i, next_j, nb_solutions, find_one, solved);
+  }
+}
+
+// Compte le nombre total de solutions
+uint game_nb_solutions(cgame g) {
+  assert(g);
+  // Créer une copie pour ne pas modifier l'original
+  game g_copy = game_copy(g);
+  uint nb_solutions = 0;
+  bool solved = false; // Non utilisé ici
+  _solve_recursive(g_copy, 0, 0, &nb_solutions, false, &solved);
+  game_delete(g_copy);
+  return nb_solutions;
+}
+
+// Résout le jeu en trouvant une solution
+bool game_solve(game g) {
+  assert(g);
+  uint nb_solutions = 0; // Non utilisé ici
+  bool solved = false;
+  _solve_recursive(g, 0, 0, &nb_solutions, true, &solved);
+  return solved;
+}
+
+
