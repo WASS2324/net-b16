@@ -10,8 +10,7 @@ int main(int argc, char *argv[]) {
   game g;
   if (argc > 1) {
     g = game_load(argv[1]);
-  }
-  if (argc == 1) {
+  } else {  // Fixed logic: use else instead of separate if
     g = game_default();
   }
 
@@ -19,12 +18,19 @@ int main(int argc, char *argv[]) {
     game_print(g);
     char c;
     printf("? [h for help]\n");
-    scanf(" %c", &c);
+
+    // Check character input
+    if (scanf(" %c", &c) != 1) {
+      fprintf(stderr, "Error: Failed to read character.\n");
+      game_delete(g);
+      return EXIT_FAILURE;
+    }
+
     if (c == 'h') {
       printf("action: help\n");
-      printf("press 'c <i> <j> to rotate piece clockwise in square (i,j)\n");
+      printf("press 'c <i> <j>' to rotate piece clockwise in square (i,j)\n");
       printf(
-          "press 'a <i> <j> to rotate piece anti-clockwise in square (i,j)\n");
+          "press 'a <i> <j>' to rotate piece anti-clockwise in square (i,j)\n");
       printf("press 'r' to shuffle game\n");
       printf("press 'q' to quit\n");
     }
@@ -40,7 +46,14 @@ int main(int argc, char *argv[]) {
     }
     if (c == 'c' || c == 'a') {
       int x, y;
-      scanf(" %d %d", &x, &y);
+
+      // Check coordinate input
+      if (scanf(" %d %d", &x, &y) != 2) {
+        fprintf(stderr, "Error: Failed to read coordinates.\n");
+        game_delete(g);
+        return EXIT_FAILURE;
+      }
+
       if (c == 'c') {
         game_play_move(g, x, y, 1);
         printf("action: play move 'c' into square (%d,%d)\n", x, y);
@@ -59,6 +72,7 @@ int main(int argc, char *argv[]) {
       }
     }
   }
+
   game_print(g);
   printf("CONGRATULATIONS\n");
   game_delete(g);
