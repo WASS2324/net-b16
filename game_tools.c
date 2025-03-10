@@ -309,11 +309,44 @@ static bool _solve_recursive(game g, uint i, uint j) {
   return false;  // Aucune solution trouvée
 }
 
-// Compte le nombre total de solutions
-static void _count_solutions_recursive(game g, uint i, uint j,
-                                       uint* nb_solutions) {
+
+bool game_partial_valid(game g, uint i, uint j) {
   uint nb_rows = game_nb_rows(g);
   uint nb_cols = game_nb_cols(g);
+
+  // Pour toutes les lignes entièrement fixées (avant la ligne i)
+  for (uint r = 0; r < i; r++) {
+    for (uint c = 0; c < nb_cols; c++) {
+      if (!_check_local_edges(g, r, c)) {
+        return false;
+      }
+    }
+  }
+  // Pour la ligne i, seules les colonnes avant j ont été fixées
+  for (uint c = 0; c < j; c++) {
+    if (!_check_local_edges(g, i, c)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+
+
+
+
+
+// Compte le nombre total de solutions
+static void _count_solutions_recursive(game g, uint i, uint j, uint* nb_solutions) {
+  uint nb_rows = game_nb_rows(g);
+  uint nb_cols = game_nb_cols(g);
+
+  // Optimisation : Abandonner si la configuration partielle est incohérente
+  // On suppose que game_partial_valid vérifie que la configuration construite jusqu'à la case (i,j) peut
+  // encore mener à une solution.
+  if (!game_partial_valid(g, i, j)) {
+    return;
+  }
 
   if (i >= nb_rows) {
     if (game_won(g)) {
@@ -330,10 +363,15 @@ static void _count_solutions_recursive(game g, uint i, uint j,
   uint nb_dirs;
   get_possible_directions(s, dirs, &nb_dirs);
 
+  // Sauvegarde l'orientation courante pour le backtracking
+  direction original_orientation = game_get_piece_orientation(g, i, j);
+
   for (uint k = 0; k < nb_dirs; k++) {
     game_set_piece_orientation(g, i, j, dirs[k]);
     _count_solutions_recursive(g, next_i, next_j, nb_solutions);
   }
+  // Restaurer l'orientation initiale avant de sortir de la fonction
+  game_set_piece_orientation(g, i, j, original_orientation);
 }
 
 uint game_nb_solutions(cgame g) {
@@ -344,6 +382,7 @@ uint game_nb_solutions(cgame g) {
   game_delete(g_copy);
   return nb_solutions;
 }
+
 
 bool game_solve(game g) {
   if (!g) return false;  // Vérification de la validité du jeu
