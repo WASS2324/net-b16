@@ -25,11 +25,7 @@ int main(int argc, char *argv[]) {
   bool shuffle = (atoi(argv[6]) != 0);
   char *filename = (argc >= 8) ? argv[7] : NULL;
 
-  if (nb_rows >= 10 || nb_cols >= 10) {
-    fprintf(stderr, "Erreur : Dimensions trop grandes (doivent être < 10).\n");
-    return EXIT_FAILURE;
-  }
-
+  
   srand(time(NULL));
 
   game g = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
