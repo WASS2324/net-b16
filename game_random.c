@@ -25,7 +25,6 @@ int main(int argc, char *argv[]) {
   bool shuffle = (atoi(argv[6]) != 0);
   char *filename = (argc >= 8) ? argv[7] : NULL;
 
-  
   srand(time(NULL));
 
   game g = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);

@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include <string.h>
+#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -17,12 +17,18 @@
 // Convertit une forme en caractère
 char shape_to_char(shape s) {
   switch (s) {
-    case SEGMENT: return 'S';
-    case CROSS: return 'X';
-    case TEE: return 'T';
-    case ENDPOINT: return 'N';
-    case EMPTY: return 'E';
-    case CORNER: return 'C';
+    case SEGMENT:
+      return 'S';
+    case CROSS:
+      return 'X';
+    case TEE:
+      return 'T';
+    case ENDPOINT:
+      return 'N';
+    case EMPTY:
+      return 'E';
+    case CORNER:
+      return 'C';
     default:
       fprintf(stderr, "Erreur : Forme inconnue (%d)\n", s);
       exit(EXIT_FAILURE);
@@ -32,10 +38,14 @@ char shape_to_char(shape s) {
 // Convertit une direction en caractère
 char direction_to_char(direction d) {
   switch (d) {
-    case SOUTH: return 'S';
-    case WEST: return 'W';
-    case NORTH: return 'N';
-    case EAST: return 'E';
+    case SOUTH:
+      return 'S';
+    case WEST:
+      return 'W';
+    case NORTH:
+      return 'N';
+    case EAST:
+      return 'E';
     default:
       fprintf(stderr, "Erreur : Orientation inconnue (%d)\n", d);
       exit(EXIT_FAILURE);
@@ -45,12 +55,18 @@ char direction_to_char(direction d) {
 // Convertit un caractère en forme
 shape translate_char_to_shape(char a) {
   switch (a) {
-    case 'C': return CORNER;
-    case 'T': return TEE;
-    case 'E': return EMPTY;
-    case 'N': return ENDPOINT;
-    case 'S': return SEGMENT;
-    case 'X': return CROSS;
+    case 'C':
+      return CORNER;
+    case 'T':
+      return TEE;
+    case 'E':
+      return EMPTY;
+    case 'N':
+      return ENDPOINT;
+    case 'S':
+      return SEGMENT;
+    case 'X':
+      return CROSS;
     default:
       fprintf(stderr, "Erreur : Forme inconnue '%c'\n", a);
       exit(EXIT_FAILURE);
@@ -60,10 +76,14 @@ shape translate_char_to_shape(char a) {
 // Convertit un caractère en direction
 direction translate_char_to_direction(char a) {
   switch (a) {
-    case 'N': return NORTH;
-    case 'S': return SOUTH;
-    case 'E': return EAST;
-    case 'W': return WEST;
+    case 'N':
+      return NORTH;
+    case 'S':
+      return SOUTH;
+    case 'E':
+      return EAST;
+    case 'W':
+      return WEST;
     default:
       fprintf(stderr, "Erreur : Orientation inconnue '%c'\n", a);
       exit(EXIT_FAILURE);
@@ -128,7 +148,8 @@ void game_save(cgame g, char* filename) {
 }
 
 // Génère un jeu aléatoire
-game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
+                 uint nb_extra) {
   if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) return NULL;
 
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
@@ -158,7 +179,10 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
   int desired = nb_rows * nb_cols - nb_empty;
   int current = 2;
   while (current < desired) {
-    typedef struct { uint i, j; direction d; } Candidate;
+    typedef struct {
+      uint i, j;
+      direction d;
+    } Candidate;
     Candidate* candidates = NULL;
     size_t count = 0;
 
@@ -170,7 +194,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
               uint adj_i, adj_j;
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
-                candidates = realloc(candidates, (count + 1) * sizeof(Candidate));
+                candidates =
+                    realloc(candidates, (count + 1) * sizeof(Candidate));
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
@@ -182,7 +207,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     }
     size_t idx = rand() % count;
     Candidate sel = candidates[idx];
-    if (_add_edge(g, sel.i, sel.j, sel.d)) current++;
+    if (_add_edge(g, sel.i, sel.j, sel.d))
+      current++;
     else {
       game_delete(g);
       free(candidates);
@@ -192,7 +218,10 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
   }
 
   for (uint e = 0; e < nb_extra; e++) {
-    typedef struct { uint i, j; direction d; } ExtraCandidate;
+    typedef struct {
+      uint i, j;
+      direction d;
+    } ExtraCandidate;
     ExtraCandidate* extras = NULL;
     size_t count = 0;
 
@@ -221,17 +250,17 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
 }
 
 // Retourne les orientations possibles pour une pièce
-static void get_possible_directions(shape s, direction *dirs, uint *nb_dirs) {
+static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
   *nb_dirs = 0;
   switch (s) {
     case SEGMENT:
-      dirs[(*nb_dirs)++] = NORTH; // NORTH/SOUTH symétriques
-      dirs[(*nb_dirs)++] = EAST;  // EAST/WEST symétriques
+      dirs[(*nb_dirs)++] = NORTH;  // NORTH/SOUTH symétriques
+      dirs[(*nb_dirs)++] = EAST;   // EAST/WEST symétriques
       break;
     case CROSS:
-      dirs[(*nb_dirs)++] = NORTH; // Une seule orientation suffit
+      dirs[(*nb_dirs)++] = NORTH;  // Une seule orientation suffit
       break;
-    default: // CORNER, TEE, ENDPOINT, EMPTY
+    default:  // CORNER, TEE, ENDPOINT, EMPTY
       for (direction d = NORTH; d <= WEST; d++) {
         dirs[(*nb_dirs)++] = d;
       }
@@ -244,8 +273,10 @@ static bool check_local_edges(cgame g, uint i, uint j) {
   if (j > 0 && game_check_edge(g, i, j - 1, EAST) == MISMATCH) return false;
   if (i > 0 && game_check_edge(g, i - 1, j, SOUTH) == MISMATCH) return false;
   if (game_is_wrapping(g)) {
-    if (j == 0 && game_check_edge(g, i, game_nb_cols(g) - 1, EAST) == MISMATCH) return false;
-    if (i == 0 && game_check_edge(g, game_nb_rows(g) - 1, j, SOUTH) == MISMATCH) return false;
+    if (j == 0 && game_check_edge(g, i, game_nb_cols(g) - 1, EAST) == MISMATCH)
+      return false;
+    if (i == 0 && game_check_edge(g, game_nb_rows(g) - 1, j, SOUTH) == MISMATCH)
+      return false;
   }
   return true;
 }
@@ -259,11 +290,11 @@ static bool _solve_recursive(game g, uint pos) {
   uint i = pos / nb_cols;
   uint j = pos % nb_cols;
 
-  // Nouvel élagage : vérifier la ligne précédente dès le début d'une nouvelle ligne
+  // Nouvel élagage : vérifier la ligne précédente dès le début d'une nouvelle
+  // ligne
   if (j == 0 && i > 0) {
     for (uint c = 0; c < nb_cols; c++) {
-      if (!check_local_edges(g, i - 1, c))
-        return false;
+      if (!check_local_edges(g, i - 1, c)) return false;
     }
   }
 
@@ -283,14 +314,13 @@ static bool _solve_recursive(game g, uint pos) {
   return false;
 }
 
-static void _count_solutions_recursive(game g, uint pos, uint *nb_solutions) {
+static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
   uint nb_rows = game_nb_rows(g);
   uint nb_cols = game_nb_cols(g);
   uint total = nb_rows * nb_cols;
 
   if (pos >= total) {
-    if (game_won(g))
-      (*nb_solutions)++;
+    if (game_won(g)) (*nb_solutions)++;
     return;
   }
 
@@ -300,8 +330,7 @@ static void _count_solutions_recursive(game g, uint pos, uint *nb_solutions) {
   // Élagage sur la ligne précédente dès le début d’une nouvelle ligne
   if (j == 0 && i > 0) {
     for (uint c = 0; c < nb_cols; c++) {
-      if (!check_local_edges(g, i - 1, c))
-        return;
+      if (!check_local_edges(g, i - 1, c)) return;
     }
   }
 
@@ -332,7 +361,8 @@ bool game_solve(game g) {
   if (solved) {
     for (uint i = 0; i < game_nb_rows(g); i++) {
       for (uint j = 0; j < game_nb_cols(g); j++) {
-        game_set_piece_orientation(g, i, j, game_get_piece_orientation(g_copy, i, j));
+        game_set_piece_orientation(g, i, j,
+                                   game_get_piece_orientation(g_copy, i, j));
       }
     }
   }
