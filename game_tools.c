@@ -327,16 +327,13 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
   uint i = pos / nb_cols;
   uint j = pos % nb_cols;
 
-  // Élagage sur la ligne précédente dès le début d’une nouvelle ligne
-  if (j == 0 && i > 0) {
+  // Appliquer l'élagage sur la ligne précédente SEULEMENT si le jeu n'est pas
+  // en wrapping
+  if (!game_is_wrapping(g) && (j == 0 && i > 0)) {
     for (uint c = 0; c < nb_cols; c++) {
       if (!check_local_edges(g, i - 1, c)) return;
     }
   }
-
-  // On retire le test initial "if (!check_local_edges(g, i, j)) return;"
-  // car il élimine prématurément une branche qui pourrait être corrigée
-  // en changeant l'orientation de la case courante.
 
   shape s = game_get_piece_shape(g, i, j);
   direction original_dir = game_get_piece_orientation(g, i, j);
@@ -346,8 +343,9 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
 
   for (uint k = 0; k < nb_dirs; k++) {
     game_set_piece_orientation(g, i, j, dirs[k]);
-    if (check_local_edges(g, i, j))
+    if (check_local_edges(g, i, j)) {
       _count_solutions_recursive(g, pos + 1, nb_solutions);
+    }
   }
   game_set_piece_orientation(g, i, j, original_dir);
 }
