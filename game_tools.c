@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <string.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -12,84 +13,68 @@
 #include "game_private.h"
 #include "game_struct.h"
 #include "queue.h"
-#include "string.h"
 
+// Convertit une forme en caractère
 char shape_to_char(shape s) {
   switch (s) {
-    case SEGMENT:
-      return 'S';
-    case CROSS:
-      return 'X';
-    case TEE:
-      return 'T';
-    case ENDPOINT:
-      return 'N';
-    case EMPTY:
-      return 'E';
-    case CORNER:
-      return 'C';
+    case SEGMENT: return 'S';
+    case CROSS: return 'X';
+    case TEE: return 'T';
+    case ENDPOINT: return 'N';
+    case EMPTY: return 'E';
+    case CORNER: return 'C';
     default:
       fprintf(stderr, "Erreur : Forme inconnue (%d)\n", s);
       exit(EXIT_FAILURE);
   }
 }
 
+// Convertit une direction en caractère
 char direction_to_char(direction d) {
   switch (d) {
-    case SOUTH:
-      return 'S';
-    case WEST:
-      return 'W';
-    case NORTH:
-      return 'N';
-    case EAST:
-      return 'E';
+    case SOUTH: return 'S';
+    case WEST: return 'W';
+    case NORTH: return 'N';
+    case EAST: return 'E';
     default:
-      fprintf(stderr, "Error: Unknown orientation (%d)\n", d);
+      fprintf(stderr, "Erreur : Orientation inconnue (%d)\n", d);
       exit(EXIT_FAILURE);
   }
 }
 
+// Convertit un caractère en forme
 shape translate_char_to_shape(char a) {
   switch (a) {
-    case 'C':
-      return CORNER;
-    case 'T':
-      return TEE;
-    case 'E':
-      return EMPTY;
-    case 'N':
-      return ENDPOINT;
-    case 'S':
-      return SEGMENT;
-    case 'X':
-      return CROSS;
+    case 'C': return CORNER;
+    case 'T': return TEE;
+    case 'E': return EMPTY;
+    case 'N': return ENDPOINT;
+    case 'S': return SEGMENT;
+    case 'X': return CROSS;
     default:
       fprintf(stderr, "Erreur : Forme inconnue '%c'\n", a);
       exit(EXIT_FAILURE);
   }
 }
 
+// Convertit un caractère en direction
 direction translate_char_to_direction(char a) {
   switch (a) {
-    case 'N':
-      return NORTH;
-    case 'S':
-      return SOUTH;
-    case 'E':
-      return EAST;
-    case 'W':
-      return WEST;
+    case 'N': return NORTH;
+    case 'S': return SOUTH;
+    case 'E': return EAST;
+    case 'W': return WEST;
     default:
       fprintf(stderr, "Erreur : Orientation inconnue '%c'\n", a);
       exit(EXIT_FAILURE);
   }
 }
 
+// Charge un jeu depuis un fichier
 game game_load(char* filename) {
   FILE* file = fopen(filename, "r");
   if (!file) {
-    fprintf(stderr, "Error: Cannot open file %s\n", filename);
+    fprintf(stderr, "Erreur : Impossible d'ouvrir le fichier %s\n", filename);
     exit(EXIT_FAILURE);
   }
 
@@ -117,6 +102,8 @@ game game_load(char* filename) {
   free(dirs);
   return g;
 }
+
+// Sauvegarde un jeu dans un fichier
 void game_save(cgame g, char* filename) {
   FILE* file = fopen(filename, "w");
   if (!file) {
@@ -131,12 +118,8 @@ void game_save(cgame g, char* filename) {
     for (uint j = 0; j < game_nb_cols(g); j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
-
       fprintf(file, "%c%c", shape_to_char(s), direction_to_char(d));
-
-      if (j < game_nb_cols(g) - 1) {
-        fprintf(file, " ");
-      }
+      if (j < game_nb_cols(g) - 1) fprintf(file, " ");
     }
     fprintf(file, "\n");
   }
@@ -144,8 +127,8 @@ void game_save(cgame g, char* filename) {
   fclose(file);
 }
 
-game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
-                 uint nb_extra) {
+// Génère un jeu aléatoire
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
   if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) return NULL;
 
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
@@ -172,15 +155,10 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     return NULL;
   }
 
-  // Expansion
   int desired = nb_rows * nb_cols - nb_empty;
   int current = 2;
   while (current < desired) {
-    // Collecte des candidats
-    typedef struct {
-      uint i, j;
-      direction d;
-    } Candidate;
+    typedef struct { uint i, j; direction d; } Candidate;
     Candidate* candidates = NULL;
     size_t count = 0;
 
@@ -192,8 +170,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
               uint adj_i, adj_j;
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
-                candidates =
-                    realloc(candidates, (count + 1) * sizeof(Candidate));
+                candidates = realloc(candidates, (count + 1) * sizeof(Candidate));
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
@@ -205,8 +182,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     }
     size_t idx = rand() % count;
     Candidate sel = candidates[idx];
-    if (_add_edge(g, sel.i, sel.j, sel.d))
-      current++;
+    if (_add_edge(g, sel.i, sel.j, sel.d)) current++;
     else {
       game_delete(g);
       free(candidates);
@@ -215,12 +191,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     free(candidates);
   }
 
-  // Ajout de cycles
   for (uint e = 0; e < nb_extra; e++) {
-    typedef struct {
-      uint i, j;
-      direction d;
-    } ExtraCandidate;
+    typedef struct { uint i, j; direction d; } ExtraCandidate;
     ExtraCandidate* extras = NULL;
     size_t count = 0;
 
@@ -248,17 +220,18 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
+// Retourne les orientations possibles pour une pièce
+static void get_possible_directions(shape s, direction *dirs, uint *nb_dirs) {
   *nb_dirs = 0;
   switch (s) {
     case SEGMENT:
-      dirs[(*nb_dirs)++] = NORTH;  // Représente NORTH et SOUTH
-      dirs[(*nb_dirs)++] = EAST;   // Représente EAST et WEST
+      dirs[(*nb_dirs)++] = NORTH; // NORTH/SOUTH symétriques
+      dirs[(*nb_dirs)++] = EAST;  // EAST/WEST symétriques
       break;
     case CROSS:
-      dirs[(*nb_dirs)++] = NORTH;  // Toutes les orientations sont équivalentes
+      dirs[(*nb_dirs)++] = NORTH; // Une seule orientation suffit
       break;
-    default:  // CORNER, TEE, ENDPOINT
+    default: // CORNER, TEE, ENDPOINT, EMPTY
       for (direction d = NORTH; d <= WEST; d++) {
         dirs[(*nb_dirs)++] = d;
       }
@@ -266,146 +239,112 @@ static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
   }
 }
 
-// Vérification locale des arêtes (inchangée ici, mais pourrait être améliorée)
-static bool _check_local_edges(game g, uint i, uint j) {
-  if (j > 0) {  // Voisin à gauche
-    if (game_check_edge(g, i, j - 1, EAST) == MISMATCH) return false;
-  }
-  if (i > 0) {  // Voisin au-dessus
-    if (game_check_edge(g, i - 1, j, SOUTH) == MISMATCH) return false;
+// Vérification rapide des arêtes locales
+static bool check_local_edges(cgame g, uint i, uint j) {
+  if (j > 0 && game_check_edge(g, i, j - 1, EAST) == MISMATCH) return false;
+  if (i > 0 && game_check_edge(g, i - 1, j, SOUTH) == MISMATCH) return false;
+  if (game_is_wrapping(g)) {
+    if (j == 0 && game_check_edge(g, i, game_nb_cols(g) - 1, EAST) == MISMATCH) return false;
+    if (i == 0 && game_check_edge(g, game_nb_rows(g) - 1, j, SOUTH) == MISMATCH) return false;
   }
   return true;
 }
-// Fonction récursive modifiée pour un backtracking correct
-static bool _solve_recursive(game g, uint i, uint j) {
+
+// Résolution récursive
+static bool _solve_recursive(game g, uint pos) {
   uint nb_rows = game_nb_rows(g);
   uint nb_cols = game_nb_cols(g);
+  if (pos >= nb_rows * nb_cols) return game_won(g);
 
-  // Condition de victoire : toutes les pièces ont été placées
-  if (i >= nb_rows) {
-    return game_won(g);
-  }
+  uint i = pos / nb_cols;
+  uint j = pos % nb_cols;
 
-  uint next_i = (j + 1 < nb_cols) ? i : i + 1;
-  uint next_j = (j + 1 < nb_cols) ? j + 1 : 0;
-
-  shape s = game_get_piece_shape(g, i, j);
-  direction original_dir = game_get_piece_orientation(
-      g, i, j);  // Sauvegarder l'orientation initiale
-  direction dirs[4];
-  uint nb_dirs;
-  get_possible_directions(s, dirs, &nb_dirs);
-
-  for (uint k = 0; k < nb_dirs; k++) {
-    game_set_piece_orientation(g, i, j, dirs[k]);
-    if (_check_local_edges(g, i, j)) {  // Vérification locale
-      if (_solve_recursive(g, next_i, next_j)) {
-        return true;  // Solution trouvée
-      }
-    }
-    // Restaurer l'orientation initiale pour le backtracking
-    game_set_piece_orientation(g, i, j, original_dir);
-  }
-  return false;  // Aucune solution trouvée
-}
-
-
-bool game_partial_valid(game g, uint i, uint j) {
-  uint nb_rows = game_nb_rows(g);
-  uint nb_cols = game_nb_cols(g);
-
-  // Pour toutes les lignes entièrement fixées (avant la ligne i)
-  for (uint r = 0; r < i; r++) {
+  // Nouvel élagage : vérifier la ligne précédente dès le début d'une nouvelle ligne
+  if (j == 0 && i > 0) {
     for (uint c = 0; c < nb_cols; c++) {
-      if (!_check_local_edges(g, r, c)) {
+      if (!check_local_edges(g, i - 1, c))
         return false;
-      }
     }
   }
-  // Pour la ligne i, seules les colonnes avant j ont été fixées
-  for (uint c = 0; c < j; c++) {
-    if (!_check_local_edges(g, i, c)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-
-
-
-
-
-// Compte le nombre total de solutions
-static void _count_solutions_recursive(game g, uint i, uint j, uint* nb_solutions) {
-  uint nb_rows = game_nb_rows(g);
-  uint nb_cols = game_nb_cols(g);
-
-  // Optimisation : Abandonner si la configuration partielle est incohérente
-  // On suppose que game_partial_valid vérifie que la configuration construite jusqu'à la case (i,j) peut
-  // encore mener à une solution.
-  if (!game_partial_valid(g, i, j)) {
-    return;
-  }
-
-  if (i >= nb_rows) {
-    if (game_won(g)) {
-      (*nb_solutions)++;  // Solution valide trouvée
-    }
-    return;
-  }
-
-  uint next_i = (j + 1 < nb_cols) ? i : i + 1;
-  uint next_j = (j + 1 < nb_cols) ? j + 1 : 0;
 
   shape s = game_get_piece_shape(g, i, j);
+  direction original_dir = game_get_piece_orientation(g, i, j);
   direction dirs[4];
   uint nb_dirs;
   get_possible_directions(s, dirs, &nb_dirs);
 
-  // Sauvegarde l'orientation courante pour le backtracking
-  direction original_orientation = game_get_piece_orientation(g, i, j);
+  for (uint k = 0; k < nb_dirs; k++) {
+    game_set_piece_orientation(g, i, j, dirs[k]);
+    if (check_local_edges(g, i, j)) {
+      if (_solve_recursive(g, pos + 1)) return true;
+    }
+  }
+  game_set_piece_orientation(g, i, j, original_dir);
+  return false;
+}
+
+static void _count_solutions_recursive(game g, uint pos, uint *nb_solutions) {
+  uint nb_rows = game_nb_rows(g);
+  uint nb_cols = game_nb_cols(g);
+  uint total = nb_rows * nb_cols;
+
+  if (pos >= total) {
+    if (game_won(g))
+      (*nb_solutions)++;
+    return;
+  }
+
+  uint i = pos / nb_cols;
+  uint j = pos % nb_cols;
+
+  // Élagage sur la ligne précédente dès le début d’une nouvelle ligne
+  if (j == 0 && i > 0) {
+    for (uint c = 0; c < nb_cols; c++) {
+      if (!check_local_edges(g, i - 1, c))
+        return;
+    }
+  }
+
+  // On retire le test initial "if (!check_local_edges(g, i, j)) return;"
+  // car il élimine prématurément une branche qui pourrait être corrigée
+  // en changeant l'orientation de la case courante.
+
+  shape s = game_get_piece_shape(g, i, j);
+  direction original_dir = game_get_piece_orientation(g, i, j);
+  direction dirs[4];
+  uint nb_dirs;
+  get_possible_directions(s, dirs, &nb_dirs);
 
   for (uint k = 0; k < nb_dirs; k++) {
     game_set_piece_orientation(g, i, j, dirs[k]);
-    _count_solutions_recursive(g, next_i, next_j, nb_solutions);
+    if (check_local_edges(g, i, j))
+      _count_solutions_recursive(g, pos + 1, nb_solutions);
   }
-  // Restaurer l'orientation initiale avant de sortir de la fonction
-  game_set_piece_orientation(g, i, j, original_orientation);
+  game_set_piece_orientation(g, i, j, original_dir);
 }
-
-uint game_nb_solutions(cgame g) {
-  assert(g);
-  game g_copy = game_copy(g);  // Travailler sur une copie
-  uint nb_solutions = 0;
-  _count_solutions_recursive(g_copy, 0, 0, &nb_solutions);
-  game_delete(g_copy);
-  return nb_solutions;
-}
-
 
 bool game_solve(game g) {
-  if (!g) return false;  // Vérification de la validité du jeu
-
-  // Créer une copie du jeu pour ne pas modifier l'original
+  if (!g) return false;
   game g_copy = game_copy(g);
-  if (!g_copy) return false;  // Échec si la copie ne peut pas être créée
+  if (!g_copy) return false;
 
-  // Tenter de résoudre le jeu sur la copie
-  bool solved = _solve_recursive(g_copy, 0, 0);
-
-  // Si une solution est trouvée, appliquer les orientations au jeu original
+  bool solved = _solve_recursive(g_copy, 0);
   if (solved) {
     for (uint i = 0; i < game_nb_rows(g); i++) {
       for (uint j = 0; j < game_nb_cols(g); j++) {
-        direction d = game_get_piece_orientation(g_copy, i, j);
-        game_set_piece_orientation(g, i, j, d);
+        game_set_piece_orientation(g, i, j, game_get_piece_orientation(g_copy, i, j));
       }
     }
   }
-
-  // Libérer la mémoire de la copie
   game_delete(g_copy);
+  return solved;
+}
 
-  return solved;  // Retourner true si résolu, false sinon
+uint game_nb_solutions(cgame g) {
+  if (!g) return 0;
+  game g_copy = game_copy(g);
+  uint nb_solutions = 0;
+  _count_solutions_recursive(g_copy, 0, &nb_solutions);
+  game_delete(g_copy);
+  return nb_solutions;
 }
