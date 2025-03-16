@@ -186,8 +186,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     Candidate* candidates = NULL;
     size_t count = 0;
 
-    for (uint x = 0; x < nb_rows; x++)
-      for (uint y = 0; y < nb_cols; y++)
+    for (uint x = 0; x < nb_rows; x++) {
+      for (uint y = 0; y < nb_cols; y++) {
         if (game_get_piece_shape(g, x, y) != EMPTY)
           for (direction dir = 0; dir < NB_DIRS; dir++)
             if (!game_has_half_edge(g, x, y, dir)) {
@@ -199,6 +199,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
+      }
+    }
 
     if (count == 0) {
       game_delete(g);
@@ -225,8 +227,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     ExtraCandidate* extras = NULL;
     size_t count = 0;
 
-    for (uint x = 0; x < nb_rows; x++)
-      for (uint y = 0; y < nb_cols; y++)
+    for (uint x = 0; x < nb_rows; x++) {
+      for (uint y = 0; y < nb_cols; y++) {
         if (game_get_piece_shape(g, x, y) != EMPTY)
           for (direction dir = 0; dir < NB_DIRS; dir++)
             if (!game_has_half_edge(g, x, y, dir)) {
@@ -238,6 +240,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                 extras[count++] = (ExtraCandidate){x, y, dir};
               }
             }
+      }
+    }
 
     if (count == 0) break;
     size_t idx = rand() % count;
@@ -254,11 +258,11 @@ static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
   *nb_dirs = 0;
   switch (s) {
     case SEGMENT:
-      dirs[(*nb_dirs)++] = NORTH;  // NORTH/SOUTH symétriques
-      dirs[(*nb_dirs)++] = EAST;   // EAST/WEST symétriques
+      dirs[(*nb_dirs)++] = NORTH;  // symétrie : NORTH/SOUTH
+      dirs[(*nb_dirs)++] = EAST;   // symétrie : EAST/WEST
       break;
     case CROSS:
-      dirs[(*nb_dirs)++] = NORTH;  // Une seule orientation suffit
+      dirs[(*nb_dirs)++] = NORTH;  // une seule orientation suffit
       break;
     default:  // CORNER, TEE, ENDPOINT, EMPTY
       for (direction d = NORTH; d <= WEST; d++) {
@@ -268,7 +272,8 @@ static void get_possible_directions(shape s, direction* dirs, uint* nb_dirs) {
   }
 }
 
-// Vérification rapide des arêtes locales
+// Vérification complète locale (vérifie les voisins gauches et supérieurs,
+// ainsi que les contraintes wrap-around si applicable)
 static bool check_local_edges(cgame g, uint i, uint j) {
   if (j > 0 && game_check_edge(g, i, j - 1, EAST) == MISMATCH) return false;
   if (i > 0 && game_check_edge(g, i - 1, j, SOUTH) == MISMATCH) return false;
@@ -281,7 +286,19 @@ static bool check_local_edges(cgame g, uint i, uint j) {
   return true;
 }
 
-// Résolution récursive
+// Vérification partielle : ne vérifie que les voisins qui sont assurément
+// assignés
+static bool check_partial_edges(cgame g, uint i, uint j) {
+  // On vérifie uniquement le voisin à gauche et au-dessus,
+  // car ils sont toujours assignés lors du parcours en ligne.
+  if (j > 0 && game_check_edge(g, i, j - 1, EAST) == MISMATCH) return false;
+  if (i > 0 && game_check_edge(g, i - 1, j, SOUTH) == MISMATCH) return false;
+  return true;
+}
+
+// ------------------
+// Résolution récursive pour trouver UNE solution
+// ------------------
 static bool _solve_recursive(game g, uint pos) {
   uint nb_rows = game_nb_rows(g);
   uint nb_cols = game_nb_cols(g);
@@ -290,9 +307,8 @@ static bool _solve_recursive(game g, uint pos) {
   uint i = pos / nb_cols;
   uint j = pos % nb_cols;
 
-  // Nouvel élagage : vérifier la ligne précédente dès le début d'une nouvelle
-  // ligne
-  if (j == 0 && i > 0) {
+  // Pour les jeux non wrapping, élagage sur la ligne précédente
+  if (!game_is_wrapping(g) && j == 0 && i > 0) {
     for (uint c = 0; c < nb_cols; c++) {
       if (!check_local_edges(g, i - 1, c)) return false;
     }
@@ -314,6 +330,9 @@ static bool _solve_recursive(game g, uint pos) {
   return false;
 }
 
+// ------------------
+// Comptage des solutions avec élagage optimisé
+// ------------------
 static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
   uint nb_rows = game_nb_rows(g);
   uint nb_cols = game_nb_cols(g);
@@ -327,12 +346,18 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
   uint i = pos / nb_cols;
   uint j = pos % nb_cols;
 
-  // Appliquer l'élagage sur la ligne précédente SEULEMENT si le jeu n'est pas
-  // en wrapping
-  if (!game_is_wrapping(g) && (j == 0 && i > 0)) {
-    for (uint c = 0; c < nb_cols; c++) {
-      if (!check_local_edges(g, i - 1, c)) return;
+  if (!game_is_wrapping(g)) {
+    // Pour un jeu non wrapping, la ligne précédente est entièrement assignée
+    if (j == 0 && i > 0) {
+      for (uint c = 0; c < nb_cols; c++) {
+        if (!check_local_edges(g, i - 1, c)) return;
+      }
     }
+    // Vérification complète pour la case courante
+    if (!check_local_edges(g, i, j)) return;
+  } else {
+    // Pour les jeux wrapping, on effectue uniquement une vérification partielle
+    if (!check_partial_edges(g, i, j)) return;
   }
 
   shape s = game_get_piece_shape(g, i, j);
@@ -343,9 +368,7 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
 
   for (uint k = 0; k < nb_dirs; k++) {
     game_set_piece_orientation(g, i, j, dirs[k]);
-    if (check_local_edges(g, i, j)) {
-      _count_solutions_recursive(g, pos + 1, nb_solutions);
-    }
+    _count_solutions_recursive(g, pos + 1, nb_solutions);
   }
   game_set_piece_orientation(g, i, j, original_dir);
 }
