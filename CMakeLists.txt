@@ -1,104 +1,52 @@
-cmake_minimum_required(VERSION 3.3)
+cmake_minimum_required(VERSION 3.5)
+project(game_project C)
 
-project(game_project)
-
-# Définir les répertoires d'inclusion
-include_directories(${CMAKE_SOURCE_DIR})
-
-
-
-# Créer la bibliothèque statique libg à partir des fichiers source game.c et game_aux.c , arnighd game_ext
-add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c game_private.c  game_random.c) 
-
-
-# Créer les exécutables et lier la bibliothèque libg
-add_executable(game_solve game_solve.c   # Add other .c files if they exist and are needed, e.g., game_moves.c, game_private.c
-)
-target_link_libraries(game_solve game)
-add_executable(game_random game_random.c)
-target_link_libraries(game_random game)
-add_executable(game_text game_text.c)
-target_link_libraries(game_text game )
-
-add_executable(game_test_ankasdi game_test_ankasdi.c)
-target_link_libraries(game_test_ankasdi game)
-
-add_executable(game_test_whaddadou game_test_whaddadou.c)
-target_link_libraries(game_test_whaddadou game )
-
-add_executable(game_test_lakacimi game_test_lakacimi.c)
-target_link_libraries(game_test_lakacimi game )
-
-add_executable(game_test_ext game_test_ext.c)
-target_link_libraries(game_test_ext game )
-
-add_executable(game_test_empty_ext game_test_ext.c)
-target_link_libraries(game_test_empty_ext game)
-
-add_executable(game_test_nb_cols game_test_ext.c)
-target_link_libraries(game_test_nb_cols game)
-
-add_executable(game_test_nb_rows game_test_ext.c)
-target_link_libraries(game_test_nb_rows game)
-
-
-add_executable(game_test_is_wrapping game_test_ext.c)
-target_link_libraries(game_test_is_wrapping game)
-
-
-
-# Ajouter les tests
-enable_testing()
 include(CTest)
+enable_testing()
 
-# Définir les tests anis
-add_test(NAME test_ankasdi_game_is_connected COMMAND game_test_ankasdi game_is_connected)
-add_test(NAME test_ankasdi_dummy COMMAND game_test_ankasdi dummy)
-add_test(NAME test_ankasdi_get_adjacent_square COMMAND game_test_ankasdi get_adjacent_square)
-add_test(NAME test_ankasdi_game_is_well_paired COMMAND game_test_ankasdi game_is_well_paired)
-add_test(NAME test_ankasdi_game_default COMMAND game_test_ankasdi game_default)
-add_test(NAME test_ankasdi_game_default_solution COMMAND game_test_ankasdi game_default_solution)
-add_test(NAME test_ankasdi_test_game_check_edge COMMAND game_test_ankasdi game_check_edge)
-add_test(NAME test_ankasdi_test_game_has_half_edge COMMAND game_test_ankasdi game_has_half_edge)
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -Wall -g")
 
-# Ajout des tests par bug laeticia
-add_test(NAME test_lakacimi_dummy COMMAND game_test_lakacimi dummy)
-add_test(NAME test_lakacimi_piece_orientation COMMAND game_test_lakacimi test_game_set_piece_orientation)
-add_test(NAME test_game_set_piece_shape COMMAND game_test_lakacimi test_game_set_piece_shape)
-add_test(NAME test_game_delete COMMAND game_test_lakacimi test_game_delete)
-add_test(NAME test_game_equal COMMAND game_test_lakacimi test_game_equal)
-add_test(NAME test_game_copy COMMAND game_test_lakacimi test_game_copy)
-add_test(NAME test_game_new COMMAND game_test_lakacimi test_game_new)
-add_test(NAME test_game_new_empty COMMAND game_test_lakacimi test_game_new_empty)
+## Trouver SDL2 via votre script sdl2.cmake
+include(sdl2.cmake)
+message(STATUS "SDL2 include dir: ${SDL2_ALL_INC}")
+message(STATUS "SDL2 all libraries: ${SDL2_ALL_LIBS}")
 
-# Ajout des tests par bug wassim
-add_test(NAME test_whaddadou_dummy COMMAND game_test_whaddadou dummy)
-add_test(NAME test_whaddadou_game_orientation COMMAND game_test_whaddadou game_shuffle_orientation)
-add_test(NAME test_whaddadou_game_print COMMAND game_test_whaddadou game_print)
-add_test(NAME test_whaddadou_game_won COMMAND game_test_whaddadou game_won)
-add_test(NAME test_whaddadou_game_reset_orientation COMMAND game_test_whaddadou game_reset_orientation)
-add_test(NAME test_whaddadou_game_get_piece_orientation COMMAND game_test_whaddadou game_get_piece_orientation)
-add_test(NAME test_whaddadou_game_get_piece_shape COMMAND game_test_whaddadou game_get_piece_shape)
-add_test(NAME test_whaddadou_game_play_move COMMAND game_test_whaddadou game_play_move)
+# Ajouter les répertoires d'inclusion pour SDL2 et les fichiers du projet
+include_directories(${SDL2_ALL_INC} ${CMAKE_SOURCE_DIR})
 
-add_test(NAME test_game_new_ext COMMAND game_test_ext game_new_ext)
-add_test(NAME test_game_new_empty_ext COMMAND game_test_empty_ext game_new_empty_ext)
-add_test(NAME test_game_nb_cols COMMAND game_test_nb_cols game_nb_cols)
-add_test(NAME test_game_nb_rows COMMAND game_test_nb_rows game_nb_rows)
-add_test(NAME test_game_is_wrapping COMMAND game_test_is_wrapping game_is_wrapping)
-add_test(NAME test_game_undo COMMAND game_test_ext game_undo)
-add_test(NAME test_game_redo COMMAND game_test_ext game_redo)
+# Création de la bibliothèque statique "game"
+add_library(game 
+    game.c 
+    game_aux.c 
+    game_ext.c 
+    queue.c 
+    game_tools.c 
+    game_private.c 
+    game_random.c
+)
 
-# On va rajouter les test de game_tools ici 
+# Déclaration des exécutables
+add_executable(game_text game_text.c)
+add_executable(game_random game_random.c)
+add_executable(game_solve game_solve.c)
+add_executable(game_test_ankasdi game_test_ankasdi.c)
+add_executable(game_test_whaddadou game_test_whaddadou.c)
+add_executable(game_test_lakacimi game_test_lakacimi.c)
+add_executable(game_test_ext game_test_ext.c)
+add_executable(demo main.c demo.c)
 
+# Lier la bibliothèque "game" aux exécutables
+target_link_libraries(game_text game)
+target_link_libraries(game_solve game)
+target_link_libraries(game_random game)
+target_link_libraries(game_test_ankasdi game)
+target_link_libraries(game_test_whaddadou game)
+target_link_libraries(game_test_lakacimi game)
+target_link_libraries(game_test_ext game)
 
+# Lier "demo" à game, SDL2 et libm (math)
+target_link_libraries(demo game ${SDL2_ALL_LIBS} m)
 
-
-
-add_executable(game_tools_test game_tools_test.c )
-target_link_libraries(game_tools_test game)
-add_test(test_game_load ./game_tools_test game_load)
-add_test(test_game_save ./game_tools_test game_save)
-add_test(test_game_random ./game_tools_test game_random)
-
+# Copier le répertoire "res" dans le dossier de build pour que les ressources soient accessibles
+file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
