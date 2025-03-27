@@ -95,8 +95,6 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
   assert(g);
-  assert(i < g->nb_rows);
-  assert(j < g->nb_cols);
   return SHAPE(g, i, j);
 }
 
@@ -104,8 +102,6 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
   assert(g);
-  assert(i < g->nb_rows);
-  assert(j < g->nb_cols);
   return ORIENTATION(g, i, j);
 }
 
@@ -148,7 +144,7 @@ void game_reset_orientation(game g) {
 /* ************************************************************************** */
 
 void game_shuffle_orientation(game g) {
-  assert(g);
+  
 
   for (uint i = 0; i < g->nb_rows; i++)
     for (uint j = 0; j < g->nb_cols; j++) {

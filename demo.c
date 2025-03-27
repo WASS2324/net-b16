@@ -27,9 +27,7 @@
 struct Env_t {
     game g;                    // Le jeu
     SDL_Texture* background;   // Texture de fond
-    SDL_Texture* shapes[6]; 
-    bool show_solution;
-    bool show_help;            // Afficher l’aide ?       // Afficher la solution ?  // Textures pour chaque forme (EMPTY, ENDPOINT, SEGMENT, CORNER, TEE, CROSS)
+    SDL_Texture* shapes[6];    // Textures pour chaque forme (EMPTY, ENDPOINT, SEGMENT, CORNER, TEE, CROSS)
 };
 typedef struct Env_t Env;
 
@@ -59,9 +57,6 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
     printf("Appuyez sur ESC pour quitter.\n");
 
     // Charger la texture de fond
-    env->show_solution = false;
-    env->show_help = false;
-    
     env->background = IMG_LoadTexture(ren, BACKGROUND);
     if (!env->background) {
         fprintf(stderr, "Erreur : chargement de %s\n", BACKGROUND);
@@ -97,115 +92,91 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
 
 // Affichage de l'interface graphique
 void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
+    SDL_Rect rect;
+
+    // Obtenir la taille de la fenêtre
     int w, h;
     SDL_GetWindowSize(win, &w, &h);
 
-    // Afficher le fond et la grille (code existant)
+    // Afficher le fond
     SDL_RenderCopy(ren, env->background, NULL, NULL);
-    // ... (code pour afficher les pièces)
 
-    // Afficher l’aide si activée
-    if (env->show_help) {
-        SDL_Color color = {255, 255, 255, 255};  // Blanc
-        TTF_Font* font = TTF_OpenFont("path/to/font.ttf", 24);  // Remplace par ton chemin de police
-        if (font) {
-            SDL_Surface* surf = TTF_RenderText_Blended(font, "Aide: Cliquez pour tourner, 'r' pour melanger, 's' pour solution, 'q' pour quitter", color);
-            SDL_Texture* help_text = SDL_CreateTextureFromSurface(ren, surf);
-            SDL_FreeSurface(surf);
-            SDL_Rect rect;
-            SDL_QueryTexture(help_text, NULL, NULL, &rect.w, &rect.h);
-            rect.x = 10;  // Position en haut à gauche
-            rect.y = 10;
-            SDL_RenderCopy(ren, help_text, NULL, &rect);
-            SDL_DestroyTexture(help_text);
-            TTF_CloseFont(font);
+    // Calculer la taille des cases
+    int cell_width = w / game_nb_cols(env->g);
+    int cell_height = h / game_nb_rows(env->g);
+
+    // Afficher chaque case de la grille
+    for (uint i = 0; i < game_nb_rows(env->g); i++) {
+        for (uint j = 0; j < game_nb_cols(env->g); j++) {
+            shape s = game_get_piece_shape(env->g, i, j);
+            direction d = game_get_piece_orientation(env->g, i, j);
+
+            // Position de la case
+            rect.x = j * cell_width;
+            rect.y = i * cell_height;
+            rect.w = cell_width;
+            rect.h = cell_height;
+
+            // Afficher la texture avec rotation (NORTH=0°, EAST=90°, SOUTH=180°, WEST=270°)
+            SDL_RenderCopyEx(ren, env->shapes[s], NULL, &rect, d * 90, NULL, SDL_FLIP_NONE);
         }
     }
 
-    // Afficher un message si la solution est affichée
-    if (env->show_solution) {
-        SDL_Color color = {0, 255, 0, 255};  // Vert
-        TTF_Font* font = TTF_OpenFont("path/to/font.ttf", 24);
-        if (font) {
-            SDL_Surface* surf = TTF_RenderText_Blended(font, "Solution affichee", color);
-            SDL_Texture* sol_text = SDL_CreateTextureFromSurface(ren, surf);
-            SDL_FreeSurface(surf);
-            SDL_Rect rect;
-            SDL_QueryTexture(sol_text, NULL, NULL, &rect.w, &rect.h);
-            rect.x = w - rect.w - 10;  // Position en haut à droite
-            rect.y = 10;
-            SDL_RenderCopy(ren, sol_text, NULL, &rect);
-            SDL_DestroyTexture(sol_text);
-            TTF_CloseFont(font);
-        }
-    }
-
-    // Afficher un message de victoire si le jeu est gagné
+    // Si le jeu est gagné, afficher un message
     if (game_won(env->g)) {
-        SDL_Color color = {255, 255, 0, 255};  // Jaune
-        TTF_Font* font = TTF_OpenFont("path/to/font.ttf", 24);
-        if (font) {
-            SDL_Surface* surf = TTF_RenderText_Blended(font, "Victoire !", color);
-            SDL_Texture* win_text = SDL_CreateTextureFromSurface(ren, surf);
-            SDL_FreeSurface(surf);
-            SDL_Rect rect;
-            SDL_QueryTexture(win_text, NULL, NULL, &rect.w, &rect.h);
-            rect.x = (w - rect.w) / 2;  // Centré
-            rect.y = (h - rect.h) / 2;
-            SDL_RenderCopy(ren, win_text, NULL, &rect);
-            SDL_DestroyTexture(win_text);
-            TTF_CloseFont(font);
+        SDL_Color color = {0, 255, 0, 255}; // Vert
+        TTF_Font* font = TTF_OpenFont(FONT, FONTSIZE);
+        if (!font) {
+            fprintf(stderr, "TTF_OpenFont: %s\n", FONT);
+            return;
         }
-    }
+        SDL_Surface* surf = TTF_RenderText_Blended(font, "Vous avez gagne!", color);
+        SDL_Texture* win_text = SDL_CreateTextureFromSurface(ren, surf);
+        SDL_FreeSurface(surf);
+        TTF_CloseFont(font);
 
-    SDL_RenderPresent(ren);
+        SDL_QueryTexture(win_text, NULL, NULL, &rect.w, &rect.h);
+        rect.x = w / 2 - rect.w / 2;
+        rect.y = h / 2 - rect.h / 2;
+        SDL_RenderCopy(ren, win_text, NULL, &rect);
+        SDL_DestroyTexture(win_text);
+    }
 }
 
 /* **************************************************************** */
 
 // Gestion des événements
-bool process(SDL_Event* e, game g, SDL_Renderer* ren, SDL_Window* win, Env* env) {
-
-    if (e->type == SDL_QUIT) {
-        return true;  // Quitter si la fenêtre est fermée
-    }
+bool process(SDL_Window* win, SDL_Renderer* ren, Env* env, SDL_Event* e) {
     int w, h;
     SDL_GetWindowSize(win, &w, &h);
-    else if (e->type == SDL_KEYDOWN) {
-        switch (e->key.keysym.sym) {
-            case SDLK_h:  // Afficher ou cacher l’aide
-                env->show_help = !env->show_help;
-                break;
-            case SDLK_r:  // Mélanger les orientations
-                game_shuffle_orientation(env->g);
-                env->show_solution = false;  // Cacher la solution si affichée
-                break;
-            case SDLK_s:  // Afficher la solution
-                if (!env->show_solution) {
-                    game_solve(env->g);  // Résoudre le jeu
-                    env->show_solution = true;
-                } else {
-                    env->show_solution = false;  // Cacher la solution
-                }
-                break;
-            case SDLK_q:  // Quitter
-                return true;
-                break;
-        }
-    }
-    else if (e->type == SDL_MOUSEBUTTONDOWN) {
+
+    // Événements génériques
+    if (e->type == SDL_QUIT) {
+        return true; // Quitter
+    } else if (e->type == SDL_KEYDOWN && e->key.keysym.sym == SDLK_ESCAPE) {
+        return true; // Quitter avec la touche Échap
+    } else if (e->type == SDL_MOUSEBUTTONDOWN) {
         int mouse_x, mouse_y;
         SDL_GetMouseState(&mouse_x, &mouse_y);
-        int cell_width = h / game_nb_cols(env->g);
+
+        // Calculer la taille des cases
+        int cell_width = w / game_nb_cols(env->g);
         int cell_height = h / game_nb_rows(env->g);
+
+        // Identifier la case cliquée
         uint j = mouse_x / cell_width;
         uint i = mouse_y / cell_height;
+
+        // Vérifier que la case est dans la grille
         if (i < game_nb_rows(env->g) && j < game_nb_cols(env->g)) {
-            game_play_move(env->g, i, j, 1);  // Tourner de 90° horaire
+            // Tourner la pièce de 90° dans le sens horaire
+            game_play_move(env->g, i, j, 1);
         }
     }
-    return false;  // Continuer le jeu
+
+    return false; // Ne pas quitter
 }
+
 /* **************************************************************** */
 
 // Nettoyage de la mémoire
