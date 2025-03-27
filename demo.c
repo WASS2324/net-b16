@@ -165,9 +165,12 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
 
 // Gestion des événements
 bool process(SDL_Event* e, game g, SDL_Renderer* ren, SDL_Window* win, Env* env) {
+
     if (e->type == SDL_QUIT) {
         return true;  // Quitter si la fenêtre est fermée
     }
+    int w, h;
+    SDL_GetWindowSize(win, &w, &h);
     else if (e->type == SDL_KEYDOWN) {
         switch (e->key.keysym.sym) {
             case SDLK_h:  // Afficher ou cacher l’aide
@@ -193,8 +196,8 @@ bool process(SDL_Event* e, game g, SDL_Renderer* ren, SDL_Window* win, Env* env)
     else if (e->type == SDL_MOUSEBUTTONDOWN) {
         int mouse_x, mouse_y;
         SDL_GetMouseState(&mouse_x, &mouse_y);
-        int cell_width = WINDOW_WIDTH / game_nb_cols(env->g);
-        int cell_height = WINDOW_HEIGHT / game_nb_rows(env->g);
+        int cell_width = h / game_nb_cols(env->g);
+        int cell_height = h / game_nb_rows(env->g);
         uint j = mouse_x / cell_width;
         uint i = mouse_y / cell_height;
         if (i < game_nb_rows(env->g) && j < game_nb_cols(env->g)) {
