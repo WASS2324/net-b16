@@ -41,7 +41,7 @@ struct Env_t {
     Button menu_buttons[3];    // Jouer, Options, Quitter
     Button game_buttons[7];    // Mélanger, Solution, Nouveau, Compter, Undo, Redo, Retour
     Button options_buttons[3]; // Appliquer, Réinitialiser, Retour
-    Button win_button;         // Bouton "OK" pour fermer la fenêtre de victoire
+    Button win_buttons[2];     // Boutons pour la victoire : [0] Rejouer, [1] Menu
     char status_message[256];
     Move* move_history;        // Pile pour Undo
     int move_count, move_capacity;
@@ -49,22 +49,22 @@ struct Env_t {
     float transition_alpha;
     SDL_Window* win_popup;
     SDL_Renderer* ren_popup;
+    bool solution_shown;       // Flag indiquant que la solution est affichée
 };
 typedef struct Env_t Env;
 
-/* **************************************************************** */
-
 Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
-    Env* env = malloc(sizeof(struct Env_t));
+    Env* env = malloc(sizeof(Env));
     if (!env) { fprintf(stderr, "Erreur : allocation mémoire\n"); exit(EXIT_FAILURE); }
-
+    
     env->g = (argc > 1) ? game_load(argv[1]) : game_default();
     if (!env->g) { fprintf(stderr, "Erreur : chargement jeu\n"); free(env); exit(EXIT_FAILURE); }
-
+    
     env->state = STATE_MENU;
     env->transition_alpha = 0.0f;
     strcpy(env->status_message, "Bienvenue dans le Puzzle Néon !");
-
+    env->solution_shown = false;  // Initialisation du flag
+    
     env->background = IMG_LoadTexture(ren, BACKGROUND);
     env->shapes[EMPTY] = IMG_LoadTexture(ren, EMPTY_IMG);
     env->shapes[ENDPOINT] = IMG_LoadTexture(ren, ENDPOINT_IMG);
@@ -72,7 +72,7 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
     env->shapes[CORNER] = IMG_LoadTexture(ren, CORNER_IMG);
     env->shapes[TEE] = IMG_LoadTexture(ren, TEE_IMG);
     env->shapes[CROSS] = IMG_LoadTexture(ren, CROSS_IMG);
-
+    
     for (int i = 0; i < 6; i++) {
         if (!env->shapes[i]) {
             fprintf(stderr, "Erreur : texture %d\n", i);
@@ -83,12 +83,12 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
             exit(EXIT_FAILURE);
         }
     }
-
+    
     // Initialisation de l'historique des mouvements
     env->move_capacity = 100;
     env->move_history = malloc(env->move_capacity * sizeof(Move));
     env->move_count = env->redo_count = 0;
-
+    
     // Boutons du menu
     int w, h;
     SDL_GetWindowSize(win, &w, &h);
@@ -98,23 +98,20 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
         strcpy(env->menu_buttons[i].text, menu_texts[i]);
         env->menu_buttons[i].hovered = env->menu_buttons[i].clicked = false;
     }
-
+    
     // Boutons du jeu (disposition moderne)
     const char* game_texts[] = {"Melanger", "Solution", "Nouveau", "Compter", "Undo", "Redo", "Retour"};
     for (int i = 0; i < 7; i++) {
-        env->game_buttons[i].rect = (SDL_Rect){w - 130 * (7 - i), h - 90, 120, 80}; // Alignés à droite
+        env->game_buttons[i].rect = (SDL_Rect){w - 130 * (7 - i), h - 90, 120, 80};
         strcpy(env->game_buttons[i].text, game_texts[i]);
         env->game_buttons[i].hovered = env->game_buttons[i].clicked = false;
     }
-
-    // Boutons des options (non utilisés ici pour simplifier)
+    
     env->win_popup = NULL;
     env->ren_popup = NULL;
-
+    
     return env;
 }
-
-/* **************************************************************** */
 
 void render_button(SDL_Renderer* ren, Button* btn, TTF_Font* font) {
     SDL_Color color = btn->hovered ? (SDL_Color){0, 255, 255, 255} : (SDL_Color){255, 255, 255, 255};
@@ -129,31 +126,42 @@ void render_button(SDL_Renderer* ren, Button* btn, TTF_Font* font) {
     }
     SDL_Surface* surf = TTF_RenderUTF8_Blended(font, btn->text, color);
     SDL_Texture* tex = SDL_CreateTextureFromSurface(ren, surf);
-    SDL_Rect text_rect = {btn->rect.x + (btn->rect.w - surf->w) / 2, btn->rect.y + (btn->rect.h - surf->h) / 2, surf->w, surf->h};
+    SDL_Rect text_rect = {btn->rect.x + (btn->rect.w - surf->w) / 2,
+                          btn->rect.y + (btn->rect.h - surf->h) / 2,
+                          surf->w, surf->h};
     SDL_RenderCopy(ren, tex, NULL, &text_rect);
     SDL_FreeSurface(surf);
     SDL_DestroyTexture(tex);
 }
 
+/* Affichage de la fenêtre de victoire avec deux boutons : "Rejouer" et "Menu" */
 void render_win_popup(SDL_Renderer* ren, Env* env) {
     SDL_SetRenderDrawColor(ren, 10, 10, 20, 240);
     SDL_Rect bg = {0, 0, 400, 300};
     SDL_RenderFillRect(ren, &bg);
-
+    
     TTF_Font* font = TTF_OpenFont(FONT, FONTSIZE + 10);
     if (font) {
         SDL_Color neon_color = {0, 255, 255, 255};
-        SDL_Surface* win_surf = TTF_RenderUTF8_Blended(font, "Victoire ! 🎉", neon_color);
+        SDL_Surface* win_surf = TTF_RenderUTF8_Blended(font, "Victoire ! \xF0\x9F\x8E\x89", neon_color);
         SDL_Texture* win_tex = SDL_CreateTextureFromSurface(ren, win_surf);
         SDL_Rect win_rect = {200 - win_surf->w / 2, 50, win_surf->w, win_surf->h};
         SDL_RenderCopy(ren, win_tex, NULL, &win_rect);
         SDL_FreeSurface(win_surf);
         SDL_DestroyTexture(win_tex);
-
-        env->win_button.rect = (SDL_Rect){150, 200, 100, 60};
-        strcpy(env->win_button.text, "OK");
-        render_button(ren, &env->win_button, font);
-
+        
+        // Bouton "Rejouer" (à gauche)
+        env->win_buttons[0].rect = (SDL_Rect){50, 200, 120, 60};
+        strcpy(env->win_buttons[0].text, "Rejouer");
+        env->win_buttons[0].hovered = env->win_buttons[0].clicked = false;
+        render_button(ren, &env->win_buttons[0], font);
+        
+        // Bouton "Menu" (à droite)
+        env->win_buttons[1].rect = (SDL_Rect){230, 200, 120, 60};
+        strcpy(env->win_buttons[1].text, "Menu");
+        env->win_buttons[1].hovered = env->win_buttons[1].clicked = false;
+        render_button(ren, &env->win_buttons[1], font);
+        
         TTF_CloseFont(font);
     }
     SDL_RenderPresent(ren);
@@ -165,16 +173,16 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
     SDL_SetRenderDrawColor(ren, 10, 10, 20, 255);
     SDL_RenderClear(ren);
     SDL_RenderCopy(ren, env->background, NULL, NULL);
-
+    
     TTF_Font* font = TTF_OpenFont(FONT, FONTSIZE);
     if (!font) { fprintf(stderr, "Erreur : police\n"); return; }
-
+    
     if (env->transition_alpha > 0) {
         SDL_SetRenderDrawColor(ren, 0, 0, 0, (Uint8)(env->transition_alpha * 255));
         SDL_RenderFillRect(ren, NULL);
         env->transition_alpha -= 0.05f;
     }
-
+    
     if (env->state == STATE_MENU) {
         SDL_Color title_color = {0, 255, 255, 255};
         SDL_Surface* title_surf = TTF_RenderUTF8_Blended(font, "Puzzle Néon", title_color);
@@ -183,8 +191,10 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
         SDL_RenderCopy(ren, title_tex, NULL, &title_rect);
         SDL_FreeSurface(title_surf);
         SDL_DestroyTexture(title_tex);
-
-        for (int i = 0; i < 3; i++) render_button(ren, &env->menu_buttons[i], font);
+        
+        for (int i = 0; i < 3; i++) {
+            render_button(ren, &env->menu_buttons[i], font);
+        }
     } else if (env->state == STATE_GAME) {
         int grid_size = (w < h - 100) ? w : h - 100;
         int cell_size = grid_size / (game_nb_rows(env->g) > game_nb_cols(env->g) ? game_nb_rows(env->g) : game_nb_cols(env->g));
@@ -192,7 +202,7 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
         int grid_h = cell_size * game_nb_rows(env->g);
         int offset_x = (w - grid_w) / 2;
         int offset_y = (h - grid_h) / 2 - 50;
-
+        
         for (uint i = 0; i < game_nb_rows(env->g); i++) {
             for (uint j = 0; j < game_nb_cols(env->g); j++) {
                 shape s = game_get_piece_shape(env->g, i, j);
@@ -201,22 +211,23 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
                 SDL_RenderCopyEx(ren, env->shapes[s], NULL, &rect, d * 90, NULL, SDL_FLIP_NONE);
             }
         }
-
+        
         for (int i = 0; i < 7; i++) {
-            env->game_buttons[i].rect.x = w - 130 * (7 - i); // Alignés à droite
+            env->game_buttons[i].rect.x = w - 130 * (7 - i);
             env->game_buttons[i].rect.y = h - 90;
             render_button(ren, &env->game_buttons[i], font);
         }
-
+        
         SDL_Color status_color = {0, 255, 255, 255};
         SDL_Surface* status_surf = TTF_RenderUTF8_Blended(font, env->status_message, status_color);
         SDL_Texture* status_tex = SDL_CreateTextureFromSurface(ren, status_surf);
-        SDL_Rect status_rect = {10, 10, status_surf->w, status_surf->h}; // Déplacé à gauche
+        SDL_Rect status_rect = {10, 10, status_surf->w, status_surf->h};
         SDL_RenderCopy(ren, status_tex, NULL, &status_rect);
         SDL_FreeSurface(status_surf);
         SDL_DestroyTexture(status_tex);
-
-        if (game_won(env->g) && !env->win_popup) {
+        
+        /* Si la partie est gagnée, on déclenche la popup de victoire uniquement si la solution n'est pas affichée */
+        if (game_won(env->g) && !env->solution_shown && !env->win_popup) {
             env->state = STATE_WIN;
             env->win_popup = SDL_CreateWindow("Victoire", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 400, 300, SDL_WINDOW_BORDERLESS);
             env->ren_popup = SDL_CreateRenderer(env->win_popup, -1, SDL_RENDERER_ACCELERATED);
@@ -224,12 +235,10 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
     } else if (env->state == STATE_WIN && env->win_popup) {
         render_win_popup(env->ren_popup, env);
     }
-
+    
     TTF_CloseFont(font);
     SDL_RenderPresent(ren);
 }
-
-/* **************************************************************** */
 
 bool point_in_rect(int x, int y, SDL_Rect* rect) {
     return (x >= rect->x && x < rect->x + rect->w && y >= rect->y && y < rect->y + rect->h);
@@ -241,7 +250,7 @@ void add_move(Env* env, uint i, uint j, int dir) {
         env->move_history = realloc(env->move_history, env->move_capacity * sizeof(Move));
     }
     env->move_history[env->move_count++] = (Move){i, j, dir};
-    env->redo_count = 0; // Réinitialiser redo après un nouveau mouvement
+    env->redo_count = 0;
 }
 
 bool process(SDL_Window* win, SDL_Renderer* ren, Env* env, SDL_Event* e) {
@@ -249,9 +258,9 @@ bool process(SDL_Window* win, SDL_Renderer* ren, Env* env, SDL_Event* e) {
     SDL_GetWindowSize(win, &w, &h);
     int mouse_x, mouse_y;
     SDL_GetMouseState(&mouse_x, &mouse_y);
-
+    
     if (e->type == SDL_QUIT) return true;
-
+    
     if (env->state == STATE_MENU) {
         for (int i = 0; i < 3; i++) {
             env->menu_buttons[i].hovered = point_in_rect(mouse_x, mouse_y, &env->menu_buttons[i].rect);
@@ -274,10 +283,31 @@ bool process(SDL_Window* win, SDL_Renderer* ren, Env* env, SDL_Event* e) {
                 env->game_buttons[i].clicked = true;
                 env->transition_alpha = 0.5f;
                 switch (i) {
-                    case 0: game_shuffle_orientation(env->g); sprintf(env->status_message, "Grille mélangée !"); env->move_count = env->redo_count = 0; break;
-                    case 1: game_solve(env->g) ? sprintf(env->status_message, "Solution affichée !") : sprintf(env->status_message, "Pas de solution."); env->move_count = env->redo_count = 0; break;
-                    case 2: game_delete(env->g); env->g = game_default(); sprintf(env->status_message, "Nouveau jeu !"); env->move_count = env->redo_count = 0; break;
-                    case 3: sprintf(env->status_message, "Solutions : %u", game_nb_solutions(env->g)); break;
+                    case 0: 
+                        game_shuffle_orientation(env->g); 
+                        sprintf(env->status_message, "Grille mélangée !");
+                        env->move_count = env->redo_count = 0;
+                        break;
+                    case 1: 
+                        if (game_solve(env->g)) {
+                            sprintf(env->status_message, "Solution affichée !");
+                            env->solution_shown = true;
+                            break;
+
+                        } else {
+                            sprintf(env->status_message, "Pas de solution.");
+                        }
+                        env->move_count = env->redo_count = 0;
+                        break;
+                    case 2: 
+                        game_delete(env->g); 
+                        env->g = game_default(); 
+                        sprintf(env->status_message, "Nouveau jeu !");
+                        env->move_count = env->redo_count = 0;
+                        break;
+                    case 3: 
+                        sprintf(env->status_message, "Solutions : %u", game_nb_solutions(env->g));
+                        break;
                     case 4: // Undo
                         if (env->move_count > 0) {
                             Move m = env->move_history[--env->move_count];
@@ -298,44 +328,77 @@ bool process(SDL_Window* win, SDL_Renderer* ren, Env* env, SDL_Event* e) {
                             sprintf(env->status_message, "Rien à refaire.");
                         }
                         break;
-                    case 6: env->state = STATE_MENU; sprintf(env->status_message, "Retour au menu."); break;
+                    case 6: 
+                        env->state = STATE_MENU; 
+                        sprintf(env->status_message, "Retour au menu.");
+                        break;
                 }
             } else if (e->type == SDL_MOUSEBUTTONUP) {
                 env->game_buttons[i].clicked = false;
             }
         }
-
+        
         if (e->type == SDL_MOUSEBUTTONDOWN && !game_won(env->g)) {
             int grid_size = (w < h - 100) ? w : h - 100;
             int cell_size = grid_size / (game_nb_rows(env->g) > game_nb_cols(env->g) ? game_nb_rows(env->g) : game_nb_cols(env->g));
             int offset_x = (w - cell_size * game_nb_cols(env->g)) / 2;
             int offset_y = (h - cell_size * game_nb_rows(env->g)) / 2 - 50;
-
+            
             uint j = (mouse_x - offset_x) / cell_size;
             uint i = (mouse_y - offset_y) / cell_size;
             if (i < game_nb_rows(env->g) && j < game_nb_cols(env->g)) {
+                /* Dès qu'un coup est joué, on réinitialise le flag solution_shown pour permettre de continuer à jouer */
+                env->solution_shown = false;
                 game_play_move(env->g, i, j, 1);
                 add_move(env, i, j, 1);
                 sprintf(env->status_message, "Pièce tournée à (%u, %u)", i, j);
             }
         }
     } else if (env->state == STATE_WIN && env->win_popup) {
-        env->win_button.hovered = point_in_rect(mouse_x, mouse_y, &env->win_button.rect);
-        if (e->type == SDL_MOUSEBUTTONDOWN && env->win_button.hovered) {
-            env->win_button.clicked = true;
-        } else if (e->type == SDL_MOUSEBUTTONUP && env->win_button.hovered) {
-            SDL_DestroyRenderer(env->ren_popup);
-            SDL_DestroyWindow(env->win_popup);
-            env->win_popup = NULL;
-            env->state = STATE_GAME;
-            env->win_button.clicked = false;
+        int wx, wy;
+        SDL_GetWindowPosition(env->win_popup, &wx, &wy);
+        int global_x, global_y;
+        SDL_GetGlobalMouseState(&global_x, &global_y);
+        int rel_x = global_x - wx;
+        int rel_y = global_y - wy;
+        SDL_Rect rect_rejouer = {50, 200, 120, 60};
+        SDL_Rect rect_menu = {230, 200, 120, 60};
+        
+        env->win_buttons[0].hovered = point_in_rect(rel_x, rel_y, &rect_rejouer);
+        env->win_buttons[1].hovered = point_in_rect(rel_x, rel_y, &rect_menu);
+        
+        if (e->type == SDL_MOUSEBUTTONDOWN) {
+            if (env->win_buttons[0].hovered)
+                env->win_buttons[0].clicked = true;
+            if (env->win_buttons[1].hovered)
+                env->win_buttons[1].clicked = true;
+        } else if (e->type == SDL_MOUSEBUTTONUP) {
+            if (env->win_buttons[0].hovered && env->win_buttons[0].clicked) {
+                // Rejouer : fermer la popup, réinitialiser le jeu
+                SDL_DestroyRenderer(env->ren_popup);
+                SDL_DestroyWindow(env->win_popup);
+                env->win_popup = NULL;
+                game_delete(env->g);
+                env->g = game_default();
+                env->state = STATE_GAME;
+                env->move_count = env->redo_count = 0;
+                env->win_buttons[0].clicked = false;
+            } else if (env->win_buttons[1].hovered && env->win_buttons[1].clicked) {
+                // Retour au menu : fermer la popup, retourner au menu principal
+                SDL_DestroyRenderer(env->ren_popup);
+                SDL_DestroyWindow(env->win_popup);
+                env->win_popup = NULL;
+                game_delete(env->g);
+                env->g = game_default();
+                env->state = STATE_MENU;
+                env->move_count = env->redo_count = 0;
+                env->win_buttons[1].clicked = false;
+            }
         }
     }
-
+    
     return false;
 }
-
-/* **************************************************************** */
 
 void clean(SDL_Window* win, SDL_Renderer* ren, Env* env) {
     if (env->win_popup) {
@@ -350,4 +413,3 @@ void clean(SDL_Window* win, SDL_Renderer* ren, Env* env) {
 }
 
 /* **************************************************************** */
-
