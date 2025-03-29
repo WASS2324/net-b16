@@ -299,37 +299,68 @@ static bool check_partial_edges(cgame g, uint i, uint j) {
 // ------------------
 // Résolution récursive pour trouver UNE solution
 // ------------------
-static bool _solve_recursive(game g, uint pos) {
-  uint nb_rows = game_nb_rows(g);
-  uint nb_cols = game_nb_cols(g);
-  if (pos >= nb_rows * nb_cols) return game_won(g);
-
-  uint i = pos / nb_cols;
-  uint j = pos % nb_cols;
-
-  // Pour les jeux non wrapping, élagage sur la ligne précédente
-  if (!game_is_wrapping(g) && j == 0 && i > 0) {
-    for (uint c = 0; c < nb_cols; c++) {
-      if (!check_local_edges(g, i - 1, c)) return false;
-    }
+bool solve_recursive(game g, int index, uint* count, bool stop_early) {
+  // Si le jeu est déjà résolu, incrémenter le compteur et retourner true
+  if (game_won(g)) {
+    if (count) (*count)++;
+    return true;
   }
 
+  // Si nous avons parcouru toutes les cases, il n'y a pas de solution
+  if (index >= game_nb_rows(g) * game_nb_cols(g)) {
+    return false;
+  }
+
+  // Calculer les coordonnées (i, j) correspondant à l'index
+  uint i = index / game_nb_cols(g);
+  uint j = index % game_nb_cols(g);
+
+  // Récupérer la forme et l'orientation actuelles de la pièce
   shape s = game_get_piece_shape(g, i, j);
-  direction original_dir = game_get_piece_orientation(g, i, j);
-  direction dirs[4];
-  uint nb_dirs;
-  get_possible_directions(s, dirs, &nb_dirs);
+  direction original_orientation = game_get_piece_orientation(g, i, j);
 
-  for (uint k = 0; k < nb_dirs; k++) {
-    game_set_piece_orientation(g, i, j, dirs[k]);
-    if (check_local_edges(g, i, j)) {
-      if (_solve_recursive(g, pos + 1)) return true;
+  // Ignorer les cases vides
+  if (s == EMPTY) {
+    return solve_recursive(g, index + 1, count, stop_early);
+  }
+
+  // Déterminer le nombre d'orientations possibles pour la pièce
+  int nb_orientations = (s == SEGMENT || s == CROSS) ? 2 : 4;
+
+  for (int orientation = 0; orientation < nb_orientations; orientation++) {
+    // Appliquer l'orientation courante
+    game_set_piece_orientation(g, i, j, orientation);
+
+    // Vérifier si cette configuration résout le jeu
+    if (game_won(g)) {
+      if (count) (*count)++;
+      return true;
+    }
+
+    // Vérifier les bords adjacents pour éviter les incohérences
+    bool valid_edges = true;
+
+    if (i > 0 && game_check_edge(g, i, j, NORTH) == MISMATCH) {
+      valid_edges = false;
+    }
+    if (j > 0 && game_check_edge(g, i, j, WEST) == MISMATCH) {
+      valid_edges = false;
+    }
+
+    if (valid_edges) {
+      // Continuer la résolution récursive
+      if (solve_recursive(g, index + 1, count, stop_early)) {
+        if (stop_early) {
+          return true;  // Arrêter dès qu'une solution est trouvée
+        }
+      }
     }
   }
-  game_set_piece_orientation(g, i, j, original_dir);
+
+  // Restaurer l'orientation initiale avant de retourner false
+  game_set_piece_orientation(g, i, j, original_orientation);
   return false;
 }
-
 // ------------------
 // Comptage des solutions avec élagage optimisé
 // ------------------
@@ -377,7 +408,7 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
 
 bool game_solve(game g )// on prends comme parametre le jeu qu'on a envie de résoudre
 {
-  bool solved= _solve_recursive(g,0,NULL,true); // ici on execute la fonction solve_recursive
+  bool solved= solve_recursive(g,0,NULL,true); // ici on execute la fonction solve_recursive
   // si une solution est trouvé notre variable solved ==true; sinon false dans le cas contraire
   if(solved){
     printf("Solution a été trouvé avec succès ! le jeu a été résolu") ;// on affiche un message dans le terminal 
