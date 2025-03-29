@@ -373,23 +373,24 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
   game_set_piece_orientation(g, i, j, original_dir);
 }
 
-bool game_solve(game g) {
-  if (!g) return false;
-  game g_copy = game_copy(g);
-  if (!g_copy) return false;
+// modification de la fonction game_solve :
 
-  bool solved = _solve_recursive(g_copy, 0);
-  if (solved) {
-    for (uint i = 0; i < game_nb_rows(g); i++) {
-      for (uint j = 0; j < game_nb_cols(g); j++) {
-        game_set_piece_orientation(g, i, j,
-                                   game_get_piece_orientation(g_copy, i, j));
-      }
-    }
+bool game_solve(game g )// on prends comme parametre le jeu qu'on a envie de résoudre
+{
+  bool solved= _solve_recursive(g,0,NULL,true); // ici on execute la fonction solve_recursive
+  // si une solution est trouvé notre variable solved ==true; sinon false dans le cas contraire
+  if(solved){
+    printf("Solution a été trouvé avec succès ! le jeu a été résolu") ;// on affiche un message dans le terminal 
   }
-  game_delete(g_copy);
+  else printf("Aucune solution n'a été trouvé pour le jeu !");
+
+  // ici on retourne la valeur de solved 
   return solved;
+  
 }
+
+
+
 
 uint game_nb_solutions(cgame g) {
   if (!g) return 0;
