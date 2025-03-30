@@ -144,8 +144,6 @@ void game_reset_orientation(game g) {
 /* ************************************************************************** */
 
 void game_shuffle_orientation(game g) {
-  
-
   for (uint i = 0; i < g->nb_rows; i++)
     for (uint j = 0; j < g->nb_cols; j++) {
       direction o = rand() % NB_DIRS;

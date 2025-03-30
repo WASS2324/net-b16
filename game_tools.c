@@ -406,22 +406,27 @@ static void _count_solutions_recursive(game g, uint pos, uint* nb_solutions) {
 
 // modification de la fonction game_solve :
 
-bool game_solve(game g )// on prends comme parametre le jeu qu'on a envie de résoudre
+bool game_solve(
+    game g)  // on prends comme parametre le jeu qu'on a envie de résoudre
 {
-  bool solved= solve_recursive(g,0,NULL,true); // ici on execute la fonction solve_recursive
-  // si une solution est trouvé notre variable solved ==true; sinon false dans le cas contraire
-  if(solved){
-    printf("Solution a été trouvé avec succès ! le jeu a été résolu") ;// on affiche un message dans le terminal 
-  }
-  else printf("Aucune solution n'a été trouvé pour le jeu !");
+  bool solved = solve_recursive(
+      g, 0, NULL, true);  // ici on execute la fonction solve_recursive
+  // si une solution est trouvé notre variable solved ==true; sinon false dans
+  // le cas contraire
+  if (solved) {
+    printf(
+        "Solution a été trouvé avec succès ! le jeu a été résolu");  // on
+                                                                     // affiche
+                                                                     // un
+                                                                     // message
+                                                                     // dans le
+                                                                     // terminal
+  } else
+    printf("Aucune solution n'a été trouvé pour le jeu !");
 
-  // ici on retourne la valeur de solved 
+  // ici on retourne la valeur de solved
   return solved;
-  
 }
-
-
-
 
 uint game_nb_solutions(cgame g) {
   if (!g) return 0;
