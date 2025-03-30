@@ -542,7 +542,7 @@ bool process(SDL_Window* win, SDL_Renderer* ren, Env* env, SDL_Event* e) {
             case SDLK_n: 
                 if (env->state == STATE_GAME) { 
                     game_delete(env->g); 
-                    env->g = game_random(5, 5, false, 2, 3);
+                    env->g = game_random(rand()%5+4, rand()%5+4, false, 2, 3);
                     if (!env->g) {
                         strcpy(env->status_message, "Erreur : impossible de générer un nouveau jeu");
                         env->state = STATE_MENU;

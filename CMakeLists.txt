@@ -33,7 +33,7 @@ add_executable(game_test_ankasdi game_test_ankasdi.c)
 add_executable(game_test_whaddadou game_test_whaddadou.c)
 add_executable(game_test_lakacimi game_test_lakacimi.c)
 add_executable(game_test_ext game_test_ext.c)
-add_executable(demo main.c demo.c)
+add_executable(game_sdl main.c game_sdl.c)
 
 # Lier la bibliothèque "game" aux exécutables
 target_link_libraries(game_text game)
@@ -45,7 +45,7 @@ target_link_libraries(game_test_lakacimi game)
 target_link_libraries(game_test_ext game)
 
 # Lier "demo" à game, SDL2 et libm (math)
-target_link_libraries(demo game ${SDL2_ALL_LIBS} m)
+target_link_libraries(game_sdl game ${SDL2_ALL_LIBS} m)
 
 # Copier le répertoire "res" dans le dossier de build pour que les ressources soient accessibles
 file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
