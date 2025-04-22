@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Jeu Web</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    canvas { border: 1px solid #2e8bf7; display: block; margin: 20px auto; }
+  </style>
+</head>
+<body>
+  <h1>Interface Web du Jeu</h1>
+  <canvas id="gameCanvas" width="500" height="500"></canvas>
+
+  <!-- Chargement du module Wasm -->
+  <script src="game.js"></script>
+  <script>
+    // Couleurs de fond par type de forme
+    const shapeColors = {
+      0: '#EEEEEE', // EMPTY
+      1: '#FFD700', // ENDPOINT
+      2: '#1E90FF', // SEGMENT
+      3: '#32CD32', // CORNER
+      4: '#FFA500', // TEE
+      5: '#DC143C'  // CROSS
+    };
+
+    // Flèches Unicode pour indiquer l'orientation
+    const arrows = ['↑', '→', '↓', '←'];
+
+    Module.onRuntimeInitialized = () => { start(); };
+
+    // DEBUG: vérification des wrappers exportés
+    console.log("Module:", Module);
+    console.log(" → new_default fn:", Module._new_default);
+    const gTest = Module._new_default && Module._new_default();
+    console.log(" → game pointer:", gTest);
+    const rowsTest = Module._nb_rows && Module._nb_rows(gTest);
+    const colsTest = Module._nb_cols && Module._nb_cols(gTest);
+    console.log(` → rows=${rowsTest}, cols=${colsTest}`);
+
+    function start() {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      // Création du jeu par défaut via le wrapper new_default
+      const g = Module._new_default();
+      const rows = Module._nb_rows(g);
+      const cols = Module._nb_cols(g);
+      const cellSize = Math.min(canvas.width / cols, canvas.height / rows);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `${cellSize * 0.6}px sans-serif`;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const s = Module._get_piece_shape(g, r, c);
+          const o = Module._get_piece_orientation(g, r, c);
+
+          // Fond de la cellule
+          ctx.fillStyle = shapeColors[s] || '#CCCCCC';
+          ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+
+          // Bordure
+          ctx.strokeStyle = '#333';
+          ctx.strokeRect(c * cellSize, r * cellSize, cellSize, cellSize);
+
+          // Dessin de la flèche d'orientation si la case n'est pas vide
+          if (s !== 0) {
+            ctx.fillStyle = '#222';
+            const x = c * cellSize + cellSize / 2;
+            const y = r * cellSize + cellSize / 2;
+            ctx.fillText(arrows[o], x, y);
+          }
+        }
+      }
+
+      Module._delete(g);
+    }
+  </script>
+</body>
+</html>
