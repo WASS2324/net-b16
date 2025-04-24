@@ -2048,13 +2048,16 @@ var ___wasm_call_ctors = Module["___wasm_call_ctors"] = createExportWrapper("__w
 var _new_default = Module["_new_default"] = createExportWrapper("new_default");
 
 /** @type {function(...*):?} */
-var _delete = Module["_delete"] = createExportWrapper("delete");
+var _delete_game = Module["_delete_game"] = createExportWrapper("delete_game");
 
 /** @type {function(...*):?} */
 var _play_move = Module["_play_move"] = createExportWrapper("play_move");
 
 /** @type {function(...*):?} */
-var _restart = Module["_restart"] = createExportWrapper("restart");
+var _reset_orientation = Module["_reset_orientation"] = createExportWrapper("reset_orientation");
+
+/** @type {function(...*):?} */
+var _shuffle_orientation = Module["_shuffle_orientation"] = createExportWrapper("shuffle_orientation");
 
 /** @type {function(...*):?} */
 var _won = Module["_won"] = createExportWrapper("won");
@@ -2082,6 +2085,9 @@ var _redo = Module["_redo"] = createExportWrapper("redo");
 
 /** @type {function(...*):?} */
 var _solve = Module["_solve"] = createExportWrapper("solve");
+
+/** @type {function(...*):?} */
+var _nb_solutions = Module["_nb_solutions"] = createExportWrapper("nb_solutions");
 
 /** @type {function(...*):?} */
 var _new_random = Module["_new_random"] = createExportWrapper("new_random");
