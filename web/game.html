@@ -2,146 +2,64 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Mon Jeu Puzzle – Interface Web</title>
+  <title>Puzzle Néon – Interface Web</title>
   <style>
-    body { font-family: sans-serif; text-align: center; }
-    #gameCanvas { border: 1px solid #333; background: #fff; display: block; margin: 20px auto; }
-    #buttonBar { margin-top: 10px; }
+    body { font-family: sans-serif; text-align: center; background: #eee; }
+    #gameCanvas { border: 1px solid #333; background: #fff; display: block;
+                  margin: 20px auto; }
+    #buttonBar { margin-top: 10px; background: rgb(35, 29, 29); }
     #buttonBar button { margin: 0 5px; padding: 8px 12px; font-size: 14px; }
     #status { margin-top: 10px; font-weight: bold; }
+    /* Overlay d'aide */
+    #helpOverlay {
+      display: none;
+      position: fixed;
+      top: 10%; left: 20%;
+      width: 60%; height: 80%;
+      background: #ffffff; border: 2px solid #333;
+      padding: 10px; box-shadow: 5px 5px 10px rgba(0,0,0,0.3);
+      overflow: auto;
+    }
+    #helpOverlay h2 { margin-top: 0; }
   </style>
 </head>
 <body>
-  <h1>Mon Jeu Puzzle – Interface Web</h1>
+  <h1>Puzzle Néon – Interface Web</h1>
 
-  <canvas id="gameCanvas" width="600" height="600">Votre navigateur ne supporte pas canvas.</canvas>
+  <canvas id="gameCanvas" width="600" height="600">
+    Votre navigateur ne supporte pas le canvas.
+  </canvas>
 
   <div id="buttonBar">
-    <button id="newGameBtn">Nouveau</button>
-    <button id="shuffleBtn" disabled>Mélanger</button>
-    <button id="solveBtn" disabled>Solution</button>
-    <button id="countBtn" disabled>Solutions</button>
+    <button id="playBtn">Jouer</button>
     <button id="helpBtn">Aide</button>
-    <button id="menuBtn" disabled>Menu</button>
+    <button id="quitBtn">Quitter</button>
+    <button id="randomBtn">Aléatoire</button>
+  <button id="solveBtn">Résoudre</button>
   </div>
 
-  <div id="status">Bienvenue ! Cliquez sur "Nouveau" pour commencer.</div>
+  <div id="status">Bienvenue ! Appuyez sur "Jouer" pour commencer.</div>
 
-  <!-- Charge le module Wasm -->
+  <!-- Fenêtre d'aide contextuelle -->
+  <div id="helpOverlay">
+    <h2>Aide / Raccourcis</h2>
+    <p>
+      <strong>Jouer :</strong> démarre une nouvelle partie.<br>
+      <strong>Ctrl+Z :</strong> annuler (Undo)<br>
+      <strong>Ctrl+Y :</strong> refaire (Redo)<br>
+      <strong>M :</strong> mélanger la grille<br>
+      <strong>S :</strong> afficher la solution<br>
+      <strong>N :</strong> nouvelle grille (random)<br>
+      <strong>C :</strong> compter les solutions<br>
+      <strong>R :</strong> retour au menu<br>
+      <strong>H / Aide :</strong> afficher/masquer cette aide<br>
+      <strong>Échap :</strong> fermer cette aide<br>
+    </p>
+    <button id="closeHelpBtn">Fermer</button>
+  </div>
+
+  <!-- Chargement du module Wasm compilé (game.js) -->
   <script src="game.js"></script>
-  <script>
-    Module.onRuntimeInitialized = () => {
-      // C-wrap des fonctions wrapper.c
-      const gameDefault        = Module.cwrap('new_default','number',[]);
-      const gameDelete         = Module.cwrap('delete_game',null,['number']);
-      const gameShuffle        = Module.cwrap('shuffle_orientation',null,['number']);
-      const gameWon            = Module.cwrap('won','boolean',['number']);
-      const gameGetShape       = Module.cwrap('get_piece_shape','number',['number','number','number']);
-      const gameGetOrient      = Module.cwrap('get_piece_orientation','number',['number','number','number']);
-      const gameNbRows         = Module.cwrap('nb_rows','number',['number']);
-      const gameNbCols         = Module.cwrap('nb_cols','number',['number']);
-      // État du jeu
-      let currentGame = null;
-
-      // Récupération des éléments DOM
-      const canvas   = document.getElementById('gameCanvas');
-      const ctx      = canvas.getContext('2d');
-      const statusEl = document.getElementById('status');
-      const newBtn   = document.getElementById('newGameBtn');
-      const shuffleBtn = document.getElementById('shuffleBtn');
-      const solveBtn   = document.getElementById('solveBtn');
-      const countBtn   = document.getElementById('countBtn');
-      const menuBtn    = document.getElementById('menuBtn');
-
-      // Fonction d'affichage
-      function drawGame() {
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        if (!currentGame) {
-          ctx.fillStyle = '#222';
-          ctx.font = '20px Arial';
-          ctx.textAlign = 'center';
-          ctx.fillText('Menu principal – Cliquez sur Nouveau', canvas.width/2, canvas.height/2);
-          return;
-        }
-        const rows = gameNbRows(currentGame);
-        const cols = gameNbCols(currentGame);
-        const cellSize = Math.floor(Math.min(canvas.width/cols, canvas.height/rows));
-        const gridW = cellSize * cols;
-        const gridH = cellSize * rows;
-        const ox = (canvas.width - gridW)/2;
-        const oy = (canvas.height - gridH)/2;
-        // grille
-        ctx.strokeStyle = '#888';
-        for (let i=0; i<=rows; i++) {
-          ctx.beginPath(); ctx.moveTo(ox, oy+i*cellSize); ctx.lineTo(ox+gridW, oy+i*cellSize); ctx.stroke();
-        }
-        for (let j=0; j<=cols; j++) {
-          ctx.beginPath(); ctx.moveTo(ox+j*cellSize, oy); ctx.lineTo(ox+j*cellSize, oy+gridH); ctx.stroke();
-        }
-        // pièces
-        ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
-        for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
-          const shape = gameGetShape(currentGame, r, c);
-          if (shape===0) continue;
-          const orient = gameGetOrient(currentGame, r, c);
-          drawPiece(shape, orient, r, c, cellSize, ox, oy);
-        }
-      }
-      function drawPiece(shape, orient, row, col, size, ox, oy) {
-        const x = ox + col*size, y = oy + row*size;
-        const cx = x + size/2, cy = y + size/2;
-        if (shape===1) { // endpoint
-          ctx.beginPath(); ctx.arc(cx, cy, size*0.2, 0, 2*Math.PI); ctx.fill(); return;
-        }
-        // connexions
-        let conns = [];
-        if (shape===2) conns = (orient%2===0) ? [0,2] : [1,3];
-        else if (shape===3) conns = orient===0?[0,1]:orient===1?[1,2]:orient===2?[2,3]:[3,0];
-        else if (shape===4) conns = [0,1,3].filter(d=>d!==orient);
-        else if (shape===5) conns = [0,1,2,3];
-        ctx.beginPath();
-        conns.forEach(d=>{
-          switch(d){
-            case 0: ctx.moveTo(cx,cy); ctx.lineTo(cx,y); break;
-            case 2: ctx.moveTo(cx,cy); ctx.lineTo(cx,y+size); break;
-            case 3: ctx.moveTo(cx,cy); ctx.lineTo(x,cy); break;
-            case 1: ctx.moveTo(cx,cy); ctx.lineTo(x+size,cy); break;
-          }
-        });
-        ctx.stroke();
-      }
-      // événements boutons
-      newBtn.onclick = ()=>{
-        if (currentGame) gameDelete(currentGame);
-        currentGame = gameDefault();
-        gameShuffle(currentGame);
-        shuffleBtn.disabled = solveBtn.disabled = countBtn.disabled = menuBtn.disabled = false;
-        statusEl.textContent = 'Jeu généré.';
-        drawGame();
-      };
-      shuffleBtn.onclick = ()=>{gameShuffle(currentGame); statusEl.textContent='Mélangé.'; drawGame();};
-      menuBtn.onclick = ()=>{gameDelete(currentGame); currentGame=null; shuffleBtn.disabled=solveBtn.disabled=countBtn.disabled=menuBtn.disabled=true; statusEl.textContent='Menu.'; drawGame();};
-
-      // clic sur canvas
-      canvas.oncontextmenu = e=>e.preventDefault();
-      canvas.onmousedown = e=>{
-        if (!currentGame) return;
-        const rect=canvas.getBoundingClientRect();
-        const x=e.clientX-rect.left, y=e.clientY-rect.top;
-        const rows=gameNbRows(currentGame), cols=gameNbCols(currentGame);
-        const size=Math.floor(Math.min(canvas.width/cols, canvas.height/rows));
-        const gridW=size*cols, gridH=size*rows;
-        const ox=(canvas.width-gridW)/2, oy=(canvas.height-gridH)/2;
-        if (x<ox||x>ox+gridW||y<oy||y>oy+gridH) return;
-        const c=Math.floor((x-ox)/size), r=Math.floor((y-oy)/size);
-        const shape=gameGetShape(currentGame,r,c);
-        if (shape===0||shape===5){ statusEl.textContent='Inchangeable.'; return; }
-        const turns = e.button===0?1:-1;
-        play_move(currentGame,r,c,turns);
-        statusEl.textContent = gameWon(currentGame)? 'Gagné !':' '; drawGame();
-      };
-      drawGame();
-    };
-  </script>
+  <script src="demo.js"></script>
 </body>
 </html>
