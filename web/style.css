@@ -1,0 +1,278 @@
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Body styling with a modern light blue gradient background */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #e6f0fa 0%, #b3d4fc 100%);
+      color: #1e3a8a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+      overflow-x: hidden;
+    }
+
+    /* Main title with a modern, bold appearance */
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 30px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #1e3a8a, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    /* Canvas styling with a modern shadow and rounded corners */
+    #gameCanvas {
+      border: 3px solid #3b82f6;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(59, 130, 246, 0.2);
+      display: block;
+      margin: 20px auto;
+      max-width: 100%;
+      transition: transform 0.3s ease;
+    }
+
+    #gameCanvas:hover {
+      transform: scale(1.02);
+    }
+
+    /* Button bar with a modern grid layout and subtle shadow */
+    #buttonBar {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 600px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Button styling with modern hover and active effects */
+    #buttonBar button {
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    #buttonBar button:hover {
+      background: #1e40af;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    #buttonBar button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* Status message with a modern, clean look */
+    #status {
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: #1e3a8a;
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Help overlay with a modern, clean design */
+    #helpOverlay {
+      display: none;
+      position: fixed;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      max-width: 700px;
+      height: auto;
+      max-height: 85vh;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 16px;
+      border: 1px solid #3b82f6;
+      padding: 25px;
+      box-shadow: 0 8px 40px rgba(59, 130, 246, 0.2);
+      overflow-y: auto;
+      z-index: 1000;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    /* Help overlay title */
+    #helpOverlay h2 {
+      color: #1e3a8a;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* Help overlay text */
+    #helpOverlay p {
+      color: #1e3a8a;
+      line-height: 1.7;
+      font-size: 1.1rem;
+    }
+
+    /* Close button for help overlay */
+    #helpOverlay button {
+      display: block;
+      margin: 25px auto 15px;
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    #helpOverlay button:hover {
+      background: #1e40af;
+      transform: scale(1.05);
+    }
+
+    /* Fade-in animation for title */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide-in animation for help overlay */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translate(-50%, -20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Media Queries for responsive design */
+    @media (max-width: 1024px) {
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      #buttonBar {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 500px;
+      }
+
+      #gameCanvas {
+        width: 90%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+
+      #gameCanvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+
+      #buttonBar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 15px;
+      }
+
+      #buttonBar button {
+        padding: 10px;
+        font-size: 0.95rem;
+      }
+
+      #helpOverlay {
+        width: 90%;
+        top: 5%;
+        max-height: 90vh;
+        padding: 20px;
+      }
+
+      #helpOverlay h2 {
+        font-size: 1.8rem;
+      }
+
+      #helpOverlay p {
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      #buttonBar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      #buttonBar button {
+        padding: 12px;
+        font-size: 1rem;
+      }
+
+      #status {
+        font-size: 1.1rem;
+        padding: 8px 15px;
+      }
+
+      #helpOverlay {
+        width: 95%;
+        padding: 15px;
+      }
+
+      #helpOverlay h2 {
+        font-size: 1.5rem;
+      }
+
+      #helpOverlay p {
+        font-size: 0.95rem;
+      }
+
+      #helpOverlay button {
+        padding: 10px 25px;
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      #gameCanvas {
+        border-width: 2px;
+      }
+
+      #buttonBar {
+        padding: 10px;
+      }
+
+      #status {
+        font-size: 1rem;
+      }
+    }
